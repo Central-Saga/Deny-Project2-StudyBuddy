@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\DomainInvariantException;
 use App\Http\Middleware\ActiveAccountMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
@@ -33,8 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Semua endpoint API harus merespons menggunakan JSON.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) =>
-                $request->is('api/*') ||
+            fn (Request $request) => $request->is('api/*') ||
                 $request->expectsJson(),
         );
 
@@ -53,6 +53,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 'data' => null,
                 'errors' => $exception->errors(),
             ], 422);
+        });
+
+        // Petakan pelanggaran invariant domain menjadi HTTP 422 dengan field errors.
+        $exceptions->render(function (
+            DomainInvariantException $exception,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $exception->getMessage(),
+                'data' => null,
+                'errors' => $exception->errors(),
+            ], $exception->status());
         });
 
         // Standarisasi semua respons error API.

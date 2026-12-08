@@ -1,14 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminMaterialReportController;
-use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminGroupController;
-use App\Http\Controllers\Admin\AdminTutorController;
+use App\Http\Controllers\Admin\AdminMaterialReportController;
 use App\Http\Controllers\Admin\AdminQuizController;
-
+use App\Http\Controllers\Admin\AdminTutorController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\BuddyController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\MaterialController;
@@ -21,10 +19,11 @@ use App\Http\Controllers\StudySessionController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TutoringController;
 use App\Http\Controllers\TutoringReviewController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
-   // Public Routes
+    // Public Routes
     Route::post(
         '/register',
         [AuthController::class, 'register']
@@ -103,7 +102,7 @@ Route::prefix('v1')->group(function () {
                     ]
                 );
 
-                 // Users Admin
+                // Users Admin
                 Route::get(
                     '/users',
                     [AdminUserController::class, 'index']
@@ -116,7 +115,7 @@ Route::prefix('v1')->group(function () {
 
                 Route::patch(
                     '/users/{user}/status',
-                [AdminUserController::class, 'updateStatus']
+                    [AdminUserController::class, 'updateStatus']
                 );
 
                 // Study Groups Admin
@@ -240,7 +239,8 @@ Route::prefix('v1')->group(function () {
 
         // Profile
 
-        Route::put(
+        Route::match(
+            ['put', 'patch'],
             '/profile',
             [ProfileController::class, 'update']
         );
@@ -304,7 +304,8 @@ Route::prefix('v1')->group(function () {
             [GroupController::class, 'show']
         );
 
-        Route::put(
+        Route::match(
+            ['put', 'patch'],
             '/groups/{group}',
             [GroupController::class, 'update']
         );
@@ -324,7 +325,6 @@ Route::prefix('v1')->group(function () {
             [GroupController::class, 'updateMemberStatus']
         );
 
-
         // Quiz
 
         Route::get(
@@ -342,7 +342,8 @@ Route::prefix('v1')->group(function () {
             [QuizController::class, 'show']
         );
 
-        Route::put(
+        Route::match(
+            ['put', 'patch'],
             '/quizzes/{quiz}',
             [QuizController::class, 'update']
         );
@@ -374,12 +375,14 @@ Route::prefix('v1')->group(function () {
             [TutoringController::class, 'myProfile']
         );
 
-        Route::post(
+        Route::match(
+            ['post', 'put', 'patch'],
             '/tutoring/profile',
             [TutoringController::class, 'saveProfile']
         );
 
-        Route::patch(
+        Route::match(
+            ['put', 'patch'],
             '/tutoring/profile/status',
             [TutoringController::class, 'updateProfileStatus']
         );
@@ -394,12 +397,14 @@ Route::prefix('v1')->group(function () {
             [TutoringController::class, 'createRequest']
         );
 
-        Route::patch(
+        Route::match(
+            ['put', 'patch'],
             '/tutoring/requests/{id}/status',
             [TutoringController::class, 'updateStatus']
         );
 
-        Route::patch(
+        Route::match(
+            ['put', 'patch'],
             '/tutoring/requests/{id}/session',
             [TutoringController::class, 'updateSession']
         );
@@ -413,7 +418,6 @@ Route::prefix('v1')->group(function () {
             '/tutoring/tutors/{tutorProfile}/reviews',
             [TutoringReviewController::class, 'index']
         );
-
 
         // Notifications
 
@@ -431,7 +435,6 @@ Route::prefix('v1')->group(function () {
             '/notifications/read-all',
             [NotificationController::class, 'markAllRead']
         );
-
 
         // Material Reports - User
 

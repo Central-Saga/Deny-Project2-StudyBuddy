@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,25 @@ class QuizQuestion extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'points' => 'integer',
+            'order' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $question): void {
+            if ($question->points !== null && ($question->points < 1 || $question->points > 100)) {
+                throw DomainInvariantException::withMessages([
+                    'points' => 'Poin pertanyaan kuis harus antara 1 hingga 100.',
+                ]);
+            }
+        });
+    }
 
     public function quiz(): BelongsTo
     {

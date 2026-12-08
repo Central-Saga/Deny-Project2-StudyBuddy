@@ -2,6 +2,7 @@
 
 namespace App\Services\Tutoring;
 
+use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -9,9 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class TutoringSessionRules
 {
-    public function __construct(private TutoringRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private TutoringRepositoryInterface $repository) {}
 
     public function tutorIsAvailable(
         int $tutorProfileId,
@@ -34,25 +33,33 @@ class TutoringSessionRules
     }
 
     /**
-     * @param array $session Input yang sudah divalidasi oleh controller.
+     * @param  array  $session  Input yang sudah divalidasi oleh controller.
      */
     public function sessionPayload(array $session, int $tutorProfileId): array
     {
+        $duration = $session['duration_minutes'] ?? null;
+
+        if (! is_numeric($duration) || (int) $duration < 30 || (int) $duration > 240) {
+            throw DomainInvariantException::withMessages([
+                'duration_minutes' => 'Durasi tutoring harus antara 30 hingga 240 menit.',
+            ]);
+        }
+
         $profile = $this->repository->findProfile($tutorProfileId);
 
-        if (!$profile) {
+        if (! $profile) {
             throw ValidationException::withMessages([
                 'session_format' => 'Profil tutor tidak ditemukan.',
             ]);
         }
 
-        if ($session['session_format'] === 'online' && !$profile->format_online) {
+        if ($session['session_format'] === 'online' && ! $profile->format_online) {
             throw ValidationException::withMessages([
                 'session_format' => 'Tutor tidak menyediakan format online.',
             ]);
         }
 
-        if ($session['session_format'] === 'offline' && !$profile->format_offline) {
+        if ($session['session_format'] === 'offline' && ! $profile->format_offline) {
             throw ValidationException::withMessages([
                 'session_format' => 'Tutor tidak menyediakan format offline.',
             ]);
@@ -70,7 +77,7 @@ class TutoringSessionRules
             ]);
         }
 
-        if (!$this->tutorIsAvailable(
+        if (! $this->tutorIsAvailable(
             $tutorProfileId,
             $session['scheduled_at'],
             (int) $session['duration_minutes']

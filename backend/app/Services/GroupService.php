@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\DomainException;
+use App\Exceptions\DomainInvariantException;
 use App\Models\GroupMember;
 use App\Models\StudyGroup;
 use App\Models\User;
@@ -28,6 +29,8 @@ class GroupService
 
     public function create(array $validated, User $user): StudyGroup
     {
+        $this->assertValidMaxMembers($validated['max_members'] ?? null);
+
         $slug = $this->generateUniqueSlug($validated['name']);
 
         try {
@@ -52,6 +55,8 @@ class GroupService
 
                 return $group;
             });
+        } catch (DomainInvariantException|DomainException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             report($e);
 
@@ -63,8 +68,10 @@ class GroupService
 
     public function update(StudyGroup $group, array $validated): StudyGroup
     {
-        // Kapasitas tidak boleh lebih kecil dari jumlah anggota aktif.
+        // Kapasitas tidak boleh melanggar batas domain atau lebih kecil dari anggota aktif.
         if (array_key_exists('max_members', $validated)) {
+            $this->assertValidMaxMembers($validated['max_members']);
+
             $activeMembers = $this->groups->countAcceptedMembers($group);
 
             if ($validated['max_members'] < $activeMembers) {
@@ -264,6 +271,15 @@ class GroupService
         );
 
         return $this->groups->loadMemberUser($member);
+    }
+
+    private function assertValidMaxMembers(mixed $maxMembers): void
+    {
+        if (! is_numeric($maxMembers) || (int) $maxMembers < 2 || (int) $maxMembers > 100) {
+            throw DomainInvariantException::withMessages([
+                'max_members' => 'Kapasitas anggota grup harus antara 2 hingga 100.',
+            ]);
+        }
     }
 
     private function generateUniqueSlug(string $name, ?int $ignoreGroupId = null): string

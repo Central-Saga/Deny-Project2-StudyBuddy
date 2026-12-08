@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StudyGroup extends Model
 {
@@ -26,6 +27,17 @@ class StudyGroup extends Model
         'is_private' => 'boolean',
         'max_members' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $group): void {
+            if ($group->max_members !== null && ($group->max_members < 2 || $group->max_members > 100)) {
+                throw DomainInvariantException::withMessages([
+                    'max_members' => 'Kapasitas anggota grup harus antara 2 hingga 100.',
+                ]);
+            }
+        });
+    }
 
     public function creator(): BelongsTo
     {

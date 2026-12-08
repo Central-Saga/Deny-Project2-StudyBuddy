@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,35 @@ class TutorProfile extends Model
         'reviews_count' => 'integer',
         'verified_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $profile): void {
+            $errors = [];
+
+            if (
+                $profile->hourly_rate !== null
+                && ((float) $profile->hourly_rate < 0 || (float) $profile->hourly_rate > 99999999.99)
+            ) {
+                $errors['hourly_rate'] = 'Tarif per jam tutor tidak boleh negatif.';
+            }
+
+            if (
+                $profile->rating_avg !== null
+                && ((float) $profile->rating_avg < 0 || (float) $profile->rating_avg > 5)
+            ) {
+                $errors['rating_avg'] = 'Rata-rata rating tutor harus antara 0 hingga 5.';
+            }
+
+            if ($profile->reviews_count !== null && $profile->reviews_count < 0) {
+                $errors['reviews_count'] = 'Jumlah ulasan tutor tidak boleh negatif.';
+            }
+
+            if ($errors !== []) {
+                throw DomainInvariantException::withMessages($errors);
+            }
+        });
+    }
 
     public function user(): BelongsTo
     {
