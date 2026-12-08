@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TutoringRequest extends Model
 {
@@ -28,6 +29,32 @@ class TutoringRequest extends Model
         'scheduled_at' => 'datetime',
         'duration_minutes' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $request): void {
+            $errors = [];
+
+            if (
+                $request->duration_minutes !== null
+                && ($request->duration_minutes < 30 || $request->duration_minutes > 240)
+            ) {
+                $errors['duration_minutes'] = 'Durasi tutoring harus antara 30 hingga 240 menit.';
+            }
+
+            if ($request->exists && $request->isDirty('status')) {
+                $originalStatus = (string) $request->getOriginal('status');
+
+                if (in_array($originalStatus, ['completed', 'rejected', 'cancelled'], true)) {
+                    $errors['status'] = 'Status permintaan tutoring yang sudah final tidak dapat diubah.';
+                }
+            }
+
+            if ($errors !== []) {
+                throw DomainInvariantException::withMessages($errors);
+            }
+        });
+    }
 
     public function student(): BelongsTo
     {

@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StudySession extends Model
 {
@@ -27,7 +28,34 @@ class StudySession extends Model
 
     protected $casts = [
         'scheduled_at' => 'datetime',
+        'max_participants' => 'integer',
+        'duration_minutes' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $session): void {
+            $errors = [];
+
+            if (
+                $session->max_participants !== null
+                && ($session->max_participants < 2 || $session->max_participants > 100)
+            ) {
+                $errors['max_participants'] = 'Kapasitas peserta sesi harus antara 2 hingga 100.';
+            }
+
+            if (
+                $session->duration_minutes !== null
+                && ($session->duration_minutes < 15 || $session->duration_minutes > 480)
+            ) {
+                $errors['duration_minutes'] = 'Durasi sesi belajar harus antara 15 hingga 480 menit.';
+            }
+
+            if ($errors !== []) {
+                throw DomainInvariantException::withMessages($errors);
+            }
+        });
+    }
 
     public function host(): BelongsTo
     {

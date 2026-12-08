@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use App\Services\Tutoring\TutoringException;
 use App\Services\Tutoring\TutoringSessionRules;
@@ -14,8 +15,7 @@ class TutoringService
     public function __construct(
         private TutoringRepositoryInterface $repository,
         private TutoringSessionRules $rules
-    ) {
-    }
+    ) {}
 
     public function listTutors(int $userId, array $filters): Collection
     {
@@ -53,7 +53,7 @@ class TutoringService
     {
         $profile = $this->repository->findProfileByUserId($userId);
 
-        if (!$profile) {
+        if (! $profile) {
             return null;
         }
 
@@ -75,14 +75,28 @@ class TutoringService
 
     public function saveProfile(int $userId, array $validated): object
     {
-        if (!$validated['format_online'] && !$validated['format_offline']) {
+        if (array_key_exists('hourly_rate', $validated) && $validated['hourly_rate'] !== null) {
+            if (! is_numeric($validated['hourly_rate']) || (float) $validated['hourly_rate'] < 0 || (float) $validated['hourly_rate'] > 99999999.99) {
+                throw DomainInvariantException::withMessages([
+                    'hourly_rate' => 'Tarif per jam tutor tidak boleh negatif.',
+                ]);
+            }
+        }
+
+        if (! $validated['format_online'] && ! $validated['format_offline']) {
             throw new TutoringException(
                 'Pilih minimal satu format tutoring: online atau offline.',
                 422
             );
         }
 
-        foreach ($validated['availability'] as $slot) {
+        foreach ($validated['availability'] as $index => $slot) {
+            if (! isset($slot['day_of_week']) || ! is_numeric($slot['day_of_week']) || (int) $slot['day_of_week'] < 0 || (int) $slot['day_of_week'] > 6) {
+                throw DomainInvariantException::withMessages([
+                    "availability.{$index}.day_of_week" => 'Hari ketersediaan harus antara 0 hingga 6.',
+                ]);
+            }
+
             if ($slot['end_time'] <= $slot['start_time']) {
                 throw new TutoringException(
                     'Jam selesai availability harus setelah jam mulai.',
@@ -96,19 +110,25 @@ class TutoringService
             $existing = $this->repository->findProfileByUserId($userId);
 
             if ($existing) {
-                $this->repository->updateProfile($existing->id, [
+                $profileUpdates = [
                     'bio' => $validated['bio'] ?? null,
                     'format_online' => $validated['format_online'],
                     'format_offline' => $validated['format_offline'],
                     'updated_at' => $now,
-                ]);
+                ];
+
+                if (array_key_exists('hourly_rate', $validated) && $validated['hourly_rate'] !== null) {
+                    $profileUpdates['hourly_rate'] = (float) $validated['hourly_rate'];
+                }
+
+                $this->repository->updateProfile($existing->id, $profileUpdates);
 
                 $profileId = $existing->id;
             } else {
                 $profileId = $this->repository->insertProfile([
                     'user_id' => $userId,
                     'bio' => $validated['bio'] ?? null,
-                    'hourly_rate' => 0,
+                    'hourly_rate' => isset($validated['hourly_rate']) ? (float) $validated['hourly_rate'] : 0,
                     'is_verified' => false,
                     'status' => 'active',
                     'rating_avg' => 0,
@@ -156,7 +176,7 @@ class TutoringService
     {
         $profile = $this->repository->findProfileByUserId($userId);
 
-        if (!$profile) {
+        if (! $profile) {
             throw new TutoringException('Profil tutor belum dibuat.', 404);
         }
 
@@ -176,9 +196,17 @@ class TutoringService
 
     public function createRequest(int $userId, array $validated): int
     {
+        $duration = $validated['duration_minutes'] ?? null;
+
+        if (! is_numeric($duration) || (int) $duration < 30 || (int) $duration > 240) {
+            throw DomainInvariantException::withMessages([
+                'duration_minutes' => 'Durasi tutoring harus antara 30 hingga 240 menit.',
+            ]);
+        }
+
         $tutor = $this->repository->findActiveProfile((int) $validated['tutor_profile_id']);
 
-        if (!$tutor) {
+        if (! $tutor) {
             throw new TutoringException('Tutor tidak aktif atau tidak ditemukan.', 404);
         }
 
@@ -189,7 +217,7 @@ class TutoringService
             );
         }
 
-        if (!$this->repository->tutorOffersSubject($tutor->id, (int) $validated['subject_id'])) {
+        if (! $this->repository->tutorOffersSubject($tutor->id, (int) $validated['subject_id'])) {
             throw new TutoringException('Tutor tersebut tidak mengajar mata kuliah ini.', 422);
         }
 
@@ -202,7 +230,7 @@ class TutoringService
             );
         }
 
-        if (!$this->rules->tutorIsAvailable(
+        if (! $this->rules->tutorIsAvailable(
             (int) $tutor->id,
             $validated['scheduled_at'],
             (int) $validated['duration_minutes']
@@ -249,13 +277,13 @@ class TutoringService
     }
 
     /**
-     * @param callable():array $sessionInput Mengambil input sesi yang divalidasi (dipanggil hanya saat accepted).
+     * @param  callable():array  $sessionInput  Mengambil input sesi yang divalidasi (dipanggil hanya saat accepted).
      */
     public function updateStatus(int $id, int $userId, string $status, callable $sessionInput): object
     {
         $row = $this->repository->findRequest($id);
 
-        if (!$row) {
+        if (! $row) {
             throw new TutoringException('Permintaan tidak ditemukan.', 404);
         }
 
@@ -264,7 +292,7 @@ class TutoringService
         $isStudent = (int) $row->student_id === $userId;
         $isTutor = $profile && (int) $profile->user_id === $userId;
 
-        if (!$isStudent && !$isTutor) {
+        if (! $isStudent && ! $isTutor) {
             throw new TutoringException(
                 'Anda tidak memiliki akses ke permintaan tutoring ini.',
                 403
@@ -282,7 +310,7 @@ class TutoringService
                 ($row->status === 'pending' && in_array($status, ['accepted', 'rejected'], true))
                 || ($row->status === 'accepted' && $status === 'completed');
 
-            if (!$validTutorTransition) {
+            if (! $validTutorTransition) {
                 throw $invalid;
             }
         }
@@ -309,19 +337,19 @@ class TutoringService
     }
 
     /**
-     * @param callable():array $sessionInput Mengambil input sesi yang divalidasi.
+     * @param  callable():array  $sessionInput  Mengambil input sesi yang divalidasi.
      */
     public function updateSession(int $id, int $userId, callable $sessionInput): object
     {
         $row = $this->repository->findRequest($id);
 
-        if (!$row) {
+        if (! $row) {
             throw new TutoringException('Permintaan tidak ditemukan.', 404);
         }
 
         $profile = $this->repository->findProfile((int) $row->tutor_profile_id);
 
-        if (!$profile || (int) $profile->user_id !== $userId) {
+        if (! $profile || (int) $profile->user_id !== $userId) {
             throw new TutoringException(
                 'Hanya tutor terkait yang dapat mengubah detail sesi.',
                 403
@@ -352,7 +380,7 @@ class TutoringService
 
     private function resolveAvatarUrl(?string $avatar): ?string
     {
-        if (!$avatar) {
+        if (! $avatar) {
             return null;
         }
 

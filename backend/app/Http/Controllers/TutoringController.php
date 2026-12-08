@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 
 class TutoringController extends Controller
 {
-    public function __construct(private TutoringService $service)
-    {
-    }
+    public function __construct(private TutoringService $service) {}
 
     public function tutors(Request $request)
     {
@@ -35,6 +33,7 @@ class TutoringController extends Controller
     {
         $validated = $request->validate([
             'bio' => ['nullable', 'string', 'max:5000'],
+            'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'subject_ids' => ['required', 'array', 'min:1'],
             'subject_ids.*' => ['integer', 'distinct', 'exists:subjects,id'],
             'format_online' => ['required', 'boolean'],

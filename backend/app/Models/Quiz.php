@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,42 @@ class Quiz extends Model
             'is_published' => 'boolean',
             'admin_disabled_was_published' => 'boolean',
             'admin_disabled_at' => 'datetime',
+            'duration_minutes' => 'integer',
+            'max_attempts' => 'integer',
+            'pass_score' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $quiz): void {
+            $errors = [];
+
+            if (
+                $quiz->duration_minutes !== null
+                && ($quiz->duration_minutes < 1 || $quiz->duration_minutes > 600)
+            ) {
+                $errors['duration_minutes'] = 'Durasi kuis harus antara 1 hingga 600 menit.';
+            }
+
+            if (
+                $quiz->max_attempts !== null
+                && ($quiz->max_attempts < 1 || $quiz->max_attempts > 100)
+            ) {
+                $errors['max_attempts'] = 'Batas percobaan kuis harus antara 1 hingga 100.';
+            }
+
+            if (
+                $quiz->pass_score !== null
+                && ($quiz->pass_score < 0 || $quiz->pass_score > 100)
+            ) {
+                $errors['pass_score'] = 'Nilai lulus kuis harus antara 0 hingga 100.';
+            }
+
+            if ($errors !== []) {
+                throw DomainInvariantException::withMessages($errors);
+            }
+        });
     }
 
     public function creator(): BelongsTo

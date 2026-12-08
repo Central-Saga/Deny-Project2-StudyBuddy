@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\DomainInvariantException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,17 @@ class TutoringReview extends Model
     protected $casts = [
         'rating' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $review): void {
+            if ($review->rating !== null && ($review->rating < 1 || $review->rating > 5)) {
+                throw DomainInvariantException::withMessages([
+                    'rating' => 'Rating ulasan tutoring harus antara 1 hingga 5.',
+                ]);
+            }
+        });
+    }
 
     public function tutoringRequest(): BelongsTo
     {

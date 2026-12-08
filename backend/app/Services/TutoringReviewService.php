@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DomainInvariantException;
 use App\Models\TutoringRequest;
 use App\Models\TutoringReview;
 use App\Models\TutorProfile;
@@ -11,9 +12,7 @@ use Illuminate\Support\Collection;
 
 class TutoringReviewService
 {
-    public function __construct(private TutoringRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private TutoringRepositoryInterface $repository) {}
 
     public function listForTutor(TutorProfile $tutorProfile): array
     {
@@ -34,6 +33,14 @@ class TutoringReviewService
         int $userId,
         array $validated
     ): TutoringReview {
+        $rating = $validated['rating'] ?? null;
+
+        if (! is_numeric($rating) || (int) $rating < 1 || (int) $rating > 5) {
+            throw DomainInvariantException::withMessages([
+                'rating' => 'Rating ulasan tutoring harus antara 1 hingga 5.',
+            ]);
+        }
+
         // Hanya student pemilik request yang boleh memberi review.
         if ((int) $tutoringRequest->student_id !== $userId) {
             throw new TutoringException(

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\DomainException;
+use App\Exceptions\DomainInvariantException;
 use App\Models\StudySession;
 use App\Models\User;
 use App\Repositories\Contracts\GroupRepositoryInterface;
@@ -21,6 +22,8 @@ class StudySessionService
 
     public function create(array $validated, User $user): StudySession
     {
+        $this->assertValidSessionMetrics($validated, true);
+
         $group = $this->groups->findGroupOrFail($validated['study_group_id']);
 
         if ((int) $group->creator_id !== (int) $user->id) {
@@ -55,6 +58,8 @@ class StudySessionService
 
                 return $session;
             });
+        } catch (DomainInvariantException|DomainException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             report($e);
 
@@ -120,6 +125,8 @@ class StudySessionService
             );
         }
 
+        $this->assertValidSessionMetrics($validated, false);
+
         if (
             isset($validated['max_participants']) &&
             $validated['max_participants'] < $this->groups->countAcceptedParticipants($session)
@@ -159,5 +166,30 @@ class StudySessionService
         }
 
         $this->groups->updateSession($session, ['status' => 'cancelled']);
+    }
+
+    private function assertValidSessionMetrics(array $data, bool $required): void
+    {
+        $errors = [];
+
+        if ($required || array_key_exists('max_participants', $data)) {
+            $max = $data['max_participants'] ?? null;
+
+            if (! is_numeric($max) || (int) $max < 2 || (int) $max > 100) {
+                $errors['max_participants'] = 'Kapasitas peserta sesi harus antara 2 hingga 100.';
+            }
+        }
+
+        if ($required || array_key_exists('duration_minutes', $data)) {
+            $duration = $data['duration_minutes'] ?? null;
+
+            if (! is_numeric($duration) || (int) $duration < 15 || (int) $duration > 480) {
+                $errors['duration_minutes'] = 'Durasi sesi belajar harus antara 15 hingga 480 menit.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw DomainInvariantException::withMessages($errors);
+        }
     }
 }

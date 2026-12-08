@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\QuizRepositoryInterface;
 use App\Services\Quiz\QuizAttemptService;
 use App\Services\Quiz\QuizPresenter;
@@ -25,8 +26,7 @@ class QuizService
         private QuizPresenter $presenter,
         private QuizQuestionService $questionService,
         private QuizAttemptService $attemptService
-    ) {
-    }
+    ) {}
 
     public function list(string $status, int $userId)
     {
@@ -41,7 +41,7 @@ class QuizService
     {
         $row = $this->quizzes->findVisibleQuizWithMeta($quizId, $userId);
 
-        if (!$row) {
+        if (! $row) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
@@ -52,6 +52,8 @@ class QuizService
 
     public function create(array $validated, int $userId): ServiceResult
     {
+        $this->assertValidQuizInvariants($validated);
+
         if ($error = $this->questionService->validateStructure($validated['questions'])) {
             return $error;
         }
@@ -93,7 +95,7 @@ class QuizService
     {
         $quizRow = $this->quizzes->findQuiz($quizId);
 
-        if (!$quizRow) {
+        if (! $quizRow) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
@@ -106,6 +108,8 @@ class QuizService
 
     public function update(int $quizId, int $userId, array $validated, object $quizRow): ServiceResult
     {
+        $this->assertValidQuizInvariants($validated);
+
         // Creator tidak boleh mem-publish kembali kuis
         // yang sedang dinonaktifkan oleh administrator.
         if (
@@ -157,7 +161,7 @@ class QuizService
                 $updates['slug'] = $this->questionService->uniqueSlug($validated['title'], $quizId);
             }
 
-            if (!empty($updates)) {
+            if (! empty($updates)) {
                 $this->quizzes->updateQuiz($quizId, $updates);
             }
 
@@ -188,7 +192,7 @@ class QuizService
             return $quizRow;
         }
 
-        if (!$quizRow->is_published) {
+        if (! $quizRow->is_published) {
             return new ServiceResult(['message' => 'Kuis sudah dalam keadaan nonaktif.']);
         }
 
@@ -210,5 +214,50 @@ class QuizService
     public function submit(int $quizId, int $attemptId, int $userId, array $validated): ServiceResult
     {
         return $this->attemptService->submit($quizId, $attemptId, $userId, $validated);
+    }
+
+    private function assertValidQuizInvariants(array $data): void
+    {
+        $errors = [];
+
+        if (array_key_exists('duration_minutes', $data) && $data['duration_minutes'] !== null) {
+            $duration = $data['duration_minutes'];
+
+            if (! is_numeric($duration) || (int) $duration < 1 || (int) $duration > 600) {
+                $errors['duration_minutes'] = 'Durasi kuis harus antara 1 hingga 600 menit.';
+            }
+        }
+
+        if (array_key_exists('max_attempts', $data) && $data['max_attempts'] !== null) {
+            $maxAttempts = $data['max_attempts'];
+
+            if (! is_numeric($maxAttempts) || (int) $maxAttempts < 1 || (int) $maxAttempts > 100) {
+                $errors['max_attempts'] = 'Batas percobaan kuis harus antara 1 hingga 100.';
+            }
+        }
+
+        if (array_key_exists('pass_score', $data) && $data['pass_score'] !== null) {
+            $passScore = $data['pass_score'];
+
+            if (! is_numeric($passScore) || (int) $passScore < 0 || (int) $passScore > 100) {
+                $errors['pass_score'] = 'Nilai lulus kuis harus antara 0 hingga 100.';
+            }
+        }
+
+        if (isset($data['questions']) && is_array($data['questions'])) {
+            foreach ($data['questions'] as $index => $question) {
+                if (array_key_exists('points', $question) && $question['points'] !== null) {
+                    $points = $question['points'];
+
+                    if (! is_numeric($points) || (int) $points < 1 || (int) $points > 100) {
+                        $errors["questions.{$index}.points"] = 'Poin pertanyaan kuis harus antara 1 hingga 100.';
+                    }
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw DomainInvariantException::withMessages($errors);
+        }
     }
 }
