@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "test": "npm --prefix frontend test"
+  },
   "dependencies": {
     "lucide-react": "^1.47.0"
   }
