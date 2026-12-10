@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/typecheck-audit.test.mjs tests/runtime-boundary-validation.test.mjs tests/dependency-cve-audit.test.mjs"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "axios": "^1.20.0",
@@ -26,6 +27,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
