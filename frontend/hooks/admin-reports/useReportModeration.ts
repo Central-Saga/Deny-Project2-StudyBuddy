@@ -1,4 +1,8 @@
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+} from '@/lib/schemas';
 import { API_URL } from '@/lib/auth';
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
@@ -115,7 +119,12 @@ export function useReportModeration({
         return;
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/material-reports'
+      );
 
       if (!response.ok) {
         const firstValidationError = payload?.errors
@@ -227,7 +236,12 @@ export function useReportModeration({
         return;
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/material-reports'
+      );
 
       if (!response.ok) {
         const firstValidationError = payload?.errors
@@ -327,7 +341,12 @@ export function useReportModeration({
         return;
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/material-reports'
+      );
 
       if (!response.ok) {
         const firstValidationError = payload?.errors

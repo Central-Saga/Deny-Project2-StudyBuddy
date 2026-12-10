@@ -1,6 +1,9 @@
-export const BACKEND_ORIGIN = (
-  process.env.NEXT_PUBLIC_BACKEND_ORIGIN || 'http://localhost:8000'
-).replace(/\/$/, '');
+import { publicEnv } from '@/lib/env';
+
+export const BACKEND_ORIGIN = publicEnv.NEXT_PUBLIC_BACKEND_ORIGIN.replace(
+  /\/$/,
+  ''
+);
 
 // Optimizer Next berjalan di server (container) sehingga tidak bisa mengambil
 // gambar lewat origin browser seperti localhost:8000. URL storage backend

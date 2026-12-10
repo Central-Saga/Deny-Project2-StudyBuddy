@@ -1,4 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
+import {
+  apiMessageResponseSchema,
+  quizListResponseSchema,
+  readOptionalValidatedJson,
+  subjectListResponseSchema,
+  typedZodSchema,
+} from '@/lib/schemas';
 import type {
   QuestionDraft,
   Quiz,
@@ -51,8 +58,20 @@ export function useQuizzes() {
       if (!subjectResponse.ok) {
         throw new Error('Gagal mengambil data mata kuliah.');
       }
-      const quizPayload = await quizResponse.json().catch(() => null);
-      const subjectPayload = await subjectResponse.json().catch(() => null);
+      const quizPayload = await readOptionalValidatedJson(
+        quizResponse,
+        typedZodSchema<Quiz[] | { data?: Quiz[] }>(quizListResponseSchema),
+        null,
+        '/quizzes'
+      );
+      const subjectPayload = await readOptionalValidatedJson(
+        subjectResponse,
+        typedZodSchema<
+          Array<{ id: number; name: string }> | { data?: Array<{ id: number; name: string }> }
+        >(subjectListResponseSchema),
+        null,
+        '/subjects'
+      );
       const quizItems = Array.isArray(quizPayload)
         ? quizPayload
         : quizPayload?.data;
@@ -87,15 +106,34 @@ export function useQuizzes() {
     }
     try {
       const detailResponse = await apiFetch(`/quizzes/${quiz.id}`);
-      const detail = await detailResponse.json().catch(() => ({}));
-      if (!detailResponse.ok) {
+      const detail = await readOptionalValidatedJson(
+        detailResponse,
+        typedZodSchema<Quiz & { data?: Quiz; message?: string }>(
+          apiMessageResponseSchema
+        ),
+        null,
+        `/quizzes/${quiz.id}`
+      );
+      if (!detailResponse.ok || !detail) {
         throw new Error(detail?.message || 'Gagal mengambil detail kuis.');
       }
-      const quizData: Quiz = detail?.data || detail;
+      const quizData: Quiz = detail.data || detail;
       const attemptResponse = await apiFetch(`/quizzes/${quiz.id}/attempts`, {
         method: 'POST',
       });
-      const attemptPayload = await attemptResponse.json().catch(() => ({}));
+      const attemptPayload = await readOptionalValidatedJson(
+        attemptResponse,
+        typedZodSchema<{
+          attempt_id?: number;
+          max_attempts?: number | null;
+          attempts_used?: number;
+          attempts_remaining?: number | null;
+          can_attempt?: boolean;
+          message?: string;
+        }>(apiMessageResponseSchema),
+        {},
+        `/quizzes/${quiz.id}/attempts`
+      );
       if (!attemptResponse.ok) {
         throw new Error(attemptPayload?.message || 'Gagal memulai kuis.');
       }
@@ -107,7 +145,7 @@ export function useQuizzes() {
           attemptPayload.attempts_remaining ?? quizData.attempts_remaining ?? null,
         can_attempt: attemptPayload.can_attempt ?? true,
       });
-      setAttemptId(attemptPayload.attempt_id);
+      setAttemptId(attemptPayload.attempt_id ?? null);
       setAnswers({});
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuka kuis.');
@@ -120,11 +158,18 @@ export function useQuizzes() {
     setAnswers({});
     try {
       const detailResponse = await apiFetch(`/quizzes/${quiz.id}`);
-      const detail = await detailResponse.json().catch(() => ({}));
-      if (!detailResponse.ok) {
+      const detail = await readOptionalValidatedJson(
+        detailResponse,
+        typedZodSchema<Quiz & { data?: Quiz; message?: string }>(
+          apiMessageResponseSchema
+        ),
+        null,
+        `/quizzes/${quiz.id}`
+      );
+      if (!detailResponse.ok || !detail) {
         throw new Error(detail?.message || 'Gagal mengambil detail kuis.');
       }
-      const quizData: Quiz = detail?.data || detail;
+      const quizData: Quiz = detail.data || detail;
       if (!quizData.can_manage) {
         throw new Error('Preview hanya tersedia untuk pembuat kuis.');
       }
@@ -151,8 +196,15 @@ export function useQuizzes() {
           body: JSON.stringify({ answers: payload }),
         },
       );
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      const data = await readOptionalValidatedJson(
+        response,
+        typedZodSchema<QuizResult & { message?: string }>(
+          apiMessageResponseSchema
+        ),
+        null,
+        '/quizzes'
+      );
+      if (!response.ok || !data) {
         throw new Error(data?.message || 'Gagal mengumpulkan kuis.');
       }
       setResult({
@@ -254,11 +306,18 @@ export function useQuizzes() {
     setError('');
     try {
       const response = await apiFetch(`/quizzes/${quiz.id}`);
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      const payload = await readOptionalValidatedJson(
+        response,
+        typedZodSchema<Quiz & { data?: Quiz; message?: string }>(
+          apiMessageResponseSchema
+        ),
+        null,
+        `/quizzes/${quiz.id}`
+      );
+      if (!response.ok || !payload) {
         throw new Error(payload?.message || 'Gagal mengambil data kuis untuk diedit.');
       }
-      const detail: Quiz = payload?.data || payload;
+      const detail: Quiz = payload.data || payload;
       if (!detail.can_manage) {
         throw new Error('Kamu tidak memiliki izin untuk mengedit kuis ini.');
       }
@@ -313,7 +372,12 @@ export function useQuizzes() {
           body: JSON.stringify(body),
         },
       );
-      const data = await response.json().catch(() => ({}));
+      const data = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/quizzes'
+      );
       if (!response.ok) {
         throw new Error(
           data?.message || (editingQuiz ? 'Gagal memperbarui kuis.' : 'Gagal membuat kuis.'),
@@ -350,7 +414,12 @@ export function useQuizzes() {
       const response = await apiFetch(`/quizzes/${quiz.id}`, {
         method: 'DELETE',
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/quizzes'
+      );
       if (!response.ok) {
         throw new Error(data?.message || 'Gagal menonaktifkan kuis.');
       }
@@ -375,7 +444,12 @@ export function useQuizzes() {
         method: 'PUT',
         body: JSON.stringify({ is_published: true }),
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/quizzes'
+      );
       if (!response.ok) {
         throw new Error(data?.message || 'Gagal mengaktifkan kembali kuis.');
       }

@@ -1,6 +1,24 @@
 import { FormEvent, useEffect } from "react";
-import { apiFetch, readPayload, timeLabel, emptyAvailability } from "@/components/tutoring/utils";
-import type { Availability, TutorFilters } from "@/components/tutoring/types";
+import {
+  apiFetch,
+  readTypedPayload,
+  timeLabel,
+  emptyAvailability,
+} from "@/components/tutoring/utils";
+import type {
+  Availability,
+  Subject,
+  Tutor,
+  TutorFilters,
+  TutoringRequestRow,
+  TutorProfile,
+} from "@/components/tutoring/types";
+import {
+  apiJsonPayloadSchema,
+  apiMessageResponseSchema,
+  subjectListResponseSchema,
+  tutorListResponseSchema,
+} from "@/lib/schemas";
 import type { TutoringState } from "./useTutoringState";
 
 export function useTutoringData(state: TutoringState) {
@@ -60,14 +78,17 @@ export function useTutoringData(state: TutoringState) {
 
       const suffix = query.toString() ? `?${query.toString()}` : "";
       const response = await apiFetch(`/tutoring/tutors${suffix}`);
-      const payload = await readPayload(response);
+      const payload = await readTypedPayload<
+        Tutor[] | { data?: Tutor[]; message?: string }
+      >(response, tutorListResponseSchema, {}, "/tutoring/tutors");
 
       if (response.status === 401) {
         throw new Error("Sesi login berakhir. Silakan login kembali.");
       }
 
       if (!response.ok) {
-        throw new Error(payload?.message || "Gagal memuat daftar tutor.");
+        const message = !Array.isArray(payload) ? payload?.message : undefined;
+        throw new Error(message || "Gagal memuat daftar tutor.");
       }
 
       const tutorItems = Array.isArray(payload)
@@ -107,15 +128,32 @@ export function useTutoringData(state: TutoringState) {
 
       const [subjectPayload, requestPayload, profilePayload] =
         await Promise.all([
-          readPayload(subjectsResponse),
-          readPayload(requestResponse),
-          readPayload(profileResponse),
+          readTypedPayload<
+            Subject[] | { data?: Subject[]; message?: string }
+          >(subjectsResponse, subjectListResponseSchema, {}, "/subjects"),
+          readTypedPayload<{
+            outgoing?: TutoringRequestRow[];
+            incoming?: TutoringRequestRow[];
+            message?: string;
+          }>(
+            requestResponse,
+            apiMessageResponseSchema,
+            {},
+            "/tutoring/requests"
+          ),
+          readTypedPayload<(TutorProfile & { message?: string }) | null>(
+            profileResponse,
+            apiJsonPayloadSchema,
+            null,
+            "/tutoring/profile/me"
+          ),
         ]);
 
       if (!subjectsResponse.ok) {
-        throw new Error(
-          subjectPayload?.message || "Gagal memuat mata kuliah."
-        );
+        const message = !Array.isArray(subjectPayload)
+          ? subjectPayload?.message
+          : undefined;
+        throw new Error(message || "Gagal memuat mata kuliah.");
       }
 
       if (!requestResponse.ok) {

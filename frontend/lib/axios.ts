@@ -1,7 +1,8 @@
-﻿import Axios from 'axios';
+import Axios from 'axios';
+import { publicEnv } from '@/lib/env';
 
 const axios = Axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || '/api/v1',
+  baseURL: publicEnv.NEXT_PUBLIC_API_URL,
   headers: {
     'X-Requested-With': 'XMLHttpRequest',
     Accept: 'application/json',
