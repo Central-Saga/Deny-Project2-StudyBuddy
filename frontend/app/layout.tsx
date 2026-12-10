@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_NAME, SITE_URL } from "@/lib/metadata";
 import "./globals.css";
@@ -23,7 +24,11 @@ export const metadata: Metadata = {
     "StudyBuddy membantu mahasiswa menemukan teman belajar, grup, materi, kuis, dan tutor.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html
       lang="en"
