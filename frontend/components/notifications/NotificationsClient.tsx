@@ -1,6 +1,12 @@
 'use client';
 import { API_URL } from '@/lib/auth';
 import { apiFetch as sharedApiFetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  notificationListResponseSchema,
+  readOptionalValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
 import { useEffect, useState } from 'react';
 import {
   Bell,
@@ -104,8 +110,12 @@ if (response.status === 401) {
           'Sesi login berakhir. Silakan login kembali.'
         );
       }
-const payload: NotificationResponse | null =
-        await response.json().catch(() => null);
+const payload: NotificationResponse | null = await readOptionalValidatedJson(
+        response,
+        typedZodSchema<NotificationResponse>(notificationListResponseSchema),
+        null,
+        '/notifications'
+      );
 if (!response.ok) {
         throw new Error(
           response.status >= 500
@@ -154,10 +164,12 @@ try {
           method: 'PATCH',
         }
       );
-const payload =
-        await response
-          .json()
-          .catch(() => ({}));
+const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/notifications'
+      );
 if (!response.ok) {
         throw new Error(
           payload?.message ||
@@ -211,10 +223,12 @@ try {
             method: 'POST',
           }
         );
-const payload =
-        await response
-          .json()
-          .catch(() => ({}));
+const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/notifications'
+      );
 if (!response.ok) {
         throw new Error(
           payload?.message ||

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readErrorPayload,
+  readOptionalValidatedJson,
+  readValidatedJson,
+} from '@/lib/schemas';
 import { API_URL, getAccessToken } from '@/lib/auth';
 import type { Material } from '@/components/materials/types';
 
@@ -174,7 +180,11 @@ export function useMaterialMutations({
         return;
       }
 
-      const result = await response.json();
+      const result = await readValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        '/materials'
+      );
 
       if (!response.ok) {
         if (response.status === 422 && result.errors) {
@@ -249,9 +259,9 @@ export function useMaterialMutations({
         let message = 'Gagal mengunduh materi.';
 
         try {
-          const result = await response.json();
+          const result = await readErrorPayload(response);
 
-          if (result.message) {
+          if (result?.message) {
             message = result.message;
           }
         } catch {
@@ -325,7 +335,12 @@ export function useMaterialMutations({
         return;
       }
 
-      const result = await response.json().catch(() => ({}));
+      const result = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/materials'
+      );
 
       if (!response.ok) {
         throw new Error(

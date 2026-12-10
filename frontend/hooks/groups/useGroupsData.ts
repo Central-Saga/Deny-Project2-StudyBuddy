@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  authResponseSchema,
+  readValidatedJson,
+  studyGroupListEnvelopeSchema,
+  studyGroupSchema,
+  subjectListResponseSchema,
+  typedZodSchema,
+} from '@/lib/schemas';
+import { z } from 'zod';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import type { ApiMessage, Group, Subject } from '@/components/groups/types';
 import { getStoredToken } from '@/components/groups/utils';
@@ -101,9 +111,25 @@ export function useGroupsData() {
           throw new Error('Gagal mengambil data pengguna.');
         }
 
-        const groupsPayload = await groupsResponse.json();
-        const subjectsPayload = await subjectsResponse.json();
-        const mePayload: ApiMessage = await meResponse.json();
+        const groupsPayload = await readValidatedJson(
+          groupsResponse,
+          typedZodSchema<Group[] | { data?: Group[] }>(
+            z.union([z.array(studyGroupSchema), studyGroupListEnvelopeSchema])
+          ),
+          '/groups'
+        );
+        const subjectsPayload = await readValidatedJson(
+          subjectsResponse,
+          typedZodSchema<Subject[] | { data?: Subject[] }>(
+            subjectListResponseSchema
+          ),
+          '/subjects'
+        );
+        const mePayload: ApiMessage = await readValidatedJson(
+          meResponse,
+          typedZodSchema<ApiMessage>(authResponseSchema),
+          '/me'
+        );
 
         const nextGroups = Array.isArray(groupsPayload)
           ? groupsPayload
@@ -187,8 +213,13 @@ export function useGroupsData() {
           return null;
         }
 
-        const payload: ApiMessage & { data?: Group } =
-          await response.json();
+        const payload = await readValidatedJson(
+          response,
+          typedZodSchema<ApiMessage & { data?: Group }>(
+            apiMessageResponseSchema
+          ),
+          '/groups/detail'
+        );
 
         if (!response.ok) {
           throw new Error(

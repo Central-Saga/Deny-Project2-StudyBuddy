@@ -2,6 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
 import { API_URL, getAccessToken } from '@/lib/auth';
+import {
+  apiEnvelopeSchema,
+  materialSchema,
+  readErrorPayload,
+  readValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
+import { z } from 'zod';
 import type { Material, MaterialsResponse } from '@/components/materials/types';
 
 export function useMaterialsList() {
@@ -67,9 +75,7 @@ export function useMaterialsList() {
           return;
         }
         if (!response.ok) {
-          const errorBody: {
-            message?: string;
-          } | null = await response.json().catch(() => null);
+          const errorBody = await readErrorPayload(response);
           const errorMessage =
             typeof errorBody?.message === 'string' &&
             errorBody.message.trim() !== ''
@@ -77,7 +83,27 @@ export function useMaterialsList() {
               : `Gagal mengambil data materi (${response.status})`;
           throw new Error(errorMessage);
         }
-        const result: MaterialsResponse = await response.json();
+        const paginationSchema = z
+          .object({
+            current_page: z.number().optional(),
+            last_page: z.number().optional(),
+            total: z.number().optional(),
+          })
+          .passthrough();
+        const materialsPayloadSchema = apiEnvelopeSchema(
+          z.array(materialSchema)
+        ).extend({
+          pagination: paginationSchema.optional(),
+          meta: paginationSchema.optional(),
+          current_page: z.number().optional(),
+          last_page: z.number().optional(),
+          total: z.number().optional(),
+        });
+        const result: MaterialsResponse = await readValidatedJson(
+          response,
+          typedZodSchema<MaterialsResponse>(materialsPayloadSchema),
+          '/materials'
+        );
 
         setMaterials(Array.isArray(result.data) ? result.data : []);
         setMaterialsLoadError('');

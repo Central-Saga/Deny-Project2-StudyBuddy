@@ -1,6 +1,10 @@
 'use client';
 
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+} from '@/lib/schemas';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -82,10 +86,12 @@ export function useAdminDashboard() {
           return;
         }
 
-        const payload =
-          await response
-            .json()
-            .catch(() => null);
+        const payload = await readOptionalValidatedJson(
+          response,
+          apiMessageResponseSchema,
+          null,
+          '/admin/dashboard'
+        );
 
         if (!response.ok) {
           throw new Error(

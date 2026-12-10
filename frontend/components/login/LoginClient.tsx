@@ -1,5 +1,10 @@
 'use client';
 import { API_URL, clearAuthSession } from '@/lib/auth';
+import {
+  authResponseSchema,
+  readOptionalValidatedJson,
+  readValidatedJson,
+} from '@/lib/schemas';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -117,8 +122,7 @@ cache: 'no-store',
 }
 );
 if (response.ok) {
-const data =
-await response.json();
+const data = await readValidatedJson(response, authResponseSchema, '/me');
 if (!isUserDto(data.user)) {
 clearAuthSession();
 throw new Error(
@@ -188,9 +192,12 @@ formData.password,
 }),
 }
 );
-const data = await response
-.json()
-.catch(() => ({}));
+const data = await readOptionalValidatedJson(
+response,
+authResponseSchema,
+{},
+'/login'
+);
 if (!response.ok) {
 throw new Error(
 getApiError(

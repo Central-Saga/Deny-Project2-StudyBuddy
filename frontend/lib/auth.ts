@@ -1,6 +1,6 @@
-export const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || '/api/v1'
-).replace(/\/$/, '');
+import { publicEnv } from '@/lib/env';
+
+export const API_URL = publicEnv.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
 
 const TOKEN_KEYS = ['access_token', 'meetspace_auth_token'] as const;
 

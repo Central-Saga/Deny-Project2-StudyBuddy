@@ -1,5 +1,10 @@
 'use client';
 import { API_URL, clearAuthSession } from '@/lib/auth';
+import {
+  authResponseSchema,
+  readOptionalValidatedJson,
+  readValidatedJson,
+} from '@/lib/schemas';
 import { getApiError, getStoredToken, saveAuthData } from './utils';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -69,8 +74,11 @@ cache: 'no-store',
             }
           );
 if (response.ok) {
-            const data =
-              await response.json();
+            const data = await readValidatedJson(
+              response,
+              authResponseSchema,
+              '/me'
+            );
 if (data.user) {
               saveAuthData(
                 token,
@@ -154,9 +162,12 @@ password_confirmation:
           }),
         }
       );
-const data = await response
-        .json()
-        .catch(() => ({}));
+const data = await readOptionalValidatedJson(
+        response,
+        authResponseSchema,
+        {},
+        '/register'
+      );
 if (!response.ok) {
         throw new Error(
           getApiError(

@@ -1,5 +1,11 @@
 import { API_URL } from "@/lib/auth";
 import { apiFetch as sharedApiFetch } from "@/lib/api-fetch";
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+  typedZodSchema,
+} from "@/lib/schemas";
+import type { z } from "zod";
 import type { Availability, RequestStatus } from "./types";
 
 export const TOKEN_KEYS = ["access_token", "meetspace_auth_token"];
@@ -40,7 +46,26 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
 }
 
 export async function readPayload(response: Response) {
-  return response.json().catch(() => ({}));
+  return readOptionalValidatedJson(
+    response,
+    apiMessageResponseSchema,
+    {},
+    "tutoring"
+  );
+}
+
+export async function readTypedPayload<T>(
+  response: Response,
+  baseSchema: z.ZodType,
+  fallback: T,
+  endpoint = "tutoring"
+): Promise<T> {
+  return readOptionalValidatedJson(
+    response,
+    typedZodSchema<T>(baseSchema),
+    fallback,
+    endpoint
+  );
 }
 
 export function defaultDateTime() {

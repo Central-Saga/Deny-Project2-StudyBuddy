@@ -1,5 +1,14 @@
 'use client';
 import { API_URL } from '@/lib/auth';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+  readValidatedJson,
+  studyGroupListEnvelopeSchema,
+  studySessionListEnvelopeSchema,
+  typedZodSchema,
+  userResponseSchema,
+} from '@/lib/schemas';
 import CalendarSummary from './CalendarSummary';
 import { emptyForm, formatDuration, formatIndonesianDate, formatMonthLabel, getCalendarDays, getDateKey, getPayload, getToken, splitApiDateTime, type SessionForm, type StudyGroup, type StudySession } from './utils';
 import { apiFetch as fetch } from '@/lib/api-fetch';
@@ -82,14 +91,27 @@ if (!meResponse.ok) {
         throw new Error('Gagal mengambil data pengguna.');
       }
 const [sessionPayload, groupPayload, mePayload] = await Promise.all([
-        sessionResponse.json(),
-        groupResponse.json(),
-        meResponse.json(),
+        readValidatedJson(sessionResponse, studySessionListEnvelopeSchema, '/study-sessions'),
+        readValidatedJson(groupResponse, studyGroupListEnvelopeSchema, '/groups'),
+        readValidatedJson(
+          meResponse,
+          typedZodSchema<{
+            id?: number;
+            user?: { id?: number };
+            data?: { id?: number };
+          }>(userResponseSchema),
+          '/me'
+        ),
       ]);
 setSessions(getPayload<StudySession>(sessionPayload));
       setGroups(getPayload<StudyGroup>(groupPayload));
       setHasLoadedData(true);
-const meUser = mePayload?.user ?? mePayload?.data ?? mePayload;
+const meUser =
+        'user' in mePayload
+          ? mePayload.user
+          : 'data' in mePayload
+            ? mePayload.data
+            : mePayload;
       setCurrentUserId(
         typeof meUser?.id === 'number' ? meUser.id : Number(meUser?.id) || null
       );
@@ -152,7 +174,11 @@ try {
           duration_minutes: Number(formData.duration_minutes),
         }),
       });
-const payload = await response.json();
+const payload = await readValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        '/study-sessions'
+      );
       if (!response.ok) {
         const validationMessage = payload?.message || Object.values(payload?.errors || {}).flat().join(' ');
         throw new Error(validationMessage || 'Gagal membuat sesi belajar.');
@@ -193,7 +219,12 @@ try {
           },
         }
       );
-const payload = await response.json().catch(() => ({}));
+const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        `/study-sessions/${session.id}/${action}`
+      );
 if (!response.ok) {
         throw new Error(
           payload?.message ||
