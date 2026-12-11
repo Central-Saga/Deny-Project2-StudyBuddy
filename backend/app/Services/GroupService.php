@@ -10,6 +10,7 @@ use App\Models\GroupMember;
 use App\Models\StudyGroup;
 use App\Models\User;
 use App\Repositories\Contracts\GroupRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,6 +24,11 @@ class GroupService
     public function list(): Collection
     {
         return $this->groups->listGroups();
+    }
+
+    public function paginate(int $perPage = 50): LengthAwarePaginator
+    {
+        return $this->groups->paginateGroups(max(1, min($perPage, 100)));
     }
 
     public function detail(StudyGroup $group): StudyGroup

@@ -7,6 +7,7 @@ use App\Models\SessionParticipant;
 use App\Models\StudyGroup;
 use App\Models\StudySession;
 use App\Repositories\Contracts\GroupRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,8 +32,21 @@ class GroupRepository implements GroupRepositoryInterface
     {
         return StudyGroup::query()
             ->with(self::GROUP_RELATIONS)
+            ->withCount('members')
             ->latest()
+            ->limit(100)
             ->get();
+    }
+
+    public function paginateGroups(int $perPage): LengthAwarePaginator
+    {
+        $safePerPage = max(1, min($perPage, 100));
+
+        return StudyGroup::query()
+            ->with(self::GROUP_RELATIONS)
+            ->withCount('members')
+            ->latest()
+            ->paginate($safePerPage);
     }
 
     public function loadGroupDetail(StudyGroup $group): StudyGroup
@@ -184,6 +198,7 @@ class GroupRepository implements GroupRepositoryInterface
                 fn ($query) => $query->where('is_private', $privacy === 'private')
             )
             ->latest()
+            ->limit(100)
             ->get();
     }
 
@@ -246,6 +261,7 @@ class GroupRepository implements GroupRepositoryInterface
                 }
             )
             ->orderBy('scheduled_at', 'asc')
+            ->limit(100)
             ->get();
     }
 

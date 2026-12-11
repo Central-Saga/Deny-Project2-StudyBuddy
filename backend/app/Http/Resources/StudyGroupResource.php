@@ -23,20 +23,22 @@ class StudyGroupResource extends JsonResource
             'max_members' => $this->max_members,
             'is_private' => (bool) $this->is_private,
 
-            'creator' => $this->relationLoaded('creator')
+            'creator' => $this->whenLoaded('creator', fn () => $this->creator !== null
                 ? [
                     'id' => $this->creator->id,
                     'name' => $this->creator->name,
                 ]
-                : null,
+                : null),
 
-            'subject' => $this->relationLoaded('subject')
+            'subject' => $this->whenLoaded('subject', fn () => $this->subject !== null
                 ? [
                     'id' => $this->subject->id,
                     'code' => $this->subject->code,
                     'name' => $this->subject->name,
                 ]
-                : null,
+                : null),
+
+            'members_count' => $this->whenCounted('members'),
 
             'members' => GroupMemberResource::collection(
                 $this->whenLoaded('members')

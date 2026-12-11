@@ -11,8 +11,10 @@ class NotificationService
     /**
      * @return array{notifications: Collection<int, mixed>, unread_count: int}
      */
-    public function listForUser(User $user): array
+    public function listForUser(User $user, int $perPage = 50): array
     {
+        $limit = max(1, min($perPage, 100));
+
         $baseQuery = DB::table('notifications')
             ->where('notifiable_type', User::class)
             ->where('notifiable_id', $user->id);
@@ -23,7 +25,7 @@ class NotificationService
 
         $rows = (clone $baseQuery)
             ->orderByDesc('created_at')
-            ->limit(50)
+            ->limit($limit)
             ->get();
 
         $data = $rows->map(function ($notification) {

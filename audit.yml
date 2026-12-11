@@ -27,6 +27,7 @@ runtime:
   login_endpoint: /api/v1/login
   me_endpoint: /api/v1/me
   logout_endpoint: /api/v1/logout
+  list_endpoint: /api/v1/groups
 
 seed:
   password_env: SEED_PASSWORD

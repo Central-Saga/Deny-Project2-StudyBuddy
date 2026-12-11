@@ -18,6 +18,7 @@ class SubjectService
             fn () => Subject::query()
                 ->select('id', 'code', 'name')
                 ->orderBy('name')
+                ->limit(200)
                 ->get()
                 ->map(fn (Subject $subject) => $subject->only(['id', 'code', 'name']))
                 ->all()

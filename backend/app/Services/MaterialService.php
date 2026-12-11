@@ -21,9 +21,16 @@ class MaterialService
         private readonly MaterialRepositoryInterface $materials
     ) {}
 
-    public function paginate(?string $search, ?string $subject): LengthAwarePaginator
-    {
-        return $this->materials->paginateMaterials($search, $subject, 12);
+    public function paginate(
+        ?string $search,
+        ?string $subject,
+        int $perPage = 12,
+        string $sortBy = 'created_at',
+        string $direction = 'desc'
+    ): LengthAwarePaginator {
+        $clampedPerPage = max(1, min($perPage, 100));
+
+        return $this->materials->paginateMaterials($search, $subject, $clampedPerPage, $sortBy, $direction);
     }
 
     public function show(Material $material): Material

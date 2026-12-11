@@ -12,7 +12,9 @@ interface MaterialRepositoryInterface
     public function paginateMaterials(
         ?string $search,
         ?string $subject,
-        int $perPage
+        int $perPage,
+        string $sortBy = 'created_at',
+        string $direction = 'desc'
     ): LengthAwarePaginator;
 
     public function createMaterial(array $data): Material;

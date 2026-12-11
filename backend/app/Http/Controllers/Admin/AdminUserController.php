@@ -22,13 +22,20 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
             'search' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $users = $this->adminUserService->list(AdminUserFilterDTO::fromArray($validated));
+        $paginator = $this->adminUserService->list(AdminUserFilterDTO::fromArray($validated));
 
         return response()->json([
             'message' => 'Daftar user berhasil diambil.',
-            'data' => UserResource::collection($users)->resolve($request),
+            'data' => UserResource::collection($paginator->items())->resolve($request),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
         ]);
     }
 

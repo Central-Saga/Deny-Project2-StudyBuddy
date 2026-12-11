@@ -49,7 +49,7 @@ class GroupMemberResource extends JsonResource
             'joined_at' => $this->joined_at
                 ?->toIso8601String(),
 
-            'user' => $this->relationLoaded('user') && $this->user
+            'user' => $this->whenLoaded('user', fn () => $this->user !== null
                 ? [
                     'id' => $this->user->id,
                     'name' => $this->user->name,
@@ -58,7 +58,7 @@ class GroupMemberResource extends JsonResource
                         'avatar_url' => $avatarUrl,
                     ],
                 ]
-                : null,
+                : null),
         ];
     }
 }

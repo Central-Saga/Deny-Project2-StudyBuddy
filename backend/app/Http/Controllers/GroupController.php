@@ -29,9 +29,18 @@ class GroupController extends Controller
      */
     public function index(Request $request)
     {
+        $paginator = $this->service->paginate(
+            max(1, min($request->integer('per_page', 50), 100))
+        );
+
         return response()->json([
-            'data' => StudyGroupResource::collection($this->service->list())
-                ->resolve($request),
+            'data' => StudyGroupResource::collection($paginator->items())->resolve($request),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
         ]);
     }
 
