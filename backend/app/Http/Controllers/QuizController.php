@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateQuizDTO;
+use App\DTOs\SubmitQuizAttemptDTO;
+use App\DTOs\UpdateQuizDTO;
 use App\Services\Quiz\QuizQuestionService;
 use App\Services\Quiz\ServiceResult;
 use App\Services\QuizService;
@@ -10,9 +13,7 @@ use Illuminate\Http\Request;
 
 class QuizController extends Controller
 {
-    public function __construct(private QuizService $quizService)
-    {
-    }
+    public function __construct(private QuizService $quizService) {}
 
     public function index(Request $request)
     {
@@ -40,7 +41,7 @@ class QuizController extends Controller
         $validated = $request->validate(QuizQuestionService::validationRules(true));
 
         return $this->respond(
-            $this->quizService->create($validated, $request->user()->id)
+            $this->quizService->create(CreateQuizDTO::fromArray($validated), $request->user()->id)
         );
     }
 
@@ -60,7 +61,7 @@ class QuizController extends Controller
         $validated = $request->validate(QuizQuestionService::validationRules(false));
 
         return $this->respond(
-            $this->quizService->update($quiz, $request->user()->id, $validated, $quizRow)
+            $this->quizService->update($quiz, $request->user()->id, UpdateQuizDTO::fromArray($validated), $quizRow)
         );
     }
 
@@ -86,7 +87,7 @@ class QuizController extends Controller
         $validated = $request->validate(QuizQuestionService::attemptRules());
 
         return $this->respond(
-            $this->quizService->submit($quiz, $attempt, $request->user()->id, $validated)
+            $this->quizService->submit($quiz, $attempt, $request->user()->id, SubmitQuizAttemptDTO::fromArray($validated))
         );
     }
 

@@ -2,19 +2,18 @@
 
 namespace App\Services;
 
+use App\DTOs\AdminTutorFilterDTO;
 use App\Models\TutorProfile;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use Illuminate\Support\Collection;
 
 class AdminTutorService
 {
-    public function __construct(private TutoringRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private TutoringRepositoryInterface $repository) {}
 
-    public function list(array $filters): Collection
+    public function list(AdminTutorFilterDTO $filters): Collection
     {
-        $profiles = $this->repository->adminTutorList($filters);
+        $profiles = $this->repository->adminTutorList($filters->toArray());
         $subjects = $this->repository->adminSubjectsForProfiles($profiles->pluck('id'));
 
         return $profiles->map(fn ($profile) => [
@@ -46,7 +45,7 @@ class AdminTutorService
     {
         $profile = $this->repository->adminTutorDetail($profileId);
 
-        if (!$profile) {
+        if (! $profile) {
             return null;
         }
 

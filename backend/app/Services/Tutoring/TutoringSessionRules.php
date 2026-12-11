@@ -2,6 +2,7 @@
 
 namespace App\Services\Tutoring;
 
+use App\DTOs\TutoringSessionDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use Carbon\Carbon;
@@ -32,11 +33,9 @@ class TutoringSessionRules
         );
     }
 
-    /**
-     * @param  array  $session  Input yang sudah divalidasi oleh controller.
-     */
-    public function sessionPayload(array $session, int $tutorProfileId): array
+    public function sessionPayload(TutoringSessionDTO $dto, int $tutorProfileId): array
     {
+        $session = $dto->toArray();
         $duration = $session['duration_minutes'] ?? null;
 
         if (! is_numeric($duration) || (int) $duration < 30 || (int) $duration > 240) {

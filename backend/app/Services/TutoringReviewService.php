@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateTutoringReviewDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Models\TutoringRequest;
 use App\Models\TutoringReview;
@@ -9,6 +10,7 @@ use App\Models\TutorProfile;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use App\Services\Tutoring\TutoringException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TutoringReviewService
 {
@@ -31,9 +33,9 @@ class TutoringReviewService
     public function createReview(
         TutoringRequest $tutoringRequest,
         int $userId,
-        array $validated
+        CreateTutoringReviewDTO $dto
     ): TutoringReview {
-        $rating = $validated['rating'] ?? null;
+        $rating = $dto->rating;
 
         if (! is_numeric($rating) || (int) $rating < 1 || (int) $rating > 5) {
             throw DomainInvariantException::withMessages([
@@ -61,13 +63,13 @@ class TutoringReviewService
             throw new TutoringException('Sesi tutoring ini sudah pernah direview.', 422);
         }
 
-        $review = $this->repository->transaction(function () use ($validated, $tutoringRequest, $userId) {
+        $review = DB::transaction(function () use ($dto, $tutoringRequest, $userId) {
             $review = $this->repository->createReview([
                 'tutoring_request_id' => $tutoringRequest->id,
                 'student_id' => $userId,
                 'tutor_profile_id' => $tutoringRequest->tutor_profile_id,
-                'rating' => $validated['rating'],
-                'comment' => $validated['comment'] ?? null,
+                'rating' => $dto->rating,
+                'comment' => $dto->comment,
             ]);
 
             $this->repository->refreshTutorRating($tutoringRequest->tutor_profile_id);

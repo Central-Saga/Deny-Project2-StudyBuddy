@@ -213,7 +213,7 @@ Route::prefix('v1')->group(function () {
             StudySessionController::class
         )->parameters([
             'study-sessions' => 'studySession',
-        ]);
+        ])->middleware('idempotent');
 
         Route::post(
             '/study-sessions/{studySession}/join',
@@ -230,7 +230,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource(
             'materials',
             MaterialController::class
-        );
+        )->middleware('idempotent');
 
         Route::get(
             '/materials/{material}/download',
@@ -297,7 +297,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/groups',
             [GroupController::class, 'store']
-        );
+        )->middleware('idempotent');
 
         Route::get(
             '/groups/{group}',
@@ -335,7 +335,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/quizzes',
             [QuizController::class, 'store']
-        );
+        )->middleware('idempotent');
 
         Route::get(
             '/quizzes/{quiz}',
@@ -395,7 +395,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/tutoring/requests',
             [TutoringController::class, 'createRequest']
-        );
+        )->middleware('idempotent');
 
         Route::match(
             ['put', 'patch'],
@@ -412,7 +412,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/tutoring/requests/{tutoringRequest}/reviews',
             [TutoringReviewController::class, 'store']
-        );
+        )->middleware('idempotent');
 
         Route::get(
             '/tutoring/tutors/{tutorProfile}/reviews',
@@ -434,7 +434,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/notifications/read-all',
             [NotificationController::class, 'markAllRead']
-        );
+        )->middleware('idempotent');
 
         // Material Reports - User
 
@@ -446,6 +446,6 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/materials/{material}/reports',
             [MaterialReportController::class, 'store']
-        );
+        )->middleware('idempotent');
     });
 });

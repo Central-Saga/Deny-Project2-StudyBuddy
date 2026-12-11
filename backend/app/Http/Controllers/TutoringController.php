@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateTutoringRequestDTO;
+use App\DTOs\TutorFilterDTO;
+use App\DTOs\TutoringSessionDTO;
+use App\DTOs\UpsertTutorProfileDTO;
 use App\Services\Tutoring\TutoringException;
 use App\Services\TutoringService;
 use Illuminate\Http\Request;
@@ -20,7 +24,7 @@ class TutoringController extends Controller
         ]);
 
         return response()->json(
-            $this->service->listTutors($request->user()->id, $validated)
+            $this->service->listTutors($request->user()->id, TutorFilterDTO::fromArray($validated))
         );
     }
 
@@ -45,7 +49,7 @@ class TutoringController extends Controller
         ]);
 
         try {
-            $profile = $this->service->saveProfile($request->user()->id, $validated);
+            $profile = $this->service->saveProfile($request->user()->id, UpsertTutorProfileDTO::fromArray($validated));
         } catch (TutoringException $e) {
             return $this->error($e);
         }
@@ -93,7 +97,7 @@ class TutoringController extends Controller
         ]);
 
         try {
-            $requestId = $this->service->createRequest($request->user()->id, $validated);
+            $requestId = $this->service->createRequest($request->user()->id, CreateTutoringRequestDTO::fromArray($validated));
         } catch (TutoringException $e) {
             return $this->error($e);
         }
@@ -145,16 +149,16 @@ class TutoringController extends Controller
         ]);
     }
 
-    private function validatedSession(Request $request): array
+    private function validatedSession(Request $request): TutoringSessionDTO
     {
-        return $request->validate([
+        return TutoringSessionDTO::fromArray($request->validate([
             'scheduled_at' => ['required', 'date', 'after:now'],
             'duration_minutes' => ['required', 'integer', 'min:30', 'max:240'],
             'session_format' => ['required', 'in:online,offline'],
             'meeting_link' => ['nullable', 'url', 'max:1000'],
             'location' => ['nullable', 'string', 'max:500'],
             'session_notes' => ['nullable', 'string', 'max:5000'],
-        ]);
+        ]));
     }
 
     private function error(TutoringException $e)

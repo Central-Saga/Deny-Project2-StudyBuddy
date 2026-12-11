@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateGroupDTO;
+use App\DTOs\UpdateGroupDTO;
 use App\Exceptions\DomainException;
 use App\Exceptions\DomainInvariantException;
 use App\Models\GroupMember;
@@ -9,6 +11,7 @@ use App\Models\StudyGroup;
 use App\Models\User;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class GroupService
@@ -27,22 +30,22 @@ class GroupService
         return $this->groups->loadGroupDetail($group);
     }
 
-    public function create(array $validated, User $user): StudyGroup
+    public function create(CreateGroupDTO $dto, User $user): StudyGroup
     {
-        $this->assertValidMaxMembers($validated['max_members'] ?? null);
+        $this->assertValidMaxMembers($dto->maxMembers);
 
-        $slug = $this->generateUniqueSlug($validated['name']);
+        $slug = $this->generateUniqueSlug($dto->name);
 
         try {
-            $group = $this->groups->transaction(function () use ($validated, $user, $slug) {
+            $group = DB::transaction(function () use ($dto, $user, $slug) {
                 $group = $this->groups->createGroup([
                     'creator_id' => $user->id,
-                    'subject_id' => $validated['subject_id'],
-                    'name' => $validated['name'],
+                    'subject_id' => $dto->subjectId,
+                    'name' => $dto->name,
                     'slug' => $slug,
-                    'description' => $validated['description'] ?? null,
-                    'max_members' => $validated['max_members'],
-                    'is_private' => $validated['is_private'] ?? false,
+                    'description' => $dto->description,
+                    'max_members' => $dto->maxMembers,
+                    'is_private' => $dto->isPrivate,
                 ]);
 
                 // Creator otomatis menjadi admin.
@@ -66,15 +69,17 @@ class GroupService
         return $this->groups->loadGroupDetail($group);
     }
 
-    public function update(StudyGroup $group, array $validated): StudyGroup
+    public function update(StudyGroup $group, UpdateGroupDTO $dto): StudyGroup
     {
+        $validated = $dto->toArray();
+
         // Kapasitas tidak boleh melanggar batas domain atau lebih kecil dari anggota aktif.
-        if (array_key_exists('max_members', $validated)) {
-            $this->assertValidMaxMembers($validated['max_members']);
+        if ($dto->has('max_members')) {
+            $this->assertValidMaxMembers($dto->get('max_members'));
 
             $activeMembers = $this->groups->countAcceptedMembers($group);
 
-            if ($validated['max_members'] < $activeMembers) {
+            if ($dto->get('max_members') < $activeMembers) {
                 throw new DomainException(
                     "Kapasitas minimal saat ini adalah {$activeMembers} anggota.",
                     422
@@ -84,16 +89,16 @@ class GroupService
 
         // Jika nama berubah, slug juga diperbarui.
         if (
-            array_key_exists('name', $validated) &&
-            $validated['name'] !== $group->name
+            $dto->has('name') &&
+            $dto->get('name') !== $group->name
         ) {
             $validated['slug'] = $this->generateUniqueSlug(
-                $validated['name'],
+                (string) $dto->get('name'),
                 $group->id
             );
         }
 
-        $this->groups->updateGroup($group, $validated);
+        DB::transaction(fn () => $this->groups->updateGroup($group, $validated));
 
         return $this->groups->loadGroupDetail($group);
     }
@@ -101,9 +106,11 @@ class GroupService
     public function delete(StudyGroup $group): void
     {
         try {
-            $this->groups->transaction(
+            DB::transaction(
                 fn () => $this->groups->softDeleteGroupWithSessions($group)
             );
+        } catch (DomainInvariantException|DomainException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             report($e);
 

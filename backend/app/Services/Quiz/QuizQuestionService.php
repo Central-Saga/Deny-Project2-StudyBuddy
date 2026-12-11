@@ -7,9 +7,7 @@ use Illuminate\Support\Str;
 
 class QuizQuestionService
 {
-    public function __construct(private QuizRepositoryInterface $quizzes)
-    {
-    }
+    public function __construct(private QuizRepositoryInterface $quizzes) {}
 
     public static function validationRules(bool $questionsRequired): array
     {
@@ -49,8 +47,10 @@ class QuizQuestionService
 
     /**
      * Mengembalikan hasil error (422) bila struktur soal tidak valid, atau null.
+     *
+     * @param  iterable<int, array<string, mixed>>  $questions
      */
-    public function validateStructure(array $questions): ?ServiceResult
+    public function validateStructure(iterable $questions): ?ServiceResult
     {
         foreach ($questions as $index => $question) {
             if ($question['question_type'] === 'essay') {
@@ -62,14 +62,14 @@ class QuizQuestionService
 
             if (count($options) < 2 || $correctCount !== 1) {
                 return ServiceResult::error(
-                    'Pertanyaan ke-' . ($index + 1) . ' harus memiliki minimal 2 opsi dan tepat 1 jawaban benar.',
+                    'Pertanyaan ke-'.($index + 1).' harus memiliki minimal 2 opsi dan tepat 1 jawaban benar.',
                     422
                 );
             }
 
             if ($question['question_type'] === 'true_false' && count($options) !== 2) {
                 return ServiceResult::error(
-                    'Pertanyaan true/false ke-' . ($index + 1) . ' harus memiliki tepat 2 opsi.',
+                    'Pertanyaan true/false ke-'.($index + 1).' harus memiliki tepat 2 opsi.',
                     422
                 );
             }
@@ -85,7 +85,7 @@ class QuizQuestionService
         $suffix = 2;
 
         while ($this->quizzes->slugExists($slug, $ignoreQuizId)) {
-            $slug = $baseSlug . '-' . $suffix++;
+            $slug = $baseSlug.'-'.$suffix++;
         }
 
         return $slug;

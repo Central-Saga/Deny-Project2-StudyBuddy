@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateQuizDTO;
+use App\DTOs\SubmitQuizAttemptDTO;
+use App\DTOs\UpdateQuizDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\QuizRepositoryInterface;
 use App\Services\Quiz\QuizAttemptService;
 use App\Services\Quiz\QuizPresenter;
 use App\Services\Quiz\QuizQuestionService;
 use App\Services\Quiz\ServiceResult;
+use Illuminate\Support\Facades\DB;
 
 class QuizService
 {
@@ -50,33 +54,33 @@ class QuizService
         );
     }
 
-    public function create(array $validated, int $userId): ServiceResult
+    public function create(CreateQuizDTO $dto, int $userId): ServiceResult
     {
-        $this->assertValidQuizInvariants($validated);
+        $this->assertValidQuizInvariants($dto);
 
-        if ($error = $this->questionService->validateStructure($validated['questions'])) {
+        if ($error = $this->questionService->validateStructure($dto->questions)) {
             return $error;
         }
 
-        $quizId = $this->quizzes->transaction(function () use ($validated, $userId) {
+        $quizId = DB::transaction(function () use ($dto, $userId) {
             $now = now();
-            $slug = $this->questionService->uniqueSlug($validated['title']);
+            $slug = $this->questionService->uniqueSlug($dto->title);
 
             $id = $this->quizzes->insertQuiz([
                 'creator_id' => $userId,
-                'subject_id' => $validated['subject_id'] ?? null,
-                'title' => $validated['title'],
+                'subject_id' => $dto->subjectId,
+                'title' => $dto->title,
                 'slug' => $slug,
-                'description' => $validated['description'] ?? null,
-                'duration_minutes' => $validated['duration_minutes'] ?? null,
-                'max_attempts' => $validated['max_attempts'] ?? null,
-                'pass_score' => $validated['pass_score'] ?? 70,
-                'is_published' => $validated['is_published'] ?? true,
+                'description' => $dto->description,
+                'duration_minutes' => $dto->durationMinutes,
+                'max_attempts' => $dto->maxAttempts,
+                'pass_score' => $dto->passScore,
+                'is_published' => $dto->isPublished,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
 
-            $this->quizzes->insertQuestions($id, $validated['questions'], $now);
+            $this->quizzes->insertQuestions($id, $dto->questions, $now);
 
             return $id;
         });
@@ -106,15 +110,17 @@ class QuizService
         return $quizRow;
     }
 
-    public function update(int $quizId, int $userId, array $validated, object $quizRow): ServiceResult
+    public function update(int $quizId, int $userId, UpdateQuizDTO $dto, object $quizRow): ServiceResult
     {
-        $this->assertValidQuizInvariants($validated);
+        $this->assertValidQuizInvariants($dto);
+
+        $validated = $dto->toArray();
 
         // Creator tidak boleh mem-publish kembali kuis
         // yang sedang dinonaktifkan oleh administrator.
         if (
-            array_key_exists('is_published', $validated) &&
-            (bool) $validated['is_published'] === true &&
+            $dto->has('is_published') &&
+            (bool) $dto->get('is_published') === true &&
             $quizRow->admin_disabled_at !== null
         ) {
             return ServiceResult::error(
@@ -123,8 +129,8 @@ class QuizService
             );
         }
 
-        if (array_key_exists('questions', $validated)) {
-            if ($error = $this->questionService->validateStructure($validated['questions'])) {
+        if ($dto->has('questions')) {
+            if ($error = $this->questionService->validateStructure($dto->questions())) {
                 return $error;
             }
 
@@ -136,10 +142,10 @@ class QuizService
             }
         }
 
-        if (array_key_exists('max_attempts', $validated) && $validated['max_attempts'] !== null) {
+        if ($dto->has('max_attempts') && $dto->get('max_attempts') !== null) {
             $usedAttempts = $this->quizzes->countFinishedAttempts($quizId);
 
-            if ((int) $validated['max_attempts'] < $usedAttempts) {
+            if ((int) $dto->get('max_attempts') < $usedAttempts) {
                 return ServiceResult::error(
                     'Batas percobaan tidak boleh lebih kecil dari jumlah percobaan yang sudah selesai.',
                     422
@@ -147,7 +153,7 @@ class QuizService
             }
         }
 
-        $this->quizzes->transaction(function () use ($quizId, $quizRow, $validated) {
+        DB::transaction(function () use ($quizId, $quizRow, $validated, $dto) {
             $now = now();
             $updates = [];
 
@@ -158,16 +164,16 @@ class QuizService
             }
 
             if (array_key_exists('title', $validated) && $validated['title'] !== $quizRow->title) {
-                $updates['slug'] = $this->questionService->uniqueSlug($validated['title'], $quizId);
+                $updates['slug'] = $this->questionService->uniqueSlug((string) $validated['title'], $quizId);
             }
 
             if (! empty($updates)) {
                 $this->quizzes->updateQuiz($quizId, $updates);
             }
 
-            if (array_key_exists('questions', $validated)) {
+            if ($dto->has('questions')) {
                 $this->quizzes->deleteQuestions($quizId);
-                $this->quizzes->insertQuestions($quizId, $validated['questions'], $now);
+                $this->quizzes->insertQuestions($quizId, $dto->questions(), $now);
             }
         });
 
@@ -211,13 +217,14 @@ class QuizService
         return $this->attemptService->start($quizId, $userId);
     }
 
-    public function submit(int $quizId, int $attemptId, int $userId, array $validated): ServiceResult
+    public function submit(int $quizId, int $attemptId, int $userId, SubmitQuizAttemptDTO $dto): ServiceResult
     {
-        return $this->attemptService->submit($quizId, $attemptId, $userId, $validated);
+        return $this->attemptService->submit($quizId, $attemptId, $userId, $dto);
     }
 
-    private function assertValidQuizInvariants(array $data): void
+    private function assertValidQuizInvariants(CreateQuizDTO|UpdateQuizDTO $dto): void
     {
+        $data = $dto->toArray();
         $errors = [];
 
         if (array_key_exists('duration_minutes', $data) && $data['duration_minutes'] !== null) {

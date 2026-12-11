@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\IdempotencyStoreInterface;
 use App\Repositories\Contracts\BuddyRepositoryInterface;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\MaterialRepositoryInterface;
@@ -18,6 +19,7 @@ use App\Services\AdminQuizService;
 use App\Services\AdminTutorService;
 use App\Services\BuddyService;
 use App\Services\GroupService;
+use App\Services\Idempotency\EloquentIdempotencyStore;
 use App\Services\MaterialService;
 use App\Services\QuizService;
 use App\Services\SessionParticipantService;
@@ -30,15 +32,22 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * Explicit interface-to-implementation bindings for dependency injection.
+     *
      * @var array<class-string, class-string>
      */
-    public array $singletons = [
+    public array $bindings = [
         BuddyRepositoryInterface::class => BuddyRepository::class,
         GroupRepositoryInterface::class => GroupRepository::class,
         MaterialRepositoryInterface::class => MaterialRepository::class,
         QuizRepositoryInterface::class => QuizRepository::class,
         TutoringRepositoryInterface::class => TutoringRepository::class,
+    ];
 
+    /**
+     * @var array<class-string, class-string>
+     */
+    public array $singletons = [
         BuddyService::class => BuddyService::class,
         GroupService::class => GroupService::class,
         AdminGroupService::class => AdminGroupService::class,
@@ -55,7 +64,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(
+            IdempotencyStoreInterface::class,
+            EloquentIdempotencyStore::class
+        );
     }
 
     public function boot(): void

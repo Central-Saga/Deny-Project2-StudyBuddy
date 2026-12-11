@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateTutoringReviewDTO;
 use App\Http\Requests\StoreTutoringReviewRequest;
 use App\Http\Resources\TutoringReviewResource;
 use App\Models\TutoringRequest;
@@ -12,9 +13,7 @@ use Illuminate\Http\Request;
 
 class TutoringReviewController extends Controller
 {
-    public function __construct(private TutoringReviewService $service)
-    {
-    }
+    public function __construct(private TutoringReviewService $service) {}
 
     /**
      * Menampilkan daftar review untuk satu tutor.
@@ -35,7 +34,7 @@ class TutoringReviewController extends Controller
             $review = $this->service->createReview(
                 $tutoringRequest,
                 $request->user()->id,
-                $request->validated()
+                CreateTutoringReviewDTO::fromArray($request->validated())
             );
         } catch (TutoringException $e) {
             return response()->json(['message' => $e->getMessage()], $e->status());

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\DTOs\AdminTutorFilterDTO;
 use App\Http\Controllers\Controller;
 use App\Models\TutorProfile;
 use App\Services\AdminTutorService;
@@ -11,9 +12,7 @@ use Illuminate\Validation\Rule;
 
 class AdminTutorController extends Controller
 {
-    public function __construct(private AdminTutorService $service)
-    {
-    }
+    public function __construct(private AdminTutorService $service) {}
 
     /**
      * Daftar seluruh tutor.
@@ -28,7 +27,7 @@ class AdminTutorController extends Controller
 
         return response()->json([
             'message' => 'Daftar tutor berhasil diambil.',
-            'data' => $this->service->list($validated),
+            'data' => $this->service->list(AdminTutorFilterDTO::fromArray($validated)),
         ]);
     }
 
@@ -39,7 +38,7 @@ class AdminTutorController extends Controller
     {
         $data = $this->service->detail($tutorProfile->id);
 
-        if (!$data) {
+        if (! $data) {
             return response()->json(['message' => 'Tutor tidak ditemukan.'], 404);
         }
 

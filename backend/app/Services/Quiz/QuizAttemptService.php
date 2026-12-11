@@ -2,19 +2,19 @@
 
 namespace App\Services\Quiz;
 
+use App\DTOs\SubmitQuizAttemptDTO;
 use App\Repositories\Contracts\QuizRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class QuizAttemptService
 {
-    public function __construct(private QuizRepositoryInterface $quizzes)
-    {
-    }
+    public function __construct(private QuizRepositoryInterface $quizzes) {}
 
     public function start(int $quizId, int $userId): ServiceResult
     {
         $quizRow = $this->quizzes->findPublishedQuiz($quizId);
 
-        if (!$quizRow) {
+        if (! $quizRow) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
@@ -50,11 +50,11 @@ class QuizAttemptService
         return new ServiceResult($this->attemptPayload($attempt, $quizId, $quizRow, $usedAttempts), 201);
     }
 
-    public function submit(int $quizId, int $attemptId, int $userId, array $validated): ServiceResult
+    public function submit(int $quizId, int $attemptId, int $userId, SubmitQuizAttemptDTO $dto): ServiceResult
     {
         $attemptRow = $this->quizzes->findAttempt($attemptId, $quizId, $userId);
 
-        if (!$attemptRow) {
+        if (! $attemptRow) {
             return ServiceResult::error('Percobaan kuis tidak ditemukan.', 404);
         }
 
@@ -64,12 +64,12 @@ class QuizAttemptService
 
         $quizRow = $this->quizzes->findQuiz($quizId);
 
-        if (!$quizRow) {
+        if (! $quizRow) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
         $questions = $this->quizzes->questionsOrdered($quizId);
-        $answers = collect($validated['answers'] ?? []);
+        $answers = collect($dto->answers);
         $answerMap = $answers->keyBy('question_id');
         $options = $this->quizzes->optionsByIds(
             $answers->pluck('option_id')->filter()->map(fn ($id) => (int) $id)->values()
@@ -109,20 +109,21 @@ class QuizAttemptService
             ];
         }
 
-        $this->quizzes->transaction(fn () => $this->quizzes->replaceAnswers($attemptId, $rows));
-
         $totalPoints = (int) $questions->sum('points');
         $score = $totalPoints > 0
             ? (int) round(($earnedPoints / $totalPoints) * 100)
             : 0;
 
-        $this->quizzes->updateAttempt($attemptId, [
-            'score' => $score,
-            'total_points' => $totalPoints,
-            'completed_at' => now(),
-            'status' => 'completed',
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($attemptId, $rows, $score, $totalPoints) {
+            $this->quizzes->replaceAnswers($attemptId, $rows);
+            $this->quizzes->updateAttempt($attemptId, [
+                'score' => $score,
+                'total_points' => $totalPoints,
+                'completed_at' => now(),
+                'status' => 'completed',
+                'updated_at' => now(),
+            ]);
+        });
 
         $usedAttempts = $this->quizzes->countFinishedAttempts($quizId, $userId);
         $maxAttempts = $quizRow->max_attempts !== null ? (int) $quizRow->max_attempts : null;

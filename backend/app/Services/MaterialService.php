@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateMaterialDTO;
+use App\DTOs\UpdateMaterialDTO;
 use App\Exceptions\MaterialException;
 use App\Models\Material;
 use App\Models\MaterialReport;
@@ -9,6 +11,7 @@ use App\Repositories\Contracts\MaterialRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -16,8 +19,7 @@ class MaterialService
 {
     public function __construct(
         private readonly MaterialRepositoryInterface $materials
-    ) {
-    }
+    ) {}
 
     public function paginate(?string $search, ?string $subject): LengthAwarePaginator
     {
@@ -29,19 +31,19 @@ class MaterialService
         return $this->materials->loadMaterialUser($material);
     }
 
-    public function store(int $userId, array $validated, UploadedFile $file): Material
+    public function store(int $userId, CreateMaterialDTO $dto, UploadedFile $file): Material
     {
         $path = $file->store('materials', 'public');
 
-        $material = $this->materials->createMaterial([
+        $material = DB::transaction(fn () => $this->materials->createMaterial([
             'user_id' => $userId,
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'subject' => $validated['subject'],
+            'title' => $dto->title,
+            'description' => $dto->description,
+            'subject' => $dto->subject,
             'file_path' => $path,
             'file_type' => strtolower($file->getClientOriginalExtension()),
             'file_size' => $file->getSize(),
-        ]);
+        ]));
 
         return $this->materials->loadMaterialUser($material);
     }
@@ -52,7 +54,7 @@ class MaterialService
     public function update(
         Material $material,
         int $userId,
-        array $validated,
+        UpdateMaterialDTO $dto,
         ?UploadedFile $file
     ): Material {
         if ((int) $material->user_id !== $userId) {
@@ -62,13 +64,7 @@ class MaterialService
             );
         }
 
-        $updateData = [];
-
-        foreach (['title', 'description', 'subject'] as $field) {
-            if (array_key_exists($field, $validated)) {
-                $updateData[$field] = $validated[$field];
-            }
-        }
+        $updateData = $dto->toUpdatableArray();
 
         $oldPath = $material->file_path;
         $newPath = null;
@@ -84,7 +80,7 @@ class MaterialService
                 $updateData['file_size'] = $file->getSize();
             }
 
-            $this->materials->updateMaterial($material, $updateData);
+            DB::transaction(fn () => $this->materials->updateMaterial($material, $updateData));
         } catch (\Throwable $e) {
             if ($newPath && Storage::disk('public')->exists($newPath)) {
                 Storage::disk('public')->delete($newPath);
@@ -133,7 +129,7 @@ class MaterialService
     {
         $disk = Storage::disk('public');
 
-        if (!$material->file_path || !$disk->exists($material->file_path)) {
+        if (! $material->file_path || ! $disk->exists($material->file_path)) {
             throw new MaterialException('File tidak ditemukan', 404);
         }
 
@@ -145,7 +141,7 @@ class MaterialService
 
         return [
             'path' => $disk->path($material->file_path),
-            'name' => $baseName . '.' . $material->file_type,
+            'name' => $baseName.'.'.$material->file_type,
         ];
     }
 

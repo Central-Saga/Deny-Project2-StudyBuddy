@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Availability;
 use App\Models\BuddyConnection;
 use App\Models\GroupMember;
+use App\Models\IdempotencyKey;
 use App\Models\Material;
 use App\Models\MaterialReport;
 use App\Models\Profile;
@@ -40,7 +41,7 @@ class ModelCastsAuditTest extends TestCase
         $modelFiles = glob(app_path('Models/*.php')) ?: [];
         sort($modelFiles);
 
-        $this->assertCount(22, $modelFiles);
+        $this->assertCount(23, $modelFiles);
 
         foreach ($modelFiles as $file) {
             $className = 'App\\Models\\'.basename($file, '.php');
@@ -231,9 +232,15 @@ class ModelCastsAuditTest extends TestCase
                 'proficiency_level' => 'string',
                 'type' => 'string',
             ],
+            IdempotencyKey::class => [
+                'user_id' => 'integer',
+                'status_code' => 'integer',
+                'response_body' => 'array',
+                'expires_at' => 'datetime',
+            ],
         ];
 
-        $this->assertCount(22, $expectedCastsByModel);
+        $this->assertCount(23, $expectedCastsByModel);
 
         foreach ($expectedCastsByModel as $modelClass => $expectedCasts) {
             /** @var Model $model */

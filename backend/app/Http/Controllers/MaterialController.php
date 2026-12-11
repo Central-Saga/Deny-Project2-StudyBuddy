@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateMaterialDTO;
+use App\DTOs\UpdateMaterialDTO;
 use App\Http\Controllers\Concerns\HandlesMaterialExceptions;
 use App\Http\Requests\StoreMaterialRequest;
 use App\Http\Requests\UpdateMaterialRequest;
@@ -14,9 +16,7 @@ class MaterialController extends Controller
 {
     use HandlesMaterialExceptions;
 
-    public function __construct(private readonly MaterialService $service)
-    {
-    }
+    public function __construct(private readonly MaterialService $service) {}
 
     /**
      * Tampilkan daftar materi dengan pencarian dan filter subjek.
@@ -54,7 +54,7 @@ class MaterialController extends Controller
     {
         $material = $this->service->store(
             $request->user()->id,
-            $request->validated(),
+            CreateMaterialDTO::fromArray($request->validated()),
             $request->file('file')
         );
 
@@ -80,7 +80,7 @@ class MaterialController extends Controller
         $updated = $this->service->update(
             $material,
             (int) $request->user()->id,
-            $request->validated(),
+            UpdateMaterialDTO::fromArray($request->validated()),
             $request->file('file')
         );
 
