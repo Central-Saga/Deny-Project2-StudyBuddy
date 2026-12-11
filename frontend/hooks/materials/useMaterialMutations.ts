@@ -34,11 +34,16 @@ export function useMaterialMutations({
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [materialToDelete, setMaterialToDelete] = useState<Material | null>(null);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    title: string;
+    subject: string;
+    description: string;
+    file: File | null;
+  }>({
     title: '',
     subject: '',
     description: '',
-    file: null as File | null,
+    file: null,
   });
 
   const resetForm = () => {
@@ -168,11 +173,13 @@ export function useMaterialMutations({
       const response = await apiFetch(requestUrl, {
         method: 'POST',
         headers: {
-          Accept: 'application/json',        },
+          Accept: 'application/json',
+        },
         body: uploadData,
       });
 
-      if (response.status === 401) {        router.push('/login');
+      if (response.status === 401) {
+        router.push('/login');
         return;
       }
 
@@ -239,11 +246,13 @@ export function useMaterialMutations({
         {
           method: 'GET',
           headers: {
-            Accept: '*/*',          },
+            Accept: '*/*',
+          },
         }
       );
 
-      if (response.status === 401) {        router.push('/login');
+      if (response.status === 401) {
+        router.push('/login');
         return;
       }
 
@@ -315,11 +324,13 @@ export function useMaterialMutations({
         {
           method: 'DELETE',
           headers: {
-            Accept: 'application/json',          },
+            Accept: 'application/json',
+          },
         }
       );
 
-      if (response.status === 401) {        router.push('/login');
+      if (response.status === 401) {
+        router.push('/login');
         return;
       }
 

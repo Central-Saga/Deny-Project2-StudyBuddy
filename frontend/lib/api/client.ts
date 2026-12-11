@@ -174,7 +174,7 @@ export async function apiGet<T>(
   const { useCache = true, cacheTtlMs, tags, ...fetchOptions } = options;
 
   if (useCache) {
-    const cached = getCachedApiEntry<T>(url);
+    const cached = getCachedApiEntry(url, schema);
     if (cached !== undefined) {
       return cached;
     }

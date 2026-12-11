@@ -1,4 +1,12 @@
+import { z } from 'zod';
 import type { DashboardStats } from '@/components/admin-home/types';
+
+const recordSchema = z.record(z.string(), z.unknown());
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  const parsed = recordSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
 import { EMPTY_STATS } from '@/components/admin-home/types';
 
 export function getStoredToken(): string {
@@ -20,45 +28,15 @@ export function toNumber(value: unknown): number {
 export function normalizeStats(
   payload: unknown
 ): DashboardStats {
-  if (
-    typeof payload !== 'object' ||
-    payload === null
-  ) {
+  const root = asRecord(payload);
+
+  if (!root) {
     return EMPTY_STATS;
   }
 
-  const root = payload as Record<
-    string,
-    unknown
-  >;
-
-  const data =
-    typeof root.data === 'object' &&
-    root.data !== null
-      ? (root.data as Record<
-          string,
-          unknown
-        >)
-      : null;
-
-  const nestedStats =
-    data &&
-    typeof data.stats === 'object' &&
-    data.stats !== null
-      ? (data.stats as Record<
-          string,
-          unknown
-        >)
-      : null;
-
-  const directStats =
-    typeof root.stats === 'object' &&
-    root.stats !== null
-      ? (root.stats as Record<
-          string,
-          unknown
-        >)
-      : null;
+  const data = asRecord(root.data);
+  const nestedStats = data ? asRecord(data.stats) : null;
+  const directStats = asRecord(root.stats);
 
   const source =
     nestedStats ||

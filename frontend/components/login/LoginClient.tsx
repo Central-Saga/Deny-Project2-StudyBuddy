@@ -2,6 +2,7 @@
 import { apiFetch } from '@/lib/api';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
+  apiErrorEnvelopeSchema,
   authResponseSchema,
   firstZodErrorMessage,
   loginFormSchema,
@@ -27,30 +28,24 @@ function getDashboardPath(
     : '/dashboard';
 }
 function getApiError(
-data: unknown,
-fallback: string
+  data: unknown,
+  fallback: string
 ): string {
-if (
-typeof data !== 'object' ||
-data === null
-) {
-return fallback;
-}
-const response = data as {
-message?: string;
-errors?: Record<string, string[]>;
-};
-if (response.errors) {
-const firstError =
-Object.values(response.errors)[0];
-if (
-Array.isArray(firstError) &&
-firstError.length > 0
-) {
-return firstError[0];
-}
-}
-return response.message || fallback;
+  const parsed = apiErrorEnvelopeSchema.safeParse(data);
+  if (!parsed.success) {
+    return fallback;
+  }
+  const response = parsed.data;
+  if (response.errors) {
+    const firstError = Object.values(response.errors)[0];
+    if (Array.isArray(firstError) && firstError.length > 0) {
+      return firstError[0];
+    }
+    if (typeof firstError === 'string' && firstError.length > 0) {
+      return firstError;
+    }
+  }
+  return response.message || fallback;
 }
 export default function LoginPage() {
 const router = useRouter();

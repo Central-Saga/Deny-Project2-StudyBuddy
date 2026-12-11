@@ -93,8 +93,16 @@ export default function CalendarPage() {
         throw new Error('Gagal mengambil data pengguna.');
       }
       const [sessionPayload, groupPayload, mePayload] = await Promise.all([
-        readValidatedJson(sessionResponse, studySessionListEnvelopeSchema, '/study-sessions'),
-        readValidatedJson(groupResponse, studyGroupListEnvelopeSchema, '/groups'),
+        readValidatedJson(
+          sessionResponse,
+          typedZodSchema<{ data: StudySession[] }>(studySessionListEnvelopeSchema),
+          '/study-sessions'
+        ),
+        readValidatedJson(
+          groupResponse,
+          typedZodSchema<{ data: StudyGroup[] }>(studyGroupListEnvelopeSchema),
+          '/groups'
+        ),
         readValidatedJson(
           meResponse,
           typedZodSchema<{

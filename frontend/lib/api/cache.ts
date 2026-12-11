@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 export type CacheInvalidationListener = (tags: readonly string[]) => void;
 
 interface CacheEntry<T = unknown> {
@@ -73,7 +75,10 @@ export function deriveCacheTagsFromUrl(url: string): string[] {
   return Array.from(tags);
 }
 
-export function getCachedApiEntry<T>(key: string): T | undefined {
+export function getCachedApiEntry<T>(
+  key: string,
+  schema: z.ZodType<T>
+): T | undefined {
   const normalized = normalizeCacheKey(key);
   const entry = cacheStore.get(normalized);
 
@@ -86,7 +91,13 @@ export function getCachedApiEntry<T>(key: string): T | undefined {
     return undefined;
   }
 
-  return entry.data as T;
+  const parsed = schema.safeParse(entry.data);
+  if (!parsed.success) {
+    cacheStore.delete(normalized);
+    return undefined;
+  }
+
+  return parsed.data;
 }
 
 export function setCachedApiEntry<T>(
