@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import {
   Clock3,
   GraduationCap,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import AvatarImage from '@/components/ui/AvatarImage';
 import { DAYS, timeLabel } from "@/components/tutoring/utils";
+import { firstZodErrorMessage, tutorSearchFilterFormSchema } from "@/lib/schemas";
 import type { TutoringController } from "@/hooks/tutoring/useTutoringPage";
 
 export default function TutorSearchSection({ ctrl }: { ctrl: TutoringController }) {
@@ -32,13 +34,37 @@ export default function TutorSearchSection({ ctrl }: { ctrl: TutoringController 
     openRequest,
     openTutorReviews,
   } = ctrl;
+  const [validationError, setValidationError] = useState("");
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = tutorSearchFilterFormSchema.safeParse({
+      subjectFilter,
+      formatFilter,
+      dayFilter,
+      timeFilter,
+    });
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError("");
+    void applyTutorFilter(event);
+  };
 
   return (
             <div className="space-y-5">
               <form
-                onSubmit={applyTutorFilter}
+                onSubmit={handleValidatedSubmit}
                 className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
               >
+                {validationError && (
+                  <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    {validationError}
+                  </p>
+                )}
                 <div className="mb-4 flex items-center gap-2">
                   <Search className="h-4 w-4 text-emerald-600" />
                   <h2 className="text-sm font-bold text-slate-900">

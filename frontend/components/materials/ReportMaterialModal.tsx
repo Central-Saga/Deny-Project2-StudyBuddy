@@ -1,4 +1,8 @@
+'use client';
+
+import type { FormEvent } from 'react';
 import { AlertCircle, Flag, Loader2, X } from 'lucide-react';
+import { firstZodErrorMessage, reportMaterialFormSchema } from '@/lib/schemas';
 import type { Material } from './types';
 
 interface ReportMaterialModalProps {
@@ -22,6 +26,21 @@ export default function ReportMaterialModal({
   closeReportModal,
   handleReportSubmit,
 }: ReportMaterialModalProps) {
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = reportMaterialFormSchema.safeParse({
+      reason: reportReason,
+    });
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setReportError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setReportError('');
+    handleReportSubmit(event);
+  };
+
   return (
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"
@@ -59,7 +78,7 @@ export default function ReportMaterialModal({
           </button>
         </div>
         <form
-          onSubmit={handleReportSubmit}
+          onSubmit={handleValidatedSubmit}
           className="space-y-4 p-5"
         >
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">

@@ -3,8 +3,10 @@ import { apiFetch as fetch } from '@/lib/api-fetch';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
+  firstZodErrorMessage,
   readOptionalValidatedJson,
   readValidatedJson,
+  registerFormSchema,
 } from '@/lib/schemas';
 import { getApiError } from './utils';
 import { useEffect, useState } from 'react';
@@ -106,23 +108,11 @@ if (loading) {
       return;
     }
 setErrorMessage('');
-if (
-      formData.password !==
-      formData.password_confirmation
-    ) {
-      setErrorMessage(
-        'Konfirmasi password tidak sama.'
-      );
-return;
-    }
-if (
-      formData.password.length < 8
-    ) {
-      setErrorMessage(
-        'Password minimal 8 karakter.'
-      );
-return;
-    }
+const parsedForm = registerFormSchema.safeParse(formData);
+if (!parsedForm.success) {
+  setErrorMessage(firstZodErrorMessage(parsedForm.error));
+  return;
+}
 setLoading(true);
 try {
       const response = await fetch(

@@ -1,4 +1,6 @@
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+'use client';
+
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -6,6 +8,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { firstZodErrorMessage, quizFormSchema } from '@/lib/schemas';
 import type { QuestionDraft, Quiz, QuizForm } from './types';
 import { newQuestion } from './utils';
 
@@ -44,6 +47,27 @@ export default function QuizFormModal({
   setCorrectOption,
   changeQuestionType,
 }: QuizFormModalProps) {
+  const [validationError, setValidationError] = useState('');
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = quizFormSchema.safeParse({
+      title: form.title,
+      duration_minutes: form.duration_minutes,
+      pass_score: form.pass_score,
+      max_attempts: form.max_attempts,
+      questions_count: draftQuestions.length,
+    });
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError('');
+    void saveQuiz(event);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
       <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
@@ -64,7 +88,12 @@ export default function QuizFormModal({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <form onSubmit={saveQuiz} className="space-y-5 p-5 sm:p-6">
+        <form onSubmit={handleValidatedSubmit} className="space-y-5 p-5 sm:p-6">
+          {validationError && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+              {validationError}
+            </p>
+          )}
           {editingQuiz && (editingQuiz.attempt_count ?? 0) > 0 && (
             <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />

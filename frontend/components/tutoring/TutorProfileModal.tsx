@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Loader2,
@@ -9,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { DAYS, emptyAvailability } from "@/components/tutoring/utils";
+import { firstZodErrorMessage, tutorProfileFormSchema } from "@/lib/schemas";
 import type { TutoringController } from "@/hooks/tutoring/useTutoringPage";
 
 export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }) {
@@ -23,6 +25,20 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
     removeAvailability,
     saveProfile,
   } = ctrl;
+  const [validationError, setValidationError] = useState("");
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = tutorProfileFormSchema.safeParse(profileForm);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError("");
+    void saveProfile(event);
+  };
 
   return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
@@ -46,7 +62,12 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
               </button>
             </div>
 
-            <form onSubmit={saveProfile} className="space-y-5 p-5">
+            <form onSubmit={handleValidatedSubmit} className="space-y-5 p-5">
+              {validationError && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {validationError}
+                </p>
+              )}
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-slate-600">
                   Bio / keahlian

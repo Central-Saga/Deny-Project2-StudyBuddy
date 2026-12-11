@@ -1,10 +1,12 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Loader2,
   X,
 } from "lucide-react";
+import { firstZodErrorMessage, tutoringSessionFormSchema } from "@/lib/schemas";
 import type { TutoringController } from "@/hooks/tutoring/useTutoringPage";
 
 export default function SessionModal({ ctrl }: { ctrl: TutoringController }) {
@@ -18,8 +20,22 @@ export default function SessionModal({ ctrl }: { ctrl: TutoringController }) {
     setSessionForm,
     submitSession,
   } = ctrl;
+  const [validationError, setValidationError] = useState("");
 
   if (!sessionRequest) return null;
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = tutoringSessionFormSchema.safeParse(sessionForm);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError("");
+    void submitSession(event);
+  };
 
   return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
@@ -45,7 +61,12 @@ export default function SessionModal({ ctrl }: { ctrl: TutoringController }) {
               </button>
             </div>
 
-            <form onSubmit={submitSession} className="space-y-4 p-5">
+            <form onSubmit={handleValidatedSubmit} className="space-y-4 p-5">
+              {validationError && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {validationError}
+                </p>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-slate-600">

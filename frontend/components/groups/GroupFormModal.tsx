@@ -1,3 +1,6 @@
+'use client';
+
+import type { FormEvent } from 'react';
 import {
   AlertCircle,
   Loader2,
@@ -9,6 +12,7 @@ import {
 import {
   ModalOverlay,
 } from './parts';
+import { firstZodErrorMessage, groupFormSchema } from '@/lib/schemas';
 import type { GroupsPageState } from '@/hooks/groups/useGroupsPage';
 
 type Props = Pick<
@@ -37,6 +41,19 @@ export default function GroupFormModal({
   setGroupForm,
   handleSaveGroup,
 }: Props) {
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = groupFormSchema.safeParse(groupForm);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setFormError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setFormError(null);
+    void handleSaveGroup(event);
+  };
+
   return (
     <>
       {showFormModal && (
@@ -68,7 +85,7 @@ export default function GroupFormModal({
             </div>
 
             <form
-              onSubmit={handleSaveGroup}
+              onSubmit={handleValidatedSubmit}
               className="space-y-5 p-5 sm:p-6"
             >
               {formError && (

@@ -1,10 +1,12 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import {
   Loader2,
   Star,
   X,
 } from "lucide-react";
+import { firstZodErrorMessage, reviewTutorFormSchema } from "@/lib/schemas";
 import type { TutoringController } from "@/hooks/tutoring/useTutoringPage";
 
 export default function ReviewModal({ ctrl }: { ctrl: TutoringController }) {
@@ -16,8 +18,22 @@ export default function ReviewModal({ ctrl }: { ctrl: TutoringController }) {
     setReviewForm,
     submitReview,
   } = ctrl;
+  const [validationError, setValidationError] = useState("");
 
   if (!reviewRequest) return null;
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = reviewTutorFormSchema.safeParse(reviewForm);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError("");
+    void submitReview(event);
+  };
 
   return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
@@ -41,7 +57,12 @@ export default function ReviewModal({ ctrl }: { ctrl: TutoringController }) {
               </button>
             </div>
 
-            <form onSubmit={submitReview} className="space-y-5 p-5">
+            <form onSubmit={handleValidatedSubmit} className="space-y-5 p-5">
+              {validationError && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {validationError}
+                </p>
+              )}
               <div>
                 <label className="mb-2 block text-xs font-bold text-slate-600">
                   Rating

@@ -1,3 +1,6 @@
+'use client';
+
+import type { FormEvent } from 'react';
 import {
   AlertCircle,
   CalendarClock,
@@ -9,6 +12,7 @@ import {
   ModalOverlay,
 } from './parts';
 import { getLocalDateValue } from './utils';
+import { firstZodErrorMessage, studySessionFormSchema } from '@/lib/schemas';
 import type { GroupsPageState } from '@/hooks/groups/useGroupsPage';
 
 type Props = Pick<
@@ -37,6 +41,19 @@ export default function GroupSessionModal({
   setSessionError,
   handleCreateSession,
 }: Props) {
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = studySessionFormSchema.safeParse(sessionForm);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setSessionError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setSessionError(null);
+    void handleCreateSession(event);
+  };
+
   return (
     <>
       {showSessionModal && sessionGroup && (
@@ -73,7 +90,7 @@ export default function GroupSessionModal({
               </button>
             </div>
 
-            <form onSubmit={handleCreateSession} className="space-y-4 p-5 sm:p-6">
+            <form onSubmit={handleValidatedSubmit} className="space-y-4 p-5 sm:p-6">
               {sessionError && (
                 <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
