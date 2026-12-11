@@ -26,11 +26,19 @@ class StudySession extends Model
         'status',
     ];
 
-    protected $casts = [
-        'scheduled_at' => 'datetime',
-        'max_participants' => 'integer',
-        'duration_minutes' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'host_id' => 'integer',
+            'study_group_id' => 'integer',
+            'subject_id' => 'integer',
+            'max_participants' => 'integer',
+            'scheduled_at' => 'datetime',
+            'duration_minutes' => 'integer',
+            'status' => 'string',
+            'deleted_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {

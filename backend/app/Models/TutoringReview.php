@@ -19,9 +19,15 @@ class TutoringReview extends Model
         'comment',
     ];
 
-    protected $casts = [
-        'rating' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'tutoring_request_id' => 'integer',
+            'student_id' => 'integer',
+            'tutor_profile_id' => 'integer',
+            'rating' => 'integer',
+        ];
+    }
 
     protected static function booted(): void
     {

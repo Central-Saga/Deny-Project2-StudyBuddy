@@ -17,6 +17,16 @@ class UserSubject extends Model
         'type',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'user_id' => 'integer',
+            'subject_id' => 'integer',
+            'proficiency_level' => 'string',
+            'type' => 'string',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

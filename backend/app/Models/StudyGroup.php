@@ -23,10 +23,16 @@ class StudyGroup extends Model
         'is_private',
     ];
 
-    protected $casts = [
-        'is_private' => 'boolean',
-        'max_members' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'creator_id' => 'integer',
+            'subject_id' => 'integer',
+            'max_members' => 'integer',
+            'is_private' => 'boolean',
+            'deleted_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {

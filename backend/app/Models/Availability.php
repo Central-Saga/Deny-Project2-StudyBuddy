@@ -23,6 +23,7 @@ class Availability extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
             'day_of_week' => 'integer',
             'is_recurring' => 'boolean',
         ];
