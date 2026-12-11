@@ -1,6 +1,6 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -108,7 +108,7 @@ export function useAdminGroups() {
           params.toString();
 
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/admin/groups${
               query
                 ? `?${query}`
@@ -278,7 +278,7 @@ export function useAdminGroups() {
 
       try {
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/admin/groups/${groupId}`,
             {
               method: 'GET',

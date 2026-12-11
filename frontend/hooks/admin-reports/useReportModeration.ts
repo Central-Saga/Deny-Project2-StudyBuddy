@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -99,7 +99,7 @@ export function useReportModeration({
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports/${updateTarget.report.id}`,
         {
           method: 'PATCH',
@@ -215,7 +215,7 @@ export function useReportModeration({
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports/${removeTarget.report.id}/remove-material`,
         {
           method: 'POST',
@@ -318,7 +318,7 @@ export function useReportModeration({
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports/${restoreTarget.report.id}/restore-material`,
         {
           method: 'POST',

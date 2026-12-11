@@ -1,5 +1,5 @@
 'use client';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
@@ -78,7 +78,7 @@ let active = true;
 const checkExistingSession =
 async () => {
 try {
-const response = await fetch(
+const response = await apiFetch(
 `${API_URL}/me`,
 {
 method: 'GET',
@@ -146,7 +146,7 @@ if (!parsedForm.success) {
 setLoading(true);
 setErrorMessage('');
 try {
-const response = await fetch(
+const response = await apiFetch(
 `${API_URL}/login`,
 {
 method: 'POST',

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   authResponseSchema,
@@ -64,19 +64,19 @@ export function useGroupsData() {
       try {
         const [groupsResponse, subjectsResponse, meResponse] =
           await Promise.all([
-            fetch(`${API_URL}/groups`, {
+            apiFetch(`${API_URL}/groups`, {
               method: 'GET',
               headers: {
                 Accept: 'application/json',              },
               cache: 'no-store',
             }),
-            fetch(`${API_URL}/subjects`, {
+            apiFetch(`${API_URL}/subjects`, {
               method: 'GET',
               headers: {
                 Accept: 'application/json',              },
               cache: 'no-store',
             }),
-            fetch(`${API_URL}/me`, {
+            apiFetch(`${API_URL}/me`, {
               method: 'GET',
               headers: {
                 Accept: 'application/json',              },
@@ -190,7 +190,7 @@ export function useGroupsData() {
       setErrorMsg(null);
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/groups/${groupId}`,
           {
             method: 'GET',

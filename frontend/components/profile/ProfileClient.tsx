@@ -6,7 +6,7 @@ import {
   subjectListResponseSchema,
   typedZodSchema,
 } from '@/lib/schemas';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import ProfileEditor from './ProfileEditor';
 import { emptyForm, getValidationMessage, userToForm, type MeResponse, type ProfileForm, type UpdateProfileResponse } from './utils';
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -61,12 +61,12 @@ setLoading(true);
     setProfileLoadError('');
 try {
       const [profileResponse, subjectResponse] = await Promise.all([
-        fetch(`${API_URL}/me`, {
+        apiFetch(`${API_URL}/me`, {
           headers: {
             Accept: 'application/json',          },
           cache: 'no-store',
         }),
-        fetch(`${API_URL}/subjects`, {
+        apiFetch(`${API_URL}/subjects`, {
           headers: {
             Accept: 'application/json',          },
           cache: 'no-store',
@@ -228,7 +228,7 @@ try {
         .split(',')
         .map((skill) => skill.trim())
         .filter(Boolean);
-const profileResponse = await fetch(`${API_URL}/profile`, {
+const profileResponse = await apiFetch(`${API_URL}/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -274,7 +274,7 @@ let updatedUser = profilePayload.user;
 if (avatarFile) {
         const avatarData = new FormData();
         avatarData.append('avatar', avatarFile);
-const avatarResponse = await fetch(`${API_URL}/profile/avatar`, {
+const avatarResponse = await apiFetch(`${API_URL}/profile/avatar`, {
           method: 'POST',
           headers: {
             Accept: 'application/json',          },

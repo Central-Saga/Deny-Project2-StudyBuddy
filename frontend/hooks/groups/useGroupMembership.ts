@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageWithErrorsSchema,
   readValidatedJson,
@@ -60,7 +60,7 @@ export function useGroupMembership({
     setErrorMsg(null);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/groups/${group.id}/toggle-join`,
         {
           method: 'POST',
@@ -127,7 +127,7 @@ export function useGroupMembership({
     setErrorMsg(null);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/groups/${group.id}/members/${member.id}/status`,
         {
           method: 'PATCH',
@@ -199,7 +199,7 @@ export function useGroupMembership({
     setErrorMsg(null);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/groups/${groupToDelete.id}`,
         {
           method: 'DELETE',

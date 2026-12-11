@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -60,7 +60,7 @@ export function useMaterialReport({
     setReportError('');
     setError('');
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/materials/${materialToReport.id}/reports`,
         {
           method: 'POST',

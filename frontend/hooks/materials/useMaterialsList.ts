@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiFetch,
+  createLatestRequestController,
+  isAbortError,
+} from '@/lib/api';
 import { API_URL } from '@/lib/auth';
 import {
   apiEnvelopeSchema,
@@ -14,6 +18,7 @@ import type { Material, MaterialsResponse } from '@/components/materials/types';
 
 export function useMaterialsList() {
   const router = useRouter();
+  const requestControllerRef = useRef(createLatestRequestController());
 
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,38 +43,39 @@ export function useMaterialsList() {
 
   const fetchMaterials = useCallback(
     async (page = 1) => {
-      const token = "cookie";
-
-      if (!token) {
-        router.push('/login');
-        return;
-      }
-
+      const handle = requestControllerRef.current.next();
       setLoading(true);
       setError('');
 
       try {
         const params = new URLSearchParams();
-
         params.append('page', String(page));
 
         if (searchQuery.trim()) {
           params.append('search', searchQuery.trim());
         }
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/materials?${params.toString()}`,
           {
             method: 'GET',
             headers: {
-              Accept: 'application/json',            },
+              Accept: 'application/json',
+            },
             cache: 'no-store',
+            signal: handle.signal,
           }
         );
 
-        if (response.status === 401) {          router.push('/login');
+        if (!handle.isCurrent()) {
           return;
         }
+
+        if (response.status === 401) {
+          router.push('/login');
+          return;
+        }
+
         if (!response.ok) {
           const errorBody = await readErrorPayload(response);
           const errorMessage =
@@ -79,6 +85,7 @@ export function useMaterialsList() {
               : `Gagal mengambil data materi (${response.status})`;
           throw new Error(errorMessage);
         }
+
         const paginationSchema = z
           .object({
             current_page: z.number().optional(),
@@ -86,6 +93,7 @@ export function useMaterialsList() {
             total: z.number().optional(),
           })
           .passthrough();
+
         const materialsPayloadSchema = apiEnvelopeSchema(
           z.array(materialSchema)
         ).extend({
@@ -95,11 +103,16 @@ export function useMaterialsList() {
           last_page: z.number().optional(),
           total: z.number().optional(),
         });
+
         const result: MaterialsResponse = await readValidatedJson(
           response,
           typedZodSchema<MaterialsResponse>(materialsPayloadSchema),
           '/materials'
         );
+
+        if (!handle.isCurrent()) {
+          return;
+        }
 
         setMaterials(Array.isArray(result.data) ? result.data : []);
         setMaterialsLoadError('');
@@ -110,6 +123,10 @@ export function useMaterialsList() {
         setLastPage(pagination.last_page || 1);
         setTotalMaterials(pagination.total || 0);
       } catch (err) {
+        if (isAbortError(err) || !handle.isCurrent()) {
+          return;
+        }
+
         console.warn(
           'Gagal memuat daftar materi:',
           err instanceof Error ? err.message : 'Koneksi gagal.'
@@ -119,37 +136,38 @@ export function useMaterialsList() {
             ? err.message
             : 'Gagal mengambil data materi.'
         );
-
         setError(
           err instanceof Error
             ? err.message
             : 'Gagal mengambil data materi.'
         );
       } finally {
-        setLoading(false);
+        if (handle.isCurrent()) {
+          setLoading(false);
+        }
       }
     },
     [router, searchQuery]
   );
 
   useEffect(() => {
+    const controller = requestControllerRef.current;
     const timer = setTimeout(() => {
-      fetchMaterials(1);
+      void fetchMaterials(1);
     }, 350);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [fetchMaterials]);
 
   const handlePageChange = (page: number) => {
-    if (
-      page < 1 ||
-      page > lastPage ||
-      page === currentPage
-    ) {
+    if (page < 1 || page > lastPage || page === currentPage) {
       return;
     }
 
-    fetchMaterials(page);
+    void fetchMaterials(page);
   };
 
   return {

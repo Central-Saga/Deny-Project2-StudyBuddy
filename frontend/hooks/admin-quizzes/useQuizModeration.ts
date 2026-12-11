@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -90,7 +90,7 @@ export function useQuizModeration({
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/quizzes/${disableTarget.id}/disable`,
         {
           method: 'POST',
@@ -176,7 +176,7 @@ export function useQuizModeration({
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/quizzes/${restoreTarget.id}/restore`,
         {
           method: 'POST',

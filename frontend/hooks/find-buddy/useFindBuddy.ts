@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readErrorPayload,
@@ -46,7 +46,7 @@ export function useFindBuddy() {
   const fetchSubjects = useCallback(async () => {
     const token = getStoredToken();
     if (!token) return;
-    const response = await fetch(`${API_URL}/subjects`, {
+    const response = await apiFetch(`${API_URL}/subjects`, {
       headers: {
         Accept: 'application/json',      },
       cache: 'no-store',
@@ -91,7 +91,7 @@ export function useFindBuddy() {
         params.set('start_time', startTime);
         params.set('end_time', endTime);
       }
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/buddies${params.toString() ? `?${params.toString()}` : ''}`,
         {
           headers: {
@@ -241,7 +241,7 @@ if (!payload || typeof payload !== 'object') {
     setActionBuddyId(buddyId);
     setErrorMsg('');
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method,
         headers: {
           Accept: 'application/json',        },
@@ -276,7 +276,7 @@ if (!payload || typeof payload !== 'object') {
     setDetailLoading(true);
     setErrorMsg('');
     try {
-      const response = await fetch(`${API_URL}/buddies/${buddyId}`, {
+      const response = await apiFetch(`${API_URL}/buddies/${buddyId}`, {
         headers: {
           Accept: 'application/json',        },
         cache: 'no-store',
