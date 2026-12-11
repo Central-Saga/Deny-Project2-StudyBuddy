@@ -14,12 +14,7 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import type { AvailabilityDto, LearningStyle, SubjectDto, UserDto } from '@/types/api';
 function getStoredToken(): string {
-  if (typeof window === 'undefined') return '';
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('meetspace_auth_token') ||
-    ''
-  );
+  return "cookie";
 }
 export default function ProfilePage() {
   const router = useRouter();
@@ -68,16 +63,12 @@ try {
       const [profileResponse, subjectResponse] = await Promise.all([
         fetch(`${API_URL}/me`, {
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }),
         fetch(`${API_URL}/subjects`, {
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }),
       ]);
@@ -120,10 +111,6 @@ if (!subjectList) {
       }
 setSubjects(subjectList);
       applyUser(profilePayload.user);
-localStorage.setItem(
-        'user_data',
-        JSON.stringify(profilePayload.user)
-      );
 window.dispatchEvent(new Event('user-data-updated'));
 setHasLoadedProfile(true);
       setProfileLoadError('');
@@ -245,9 +232,7 @@ const profileResponse = await fetch(`${API_URL}/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+          Accept: 'application/json',        },
         body: JSON.stringify({
           name: formData.name.trim(),
           course: formData.course || null,
@@ -292,9 +277,7 @@ if (avatarFile) {
 const avatarResponse = await fetch(`${API_URL}/profile/avatar`, {
           method: 'POST',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           body: avatarData,
         });
 const avatarPayload: UpdateProfileResponse = await readOptionalValidatedJson(
@@ -320,7 +303,6 @@ updatedUser = avatarPayload.user || updatedUser;
       }
 if (updatedUser) {
         applyUser(updatedUser);
-        localStorage.setItem('user_data', JSON.stringify(updatedUser));
         window.dispatchEvent(new Event('user-data-updated'));
       } else {
         await fetchProfile();

@@ -119,11 +119,7 @@ export function useAdminGroups() {
 
               headers: {
                 Accept:
-                  'application/json',
-
-                Authorization:
-                  `Bearer ${token}`,
-              },
+                  'application/json',              },
 
               cache: 'no-store',
             }
@@ -289,11 +285,7 @@ export function useAdminGroups() {
 
               headers: {
                 Accept:
-                  'application/json',
-
-                Authorization:
-                  `Bearer ${token}`,
-              },
+                  'application/json',              },
 
               cache: 'no-store',
             }

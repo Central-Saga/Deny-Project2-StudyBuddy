@@ -9,15 +9,7 @@ export function getLocalDateValue(): string {
 }
 
 export function getStoredToken(): string {
-  if (typeof window === 'undefined') {
-    return '';
-  }
-
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('meetspace_auth_token') ||
-    ''
-  );
+  return "cookie";
 }
 
 export function getErrorMessage(

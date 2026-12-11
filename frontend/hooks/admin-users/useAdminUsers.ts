@@ -126,11 +126,7 @@ export function useAdminUsers() {
 
               headers: {
                 Accept:
-                  'application/json',
-
-                Authorization:
-                  `Bearer ${token}`,
-              },
+                  'application/json',              },
 
               cache: 'no-store',
             }
@@ -291,11 +287,7 @@ export function useAdminUsers() {
                   'application/json',
 
                 'Content-Type':
-                  'application/json',
-
-                Authorization:
-                  `Bearer ${token}`,
-              },
+                  'application/json',              },
 
               body: JSON.stringify({
                 account_status:

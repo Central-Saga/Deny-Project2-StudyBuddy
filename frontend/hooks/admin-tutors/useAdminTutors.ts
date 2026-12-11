@@ -95,9 +95,7 @@ export function useAdminTutors() {
           {
             method: 'GET',
             headers: {
-              Accept: 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
+              Accept: 'application/json',            },
             cache: 'no-store',
           }
         );
@@ -236,9 +234,7 @@ export function useAdminTutors() {
         {
           method: 'GET',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }
       );
@@ -302,9 +298,7 @@ export function useAdminTutors() {
           method: 'PATCH',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            'Content-Type': 'application/json',          },
           body: JSON.stringify({
             is_verified: newValue,
           }),

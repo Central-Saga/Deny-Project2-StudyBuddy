@@ -99,9 +99,7 @@ export function useGroupSession({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+          Accept: 'application/json',        },
         body: JSON.stringify({
           study_group_id: sessionGroup.id,
           title: sessionForm.title.trim(),

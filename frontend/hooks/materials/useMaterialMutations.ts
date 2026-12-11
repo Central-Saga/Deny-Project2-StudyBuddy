@@ -7,7 +7,7 @@ import {
   readOptionalValidatedJson,
   readValidatedJson,
 } from '@/lib/schemas';
-import { API_URL, getAccessToken } from '@/lib/auth';
+import { API_URL } from '@/lib/auth';
 import type { Material } from '@/components/materials/types';
 
 interface UseMaterialMutationsParams {
@@ -132,7 +132,7 @@ export function useMaterialMutations({
       return;
     }
 
-    const token = getAccessToken();
+    const token = "cookie";
 
     if (!token) {
       router.push('/login');
@@ -168,15 +168,11 @@ export function useMaterialMutations({
       const response = await fetch(requestUrl, {
         method: 'POST',
         headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+          Accept: 'application/json',        },
         body: uploadData,
       });
 
-      if (response.status === 401) {
-        localStorage.removeItem('access_token');
-        router.push('/login');
+      if (response.status === 401) {        router.push('/login');
         return;
       }
 
@@ -228,7 +224,7 @@ export function useMaterialMutations({
   };
 
   const handleDownload = async (material: Material) => {
-    const token = getAccessToken();
+    const token = "cookie";
 
     if (!token) {
       router.push('/login');
@@ -243,15 +239,11 @@ export function useMaterialMutations({
         {
           method: 'GET',
           headers: {
-            Accept: '*/*',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: '*/*',          },
         }
       );
 
-      if (response.status === 401) {
-        localStorage.removeItem('access_token');
-        router.push('/login');
+      if (response.status === 401) {        router.push('/login');
         return;
       }
 
@@ -307,7 +299,7 @@ export function useMaterialMutations({
   const handleDelete = async (material: Material) => {
     if (!material.is_owner) return;
 
-    const token = getAccessToken();
+    const token = "cookie";
 
     if (!token) {
       router.push('/login');
@@ -323,15 +315,11 @@ export function useMaterialMutations({
         {
           method: 'DELETE',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
         }
       );
 
-      if (response.status === 401) {
-        localStorage.removeItem('access_token');
-        router.push('/login');
+      if (response.status === 401) {        router.push('/login');
         return;
       }
 

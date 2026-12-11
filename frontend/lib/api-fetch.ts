@@ -8,8 +8,17 @@ export async function apiFetch(
   input: RequestInfo | URL,
   init: RequestInit = {}
 ): Promise<Response> {
+  const headers = new Headers(
+    init.headers ??
+      (input instanceof Request ? input.headers : undefined)
+  );
+
   if (typeof window === 'undefined') {
-    return fetch(input, init);
+    return fetch(input, {
+      ...init,
+      credentials: 'include',
+      headers,
+    });
   }
 
   const inputUrl =
@@ -34,25 +43,8 @@ export async function apiFetch(
     targetPath === `${basePath}/login` ||
     targetPath === `${basePath}/register`;
 
-  const headers = new Headers(
-    init.headers ??
-      (input instanceof Request ? input.headers : undefined)
-  );
-
-  if (isApiRequest) {
-    if (!headers.has('Accept')) {
-      headers.set('Accept', 'application/json');
-    }
-
-    if (!isPublicAuth && !headers.has('Authorization')) {
-      const token =
-        localStorage.getItem('access_token') ||
-        localStorage.getItem('meetspace_auth_token');
-
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-    }
+  if (isApiRequest && !headers.has('Accept')) {
+    headers.set('Accept', 'application/json');
   }
 
   let response: Response;
@@ -60,6 +52,7 @@ export async function apiFetch(
   try {
     response = await fetch(input, {
       ...init,
+      credentials: 'include',
       headers,
     });
   } catch (error) {
@@ -77,10 +70,6 @@ export async function apiFetch(
     !isPublicAuth &&
     response.status === 401
   ) {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('meetspace_auth_token');
-    localStorage.removeItem('user_data');
-
     if (
       window.location.pathname !== '/login' &&
       window.location.pathname !== '/register'

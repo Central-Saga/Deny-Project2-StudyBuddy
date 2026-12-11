@@ -105,9 +105,7 @@ export function useReportModeration({
           method: 'PATCH',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            'Content-Type': 'application/json',          },
           body: JSON.stringify({
             status: updateTarget.status,
             resolution_note: note || null,
@@ -223,9 +221,7 @@ export function useReportModeration({
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            'Content-Type': 'application/json',          },
           body: JSON.stringify({
             resolution_note: note,
           }),
@@ -328,9 +324,7 @@ export function useReportModeration({
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            'Content-Type': 'application/json',          },
           body: JSON.stringify({
             resolution_note: note,
           }),

@@ -5,7 +5,7 @@ import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
 } from '@/lib/schemas';
-import { API_URL, getAccessToken } from '@/lib/auth';
+import { API_URL } from '@/lib/auth';
 import type { Material } from '@/components/materials/types';
 
 interface UseMaterialReportParams {
@@ -51,7 +51,7 @@ export function useMaterialReport({
       );
       return;
     }
-    const token = getAccessToken();
+    const token = "cookie";
     if (!token) {
       router.push('/login');
       return;
@@ -66,19 +66,13 @@ export function useMaterialReport({
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            'Content-Type': 'application/json',          },
           body: JSON.stringify({
             reason,
           }),
         }
       );
-      if (response.status === 401) {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('meetspace_auth_token');
-        localStorage.removeItem('user_data');
-        router.push('/login');
+      if (response.status === 401) {        router.push('/login');
         return;
       }
       const result = await readOptionalValidatedJson(

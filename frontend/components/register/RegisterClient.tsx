@@ -1,11 +1,12 @@
 'use client';
+import { apiFetch as fetch } from '@/lib/api-fetch';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
   readOptionalValidatedJson,
   readValidatedJson,
 } from '@/lib/schemas';
-import { getApiError, getStoredToken, saveAuthData } from './utils';
+import { getApiError } from './utils';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -51,14 +52,6 @@ const [formData, setFormData] =
     let active = true;
 const checkExistingSession =
       async () => {
-        const token =
-          getStoredToken();
-if (!token) {
-          if (active) {
-            setCheckingSession(false);
-          }
-return;
-        }
 try {
           const response = await fetch(
             `${API_URL}/me`,
@@ -67,24 +60,16 @@ try {
 headers: {
                 Accept:
                   'application/json',
-Authorization:
-                  `Bearer ${token}`,
               },
 cache: 'no-store',
             }
           );
 if (response.ok) {
-            const data = await readValidatedJson(
+            await readValidatedJson(
               response,
               authResponseSchema,
               '/me'
             );
-if (data.user) {
-              saveAuthData(
-                token,
-                data.user
-              );
-            }
 router.replace(
               '/dashboard'
             );
@@ -176,18 +161,11 @@ if (!response.ok) {
           )
         );
       }
-if (
-        !data.access_token ||
-        !data.user
-      ) {
+if (!data.user) {
         throw new Error(
           'Respons registrasi tidak valid.'
         );
       }
-saveAuthData(
-        data.access_token,
-        data.user
-      );
 router.replace('/dashboard');
     } catch (error: unknown) {
       setErrorMessage(

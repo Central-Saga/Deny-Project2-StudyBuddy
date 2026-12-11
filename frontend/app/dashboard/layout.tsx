@@ -84,65 +84,13 @@ const API_URL = (
 
 
 function getStoredToken(): string {
-
-  if (typeof window === 'undefined') {
-
-    return '';
-
-  }
-
-
-
-  return (
-
-    localStorage.getItem('access_token') ||
-
-    localStorage.getItem(
-
-      'meetspace_auth_token'
-
-    ) ||
-
-    ''
-
-  );
-
+  return 'cookie';
 }
 
 
 
 function clearAuthStorage(): void {
-
-  if (typeof window === 'undefined') {
-
-    return;
-
-  }
-
-
-
-  localStorage.removeItem(
-
-    'access_token'
-
-  );
-
-
-
-  localStorage.removeItem(
-
-    'meetspace_auth_token'
-
-  );
-
-
-
-  localStorage.removeItem(
-
-    'user_data'
-
-  );
-
+  // Sesi dikelola oleh httpOnly cookie di server.
 }
 
 
@@ -339,24 +287,6 @@ export default function DashboardLayout({
 
          */
 
-        localStorage.setItem(
-
-          'access_token',
-
-          token
-
-        );
-
-
-
-        localStorage.setItem(
-
-          'meetspace_auth_token',
-
-          token
-
-        );
-
 
 
         /*
@@ -367,11 +297,7 @@ export default function DashboardLayout({
 
         const savedUser =
 
-          localStorage.getItem(
-
-            'user_data'
-
-          );
+          null;
 
 
 
@@ -444,12 +370,6 @@ export default function DashboardLayout({
                   Accept:
 
                     'application/json',
-
-
-
-                  Authorization:
-
-                    `Bearer ${token}`,
 
                 },
 
@@ -551,20 +471,6 @@ export default function DashboardLayout({
 
 
 
-            localStorage.setItem(
-
-              'user_data',
-
-              JSON.stringify(
-
-                parsedUser
-
-              )
-
-            );
-
-
-
             if (parsedUser.role === 'admin') {
 
               router.replace('/admin');
@@ -649,11 +555,7 @@ export default function DashboardLayout({
 
         const savedUser =
 
-          localStorage.getItem(
-
-            'user_data'
-
-          );
+          null;
 
 
 
@@ -786,12 +688,6 @@ export default function DashboardLayout({
                   Accept:
 
                     'application/json',
-
-
-
-                  Authorization:
-
-                    `Bearer ${token}`,
 
                 },
 
@@ -1140,12 +1036,6 @@ export default function DashboardLayout({
                 Accept:
 
                   'application/json',
-
-
-
-                Authorization:
-
-                  `Bearer ${token}`,
 
               },
 

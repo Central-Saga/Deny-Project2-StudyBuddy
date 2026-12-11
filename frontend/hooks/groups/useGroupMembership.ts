@@ -65,9 +65,7 @@ export function useGroupMembership({
         {
           method: 'POST',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
         }
       );
 
@@ -135,9 +133,7 @@ export function useGroupMembership({
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           body: JSON.stringify({ status }),
         }
       );
@@ -208,9 +204,7 @@ export function useGroupMembership({
         {
           method: 'DELETE',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
         }
       );
 

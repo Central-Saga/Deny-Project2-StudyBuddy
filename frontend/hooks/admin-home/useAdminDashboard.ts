@@ -70,10 +70,7 @@ export function useAdminDashboard() {
             method: 'GET',
             headers: {
               Accept:
-                'application/json',
-              Authorization:
-                `Bearer ${token}`,
-            },
+                'application/json',            },
             cache: 'no-store',
           }
         );

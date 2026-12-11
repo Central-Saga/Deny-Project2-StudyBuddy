@@ -1,28 +1,3 @@
-export function getStoredToken(): string {
-  if (typeof window === 'undefined') {
-    return '';
-  }
-return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('meetspace_auth_token') ||
-    ''
-  );
-}
-export function saveAuthData(
-  token: string,
-  user: unknown
-): void {
-  localStorage.setItem('access_token', token);
-localStorage.setItem(
-    'meetspace_auth_token',
-    token
-  );
-localStorage.setItem(
-    'user_data',
-    JSON.stringify(user)
-  );
-}
-
 export function getApiError(
   data: unknown,
   fallback: string

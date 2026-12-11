@@ -50,7 +50,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 1440),
+
+    'cookie_name' => env('SANCTUM_AUTH_COOKIE', 'studybuddy_auth_token'),
 
     /*
     |--------------------------------------------------------------------------

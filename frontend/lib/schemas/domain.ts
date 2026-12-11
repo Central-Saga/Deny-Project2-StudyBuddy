@@ -68,8 +68,6 @@ export const userSchema = z
 export const authResponseSchema = z
   .object({
     message: z.string().optional(),
-    access_token: z.string().optional(),
-    token_type: z.string().optional(),
     user: userSchema.optional(),
     data: z.unknown().optional(),
     errors: z

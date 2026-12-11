@@ -23,6 +23,31 @@ const nextConfig: NextConfig = {
     // Origin backend dipetakan ke path same-origin /storage (lihat lib/images.ts).
     localPatterns: [{ pathname: "/storage/**" }],
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

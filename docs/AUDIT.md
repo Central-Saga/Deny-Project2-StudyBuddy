@@ -18,13 +18,13 @@ Seluruh akun uji dibuat secara idempoten oleh `DatabaseSeeder` (`UserSeeder` & `
 - **Base URL Backend (Lokal):** `http://localhost:8000`
 - **Base URL Frontend (Lokal):** `http://localhost:3000`
 - **Prefix API:** `/api/v1`
-- **Mode Autentikasi:** Laravel Sanctum Personal Access Token (`Authorization: Bearer <access_token>`)
+- **Mode Autentikasi:** Laravel Sanctum melalui `HttpOnly` cookie (`studybuddy_auth_token`, `SameSite=Lax`, `Path=/`, masa berlaku `SANCTUM_EXPIRATION=1440` menit). Raw token tidak dikembalikan di JSON response body dan tidak disimpan di `localStorage`/`sessionStorage`.
 - **Health Check:** `GET /up`
 - **Login:** `POST /api/v1/login`
   - Payload JSON: `{ "email": "<email>", "password": "<SEED_PASSWORD>" }`
-  - Respons `200 OK`: `{ "message": "Login berhasil", "access_token": "...", "token_type": "Bearer", "user": { "id": ..., "email": "...", "role": "admin|user", ... } }`
-- **Profil Sesi Aktif:** `GET /api/v1/me` (memerlukan header `Authorization: Bearer <token>`)
-- **Logout:** `POST /api/v1/logout` (mencabut token aktif)
+  - Respons `200 OK`: melampirkan header `Set-Cookie: studybuddy_auth_token=...; HttpOnly; SameSite=Lax; Path=/` dan body `{ "message": "Login berhasil", "user": { "id": ..., "email": "...", "role": "admin|user", ... } }`
+- **Profil Sesi Aktif:** `GET /api/v1/me` (mengirim cookie `studybuddy_auth_token` dengan `credentials: 'include'`)
+- **Logout:** `POST /api/v1/logout` (mencabut token Sanctum aktif di DB dan menghapus cookie dengan `Max-Age=0`)
 - **Registrasi Akun Baru:** `POST /api/v1/register` (rate-limited `5` request/menit bersama `/api/v1/login`)
 
 ## 3. Cara Menjalankan & Verifikasi Mandiri

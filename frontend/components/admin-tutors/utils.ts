@@ -1,19 +1,9 @@
 export function getStoredToken(): string {
-  if (typeof window === 'undefined') return '';
-
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('meetspace_auth_token') ||
-    ''
-  );
+  return "cookie";
 }
 
 export function clearAuthStorage(): void {
-  if (typeof window === 'undefined') return;
-
-  localStorage.removeItem('access_token');
-  localStorage.removeItem('meetspace_auth_token');
-  localStorage.removeItem('user_data');
+  // Sesi dikelola oleh httpOnly cookie di server.
 }
 
 export function formatDateTime(
