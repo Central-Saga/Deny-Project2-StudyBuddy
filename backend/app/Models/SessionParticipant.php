@@ -13,7 +13,6 @@ class SessionParticipant extends Model
     protected $fillable = [
         'study_session_id',
         'user_id',
-        'role',
         'status',
         'joined_at',
     ];

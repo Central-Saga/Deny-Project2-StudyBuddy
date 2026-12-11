@@ -21,27 +21,28 @@ class NPlusOneQueryTest extends TestCase
         $creator = User::factory()->create();
 
         $subject = Subject::create([
-            'code' => 'NQ' . $number,
-            'name' => 'N+1 Subject ' . $number,
-            'slug' => 'n-plus-one-subject-' . $number,
+            'code' => 'NQ'.$number,
+            'name' => 'N+1 Subject '.$number,
+            'slug' => 'n-plus-one-subject-'.$number,
         ]);
 
         $group = StudyGroup::create([
             'creator_id' => $creator->id,
             'subject_id' => $subject->id,
-            'name' => 'N+1 Group ' . $number,
-            'slug' => 'n-plus-one-group-' . $number,
+            'name' => 'N+1 Group '.$number,
+            'slug' => 'n-plus-one-group-'.$number,
             'description' => 'N+1 query testing.',
             'max_members' => 20,
             'is_private' => false,
         ]);
 
-        $group->members()->create([
+        $adminMember = $group->members()->make([
             'user_id' => $creator->id,
-            'role' => 'admin',
             'status' => 'accepted',
             'joined_at' => now(),
         ]);
+        $adminMember->role = 'admin';
+        $adminMember->save();
 
         $group->members()->create([
             'user_id' => $viewer->id,
@@ -63,7 +64,7 @@ class NPlusOneQueryTest extends TestCase
             'host_id' => $group->creator_id,
             'study_group_id' => $group->id,
             'subject_id' => $group->subject_id,
-            'title' => 'N+1 Session ' . $number,
+            'title' => 'N+1 Session '.$number,
             'description' => 'Query testing.',
             'max_participants' => 10,
             'scheduled_at' => '2030-01-15 19:00:00',
@@ -71,12 +72,13 @@ class NPlusOneQueryTest extends TestCase
             'status' => 'scheduled',
         ]);
 
-        $session->participants()->create([
+        $hostParticipant = $session->participants()->make([
             'user_id' => $group->creator_id,
-            'role' => 'host',
             'status' => 'accepted',
             'joined_at' => now(),
         ]);
+        $hostParticipant->role = 'host';
+        $hostParticipant->save();
     }
 
     private function queryCount(

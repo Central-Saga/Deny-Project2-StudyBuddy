@@ -12,7 +12,15 @@ class QuizAttempt extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'quiz_id',
+        'user_id',
+        'score',
+        'total_points',
+        'started_at',
+        'completed_at',
+        'status',
+    ];
 
     protected function casts(): array
     {

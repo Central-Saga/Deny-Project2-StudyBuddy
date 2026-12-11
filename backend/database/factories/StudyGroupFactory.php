@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\GroupMember;
 use App\Models\StudyGroup;
 use App\Models\Subject;
 use App\Models\User;
@@ -21,7 +22,7 @@ class StudyGroupFactory extends Factory
             'creator_id' => User::factory(),
             'subject_id' => Subject::factory(),
             'name' => ucfirst($name),
-            'slug' => Str::slug($name) . '-' . Str::lower(Str::random(6)),
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
             'description' => fake()->sentence(),
             'max_members' => 10,
             'is_private' => false,
@@ -39,12 +40,14 @@ class StudyGroupFactory extends Factory
     public function withCreatorAsAdmin(): static
     {
         return $this->afterCreating(function (StudyGroup $group) {
-            $group->members()->create([
+            $member = new GroupMember([
+                'study_group_id' => $group->id,
                 'user_id' => $group->creator_id,
-                'role' => 'admin',
                 'status' => 'accepted',
                 'joined_at' => now(),
             ]);
+            $member->role = 'admin';
+            $member->save();
         });
     }
 }

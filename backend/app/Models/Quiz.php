@@ -13,7 +13,17 @@ class Quiz extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'creator_id',
+        'subject_id',
+        'title',
+        'slug',
+        'description',
+        'duration_minutes',
+        'pass_score',
+        'max_attempts',
+        'is_published',
+    ];
 
     protected function casts(): array
     {
