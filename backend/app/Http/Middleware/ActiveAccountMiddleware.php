@@ -17,13 +17,13 @@ class ActiveAccountMiddleware
     ): Response {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'message' => 'Unauthenticated.',
             ], 401);
         }
 
-        if (!$user->isActive()) {
+        if (! $user->isActive()) {
             return response()->json([
                 'message' => 'Akun Anda sedang ditangguhkan.',
             ], 403);

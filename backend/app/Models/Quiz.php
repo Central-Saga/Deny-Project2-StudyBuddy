@@ -60,10 +60,8 @@ class Quiz extends Model
                 $errors['max_attempts'] = 'Batas percobaan kuis harus antara 1 hingga 100.';
             }
 
-            if (
-                $quiz->pass_score !== null
-                && ($quiz->pass_score < 0 || $quiz->pass_score > 100)
-            ) {
+            $passScore = $quiz->getAttribute('pass_score');
+            if ($passScore !== null && ((int) $passScore < 0 || (int) $passScore > 100)) {
                 $errors['pass_score'] = 'Nilai lulus kuis harus antara 0 hingga 100.';
             }
 

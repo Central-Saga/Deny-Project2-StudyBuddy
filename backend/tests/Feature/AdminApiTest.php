@@ -6,10 +6,10 @@ use App\Models\Material;
 use App\Models\MaterialReport;
 use App\Models\StudyGroup;
 use App\Models\Subject;
+use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\TutorProfile;
 
 class AdminApiTest extends TestCase
 {
@@ -58,6 +58,7 @@ class AdminApiTest extends TestCase
             ->for($reporter, 'reporter')
             ->create(['status' => 'pending']);
     }
+
     public function test_guest_cannot_access_admin_dashboard(): void
     {
         $response = $this->getJson(
@@ -253,8 +254,7 @@ class AdminApiTest extends TestCase
             ->patchJson(
                 "/api/v1/admin/users/{$user->id}/status",
                 [
-                    'account_status' =>
-                        User::STATUS_SUSPENDED,
+                    'account_status' => User::STATUS_SUSPENDED,
                 ]
             );
 
@@ -273,8 +273,7 @@ class AdminApiTest extends TestCase
             'users',
             [
                 'id' => $user->id,
-                'account_status' =>
-                    User::STATUS_SUSPENDED,
+                'account_status' => User::STATUS_SUSPENDED,
             ]
         );
 
@@ -283,8 +282,7 @@ class AdminApiTest extends TestCase
             ->patchJson(
                 "/api/v1/admin/users/{$user->id}/status",
                 [
-                    'account_status' =>
-                        User::STATUS_ACTIVE,
+                    'account_status' => User::STATUS_ACTIVE,
                 ]
             );
 
@@ -303,8 +301,7 @@ class AdminApiTest extends TestCase
             'users',
             [
                 'id' => $user->id,
-                'account_status' =>
-                    User::STATUS_ACTIVE,
+                'account_status' => User::STATUS_ACTIVE,
             ]
         );
     }
@@ -314,8 +311,7 @@ class AdminApiTest extends TestCase
         $admin = $this->createAdmin();
 
         $otherAdmin = User::factory()->create([
-            'email' =>
-                'other-admin@example.com',
+            'email' => 'other-admin@example.com',
         ]);
 
         $otherAdmin->role =
@@ -331,8 +327,7 @@ class AdminApiTest extends TestCase
             ->patchJson(
                 "/api/v1/admin/users/{$otherAdmin->id}/status",
                 [
-                    'account_status' =>
-                        User::STATUS_SUSPENDED,
+                    'account_status' => User::STATUS_SUSPENDED,
                 ]
             );
 
@@ -347,8 +342,7 @@ class AdminApiTest extends TestCase
             'users',
             [
                 'id' => $otherAdmin->id,
-                'account_status' =>
-                    User::STATUS_ACTIVE,
+                'account_status' => User::STATUS_ACTIVE,
             ]
         );
     }
@@ -550,207 +544,208 @@ class AdminApiTest extends TestCase
                 'Akun Anda sedang ditangguhkan.'
             );
     }
+
     public function test_regular_user_cannot_access_admin_tutors(): void
-{
-    $user = User::factory()->create([
-        'role' => User::ROLE_USER,
-        'account_status' => User::STATUS_ACTIVE,
-    ]);
+    {
+        $user = User::factory()->create([
+            'role' => User::ROLE_USER,
+            'account_status' => User::STATUS_ACTIVE,
+        ]);
 
-    $this
-        ->actingAs($user, 'sanctum')
-        ->getJson('/api/v1/admin/tutors')
-        ->assertForbidden();
-}
+        $this
+            ->actingAs($user, 'sanctum')
+            ->getJson('/api/v1/admin/tutors')
+            ->assertForbidden();
+    }
 
-public function test_admin_can_list_tutors(): void
-{
-    $admin = User::factory()->create([
-        'role' => User::ROLE_ADMIN,
-        'account_status' => User::STATUS_ACTIVE,
-    ]);
+    public function test_admin_can_list_tutors(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'account_status' => User::STATUS_ACTIVE,
+        ]);
 
-    $tutorUser = User::factory()->create([
-        'name' => 'Tutor Laravel',
-        'email' => 'tutor-laravel@example.com',
-    ]);
+        $tutorUser = User::factory()->create([
+            'name' => 'Tutor Laravel',
+            'email' => 'tutor-laravel@example.com',
+        ]);
 
-    TutorProfile::create([
-        'user_id' => $tutorUser->id,
-        'bio' => 'Tutor Laravel untuk automated test.',
-        'hourly_rate' => 0,
-        'is_verified' => false,
-        'status' => 'active',
-        'rating_avg' => 0,
-        'reviews_count' => 0,
-    ]);
-
-    $response = $this
-        ->actingAs($admin, 'sanctum')
-        ->getJson('/api/v1/admin/tutors');
-
-    $response
-        ->assertOk()
-        ->assertJsonPath(
-            'message',
-            'Daftar tutor berhasil diambil.'
-        )
-        ->assertJsonPath(
-            'data.0.name',
-            'Tutor Laravel'
-        )
-        ->assertJsonPath(
-            'data.0.is_verified',
-            false
-        );
-}
-
-public function test_admin_can_view_tutor_detail(): void
-{
-    $admin = User::factory()->create([
-        'role' => User::ROLE_ADMIN,
-        'account_status' => User::STATUS_ACTIVE,
-    ]);
-
-    $tutorUser = User::factory()->create([
-        'name' => 'Tutor Detail',
-        'email' => 'tutor-detail@example.com',
-    ]);
-
-    $tutorProfile = TutorProfile::create([
-        'user_id' => $tutorUser->id,
-        'bio' => 'Profil tutor untuk detail test.',
-        'hourly_rate' => 0,
-        'is_verified' => false,
-        'status' => 'active',
-        'rating_avg' => 4.5,
-        'reviews_count' => 2,
-    ]);
-
-    $response = $this
-        ->actingAs($admin, 'sanctum')
-        ->getJson(
-            "/api/v1/admin/tutors/{$tutorProfile->id}"
-        );
-
-    $response
-        ->assertOk()
-        ->assertJsonPath(
-            'message',
-            'Detail tutor berhasil diambil.'
-        )
-        ->assertJsonPath(
-            'data.id',
-            $tutorProfile->id
-        )
-        ->assertJsonPath(
-            'data.name',
-            'Tutor Detail'
-        )
-        ->assertJsonPath(
-            'data.email',
-            'tutor-detail@example.com'
-        )
-        ->assertJsonPath(
-            'data.is_verified',
-            false
-        );
-}
-
-public function test_admin_can_verify_and_unverify_tutor(): void
-{
-    $admin = User::factory()->create([
-        'role' => User::ROLE_ADMIN,
-        'account_status' => User::STATUS_ACTIVE,
-    ]);
-
-    $tutorUser = User::factory()->create();
-
-    $tutorProfile = TutorProfile::create([
-        'user_id' => $tutorUser->id,
-        'bio' => 'Tutor verification test.',
-        'hourly_rate' => 0,
-        'is_verified' => false,
-        'status' => 'active',
-        'rating_avg' => 0,
-        'reviews_count' => 0,
-    ]);
-
-    $verifyResponse = $this
-        ->actingAs($admin, 'sanctum')
-        ->patchJson(
-            "/api/v1/admin/tutors/{$tutorProfile->id}/verification",
-            [
-                'is_verified' => true,
-            ]
-        );
-
-    $verifyResponse
-        ->assertOk()
-        ->assertJsonPath(
-            'message',
-            'Tutor berhasil diverifikasi.'
-        )
-        ->assertJsonPath(
-            'data.is_verified',
-            true
-        )
-        ->assertJsonPath(
-            'data.verified_by',
-            $admin->id
-        );
-
-    $this->assertDatabaseHas(
-        'tutor_profiles',
-        [
-            'id' => $tutorProfile->id,
-            'is_verified' => true,
-            'verified_by' => $admin->id,
-        ]
-    );
-
-    $this->assertNotNull(
-        $tutorProfile
-            ->fresh()
-            ->verified_at
-    );
-
-    $unverifyResponse = $this
-        ->actingAs($admin, 'sanctum')
-        ->patchJson(
-            "/api/v1/admin/tutors/{$tutorProfile->id}/verification",
-            [
-                'is_verified' => false,
-            ]
-        );
-
-    $unverifyResponse
-        ->assertOk()
-        ->assertJsonPath(
-            'message',
-            'Verifikasi tutor berhasil dibatalkan.'
-        )
-        ->assertJsonPath(
-            'data.is_verified',
-            false
-        )
-        ->assertJsonPath(
-            'data.verified_by',
-            null
-        )
-        ->assertJsonPath(
-            'data.verified_at',
-            null
-        );
-
-    $this->assertDatabaseHas(
-        'tutor_profiles',
-        [
-            'id' => $tutorProfile->id,
+        TutorProfile::create([
+            'user_id' => $tutorUser->id,
+            'bio' => 'Tutor Laravel untuk automated test.',
+            'hourly_rate' => 0,
             'is_verified' => false,
-            'verified_by' => null,
-            'verified_at' => null,
-        ]
-    );
-  }
+            'status' => 'active',
+            'rating_avg' => 0,
+            'reviews_count' => 0,
+        ]);
+
+        $response = $this
+            ->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/tutors');
+
+        $response
+            ->assertOk()
+            ->assertJsonPath(
+                'message',
+                'Daftar tutor berhasil diambil.'
+            )
+            ->assertJsonPath(
+                'data.0.name',
+                'Tutor Laravel'
+            )
+            ->assertJsonPath(
+                'data.0.is_verified',
+                false
+            );
+    }
+
+    public function test_admin_can_view_tutor_detail(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'account_status' => User::STATUS_ACTIVE,
+        ]);
+
+        $tutorUser = User::factory()->create([
+            'name' => 'Tutor Detail',
+            'email' => 'tutor-detail@example.com',
+        ]);
+
+        $tutorProfile = TutorProfile::create([
+            'user_id' => $tutorUser->id,
+            'bio' => 'Profil tutor untuk detail test.',
+            'hourly_rate' => 0,
+            'is_verified' => false,
+            'status' => 'active',
+            'rating_avg' => 4.5,
+            'reviews_count' => 2,
+        ]);
+
+        $response = $this
+            ->actingAs($admin, 'sanctum')
+            ->getJson(
+                "/api/v1/admin/tutors/{$tutorProfile->id}"
+            );
+
+        $response
+            ->assertOk()
+            ->assertJsonPath(
+                'message',
+                'Detail tutor berhasil diambil.'
+            )
+            ->assertJsonPath(
+                'data.id',
+                $tutorProfile->id
+            )
+            ->assertJsonPath(
+                'data.name',
+                'Tutor Detail'
+            )
+            ->assertJsonPath(
+                'data.email',
+                'tutor-detail@example.com'
+            )
+            ->assertJsonPath(
+                'data.is_verified',
+                false
+            );
+    }
+
+    public function test_admin_can_verify_and_unverify_tutor(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'account_status' => User::STATUS_ACTIVE,
+        ]);
+
+        $tutorUser = User::factory()->create();
+
+        $tutorProfile = TutorProfile::create([
+            'user_id' => $tutorUser->id,
+            'bio' => 'Tutor verification test.',
+            'hourly_rate' => 0,
+            'is_verified' => false,
+            'status' => 'active',
+            'rating_avg' => 0,
+            'reviews_count' => 0,
+        ]);
+
+        $verifyResponse = $this
+            ->actingAs($admin, 'sanctum')
+            ->patchJson(
+                "/api/v1/admin/tutors/{$tutorProfile->id}/verification",
+                [
+                    'is_verified' => true,
+                ]
+            );
+
+        $verifyResponse
+            ->assertOk()
+            ->assertJsonPath(
+                'message',
+                'Tutor berhasil diverifikasi.'
+            )
+            ->assertJsonPath(
+                'data.is_verified',
+                true
+            )
+            ->assertJsonPath(
+                'data.verified_by',
+                $admin->id
+            );
+
+        $this->assertDatabaseHas(
+            'tutor_profiles',
+            [
+                'id' => $tutorProfile->id,
+                'is_verified' => true,
+                'verified_by' => $admin->id,
+            ]
+        );
+
+        $this->assertNotNull(
+            $tutorProfile
+                ->fresh()
+                ->verified_at
+        );
+
+        $unverifyResponse = $this
+            ->actingAs($admin, 'sanctum')
+            ->patchJson(
+                "/api/v1/admin/tutors/{$tutorProfile->id}/verification",
+                [
+                    'is_verified' => false,
+                ]
+            );
+
+        $unverifyResponse
+            ->assertOk()
+            ->assertJsonPath(
+                'message',
+                'Verifikasi tutor berhasil dibatalkan.'
+            )
+            ->assertJsonPath(
+                'data.is_verified',
+                false
+            )
+            ->assertJsonPath(
+                'data.verified_by',
+                null
+            )
+            ->assertJsonPath(
+                'data.verified_at',
+                null
+            );
+
+        $this->assertDatabaseHas(
+            'tutor_profiles',
+            [
+                'id' => $tutorProfile->id,
+                'is_verified' => false,
+                'verified_by' => null,
+                'verified_at' => null,
+            ]
+        );
+    }
 }

@@ -11,9 +11,9 @@ class ApiThrottleTest extends TestCase
         // IP berbeda pada setiap pengujian untuk menghindari
         // sisa hitungan rate limiter dari pengujian sebelumnya.
         $testIp = '198.18.'
-            . random_int(0, 255)
-            . '.'
-            . random_int(1, 254);
+            .random_int(0, 255)
+            .'.'
+            .random_int(1, 254);
 
         $this->withServerVariables([
             'REMOTE_ADDR' => $testIp,
@@ -51,9 +51,9 @@ class ApiThrottleTest extends TestCase
     public function test_register_is_throttled_after_five_attempts(): void
     {
         $testIp = '198.18.'
-            . random_int(0, 255)
-            . '.'
-            . random_int(1, 254);
+            .random_int(0, 255)
+            .'.'
+            .random_int(1, 254);
 
         $this->withServerVariables([
             'REMOTE_ADDR' => $testIp,

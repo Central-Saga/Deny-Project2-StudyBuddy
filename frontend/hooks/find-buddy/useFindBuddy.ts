@@ -162,7 +162,10 @@ if (!payload || typeof payload !== 'object') {
       router.replace('/login');
       return;
     }
-    void fetchSubjects();
+    const timer = window.setTimeout(() => {
+      void fetchSubjects();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchSubjects, router]);
   // Pencarian otomatis: initial load memakai profil login,
   // lalu filter manual mempersempit/mengganti kriteria terkait.

@@ -12,9 +12,9 @@ use App\Models\SessionParticipant;
 use App\Models\StudyGroup;
 use App\Models\StudySession;
 use App\Models\Subject;
-use App\Models\TutorProfile;
 use App\Models\TutoringRequest;
 use App\Models\TutoringReview;
+use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -74,9 +74,9 @@ class DemoDataSeeder extends Seeder
         // Materi dan laporan (file placeholder nyata agar bisa diunduh)
         $filePath = 'materials/demo-materi.pdf';
         $pdf = "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
-            . "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
-            . "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n"
-            . "trailer<</Root 1 0 R>>\n%%EOF\n";
+            ."2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+            ."3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n"
+            ."trailer<</Root 1 0 R>>\n%%EOF\n";
         Storage::disk('public')->put($filePath, $pdf);
 
         $material = Material::factory()->create([

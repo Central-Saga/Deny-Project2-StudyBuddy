@@ -124,7 +124,10 @@ export function useAdminDashboard() {
     ]);
 
   useEffect(() => {
-    void loadDashboard();
+    const timer = window.setTimeout(() => {
+      void loadDashboard();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadDashboard]);
 
   const activeUserRate =

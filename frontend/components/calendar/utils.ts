@@ -49,9 +49,18 @@ export const emptyForm: SessionForm = {
 export function getToken(): string {
   return "cookie";
 }
-export function getPayload<T>(payload: any): T[] {
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.data)) return payload.data;
+export function getPayload<T>(payload: unknown): T[] {
+  if (Array.isArray(payload)) {
+    return payload as T[];
+  }
+  if (
+    typeof payload === 'object' &&
+    payload !== null &&
+    'data' in payload &&
+    Array.isArray((payload as { data?: unknown }).data)
+  ) {
+    return (payload as { data: T[] }).data;
+  }
   return [];
 }
 // Backend memakai dateTime tanpa timezone. API saat ini menampilkan suffix Z,

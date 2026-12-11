@@ -52,5 +52,4 @@ class ApiCorsTest extends TestCase
             $allowedOrigin
         );
     }
-
 }

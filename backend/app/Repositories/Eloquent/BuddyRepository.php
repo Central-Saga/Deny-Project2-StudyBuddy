@@ -42,7 +42,7 @@ class BuddyRepository implements BuddyRepositoryInterface
             ->where('role', User::ROLE_USER)
             ->where('account_status', User::STATUS_ACTIVE);
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = strtolower(trim($filters['search']));
 
             $query->where(function ($query) use ($search) {
@@ -87,7 +87,7 @@ class BuddyRepository implements BuddyRepositoryInterface
 
         // Legacy course filter tetap dipertahankan untuk frontend lama.
         if (
-            !empty($filters['course']) &&
+            ! empty($filters['course']) &&
             $filters['course'] !== 'Semua'
         ) {
             $query->where('course', $filters['course']);

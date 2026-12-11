@@ -15,10 +15,7 @@ import {
   useState,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  parseUserDto,
-  type UserDto,
-} from '@/types/api';
+import type { UserDto } from '@/types/api';
 import type {
   StudyGroup,
   StudySession,
@@ -33,7 +30,7 @@ import {
 export function useDashboardData() {
   const router = useRouter();
 
-  const [userData, setUserData] =
+  const [userData] =
     useState<UserDto | null>(null);
 
   const [groups, setGroups] =
@@ -236,7 +233,10 @@ export function useDashboardData() {
     );
 
   useEffect(() => {
-    loadDashboardData();
+    const timer = window.setTimeout(() => {
+      void loadDashboardData();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadDashboardData]);
 
   // =======================================================

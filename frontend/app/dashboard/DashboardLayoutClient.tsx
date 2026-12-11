@@ -852,13 +852,10 @@ export default function DashboardLayout({
   // =========================================================
 
   useEffect(() => {
-
-    setMobileSidebarOpen(
-
-      false
-
-    );
-
+    const timer = window.setTimeout(() => {
+      setMobileSidebarOpen(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
 
 

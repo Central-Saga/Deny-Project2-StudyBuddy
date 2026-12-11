@@ -13,9 +13,7 @@ class MaterialReportController extends Controller
 {
     use HandlesMaterialExceptions;
 
-    public function __construct(private readonly MaterialService $service)
-    {
-    }
+    public function __construct(private readonly MaterialService $service) {}
 
     /**
      * Menampilkan laporan materi yang dibuat oleh user yang sedang login.

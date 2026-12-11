@@ -5,7 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $reviewed_at
+ * @property-read Material|null $material
+ * @property-read User|null $reporter
+ * @property-read User|null $reviewer
+ */
 class MaterialReport extends Model
 {
     use HasFactory;

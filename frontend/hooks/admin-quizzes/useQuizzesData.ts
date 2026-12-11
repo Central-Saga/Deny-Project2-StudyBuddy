@@ -149,7 +149,10 @@ export function useQuizzesData() {
     ]);
 
   useEffect(() => {
-    void loadQuizzes();
+    const timer = window.setTimeout(() => {
+      void loadQuizzes();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadQuizzes]);
 
   const summary = useMemo(

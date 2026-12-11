@@ -23,7 +23,7 @@ class TutoringRepository implements TutoringRepositoryInterface
             ->where('tp.status', 'active')
             ->where('tp.user_id', '<>', $excludeUserId);
 
-        if (!empty($filters['subject_id'])) {
+        if (! empty($filters['subject_id'])) {
             $subjectId = (int) $filters['subject_id'];
 
             $query->whereExists(function ($subjectQuery) use ($subjectId) {
@@ -290,7 +290,7 @@ class TutoringRepository implements TutoringRepositoryInterface
 
     public function refreshTutorRating(int $tutorProfileId): void
     {
-        $statistics = TutoringReview::query()
+        $statistics = DB::table('tutoring_reviews')
             ->where('tutor_profile_id', $tutorProfileId)
             ->selectRaw('COUNT(*) as reviews_count, AVG(rating) as rating_avg')
             ->first();
@@ -298,8 +298,8 @@ class TutoringRepository implements TutoringRepositoryInterface
         TutorProfile::query()
             ->whereKey($tutorProfileId)
             ->update([
-                'rating_avg' => round((float) $statistics->rating_avg, 2),
-                'reviews_count' => (int) $statistics->reviews_count,
+                'rating_avg' => round((float) ($statistics->rating_avg ?? 0), 2),
+                'reviews_count' => (int) ($statistics->reviews_count ?? 0),
             ]);
     }
 
@@ -310,7 +310,7 @@ class TutoringRepository implements TutoringRepositoryInterface
             ->leftJoin('profiles as p', 'p.user_id', '=', 'u.id')
             ->leftJoin('users as verifier', 'verifier.id', '=', 'tp.verified_by');
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = strtolower(trim($filters['search']));
 
             $query->where(function ($query) use ($search) {

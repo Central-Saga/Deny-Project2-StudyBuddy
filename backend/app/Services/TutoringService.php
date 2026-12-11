@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\CreateTutoringRequestDTO;
 use App\DTOs\TutorFilterDTO;
+use App\DTOs\TutoringSessionDTO;
 use App\DTOs\UpsertTutorProfileDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
@@ -284,7 +285,7 @@ class TutoringService
     }
 
     /**
-     * @param  callable():array  $sessionInput  Mengambil input sesi yang divalidasi (dipanggil hanya saat accepted).
+     * @param  callable(): TutoringSessionDTO  $sessionInput  Mengambil input sesi yang divalidasi (dipanggil hanya saat accepted).
      */
     public function updateStatus(int $id, int $userId, string $status, callable $sessionInput): object
     {
@@ -346,7 +347,7 @@ class TutoringService
     }
 
     /**
-     * @param  callable():array  $sessionInput  Mengambil input sesi yang divalidasi.
+     * @param  callable(): TutoringSessionDTO  $sessionInput  Mengambil input sesi yang divalidasi.
      */
     public function updateSession(int $id, int $userId, callable $sessionInput): object
     {

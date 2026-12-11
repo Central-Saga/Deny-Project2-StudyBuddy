@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Quiz;
+use App\Models\QuizOption;
+use App\Models\QuizQuestion;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +23,7 @@ class QuizFactory extends Factory
             'creator_id' => User::factory(),
             'subject_id' => Subject::factory(),
             'title' => $title,
-            'slug' => Str::slug($title) . '-' . Str::lower(Str::random(6)),
+            'slug' => Str::slug($title).'-'.Str::lower(Str::random(6)),
             'description' => fake()->sentence(),
             'duration_minutes' => 30,
             'pass_score' => 70,
@@ -52,12 +54,12 @@ class QuizFactory extends Factory
     {
         return $this->afterCreating(function (Quiz $quiz) use ($count, $optionsPerQuestion) {
             foreach (range(1, $count) as $order) {
-                $question = \App\Models\QuizQuestion::factory()
+                $question = QuizQuestion::factory()
                     ->for($quiz)
                     ->create(['order' => $order]);
 
                 foreach (range(1, $optionsPerQuestion) as $i) {
-                    \App\Models\QuizOption::factory()
+                    QuizOption::factory()
                         ->for($question, 'question')
                         ->create(['is_correct' => $i === 1]);
                 }

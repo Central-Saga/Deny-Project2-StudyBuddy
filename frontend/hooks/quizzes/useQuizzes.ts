@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   apiMessageResponseSchema,
   quizListResponseSchema,
@@ -40,7 +40,7 @@ export function useQuizzes() {
   const [deactivatingId, setDeactivatingId] = useState<number | null>(null);
   const [reactivatingId, setReactivatingId] = useState<number | null>(null);
   const [deactivateTarget, setDeactivateTarget] = useState<Quiz | null>(null);
-  async function loadData(status: 'active' | 'inactive' = quizStatus) {
+  const loadData = useCallback(async (status: 'active' | 'inactive' = quizStatus) => {
     setLoading(true);
     setError('');
     setQuizListError('');
@@ -92,10 +92,13 @@ export function useQuizzes() {
     } finally {
       setLoading(false);
     }
-  }
-  useEffect(() => {
-    loadData(quizStatus);
   }, [quizStatus]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadData(quizStatus);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadData, quizStatus]);
   async function openQuiz(quiz: Quiz) {
     setError('');
     setResult(null);

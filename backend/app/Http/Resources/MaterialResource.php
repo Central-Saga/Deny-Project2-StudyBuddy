@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Material;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Material
+ */
 class MaterialResource extends JsonResource
 {
     /**

@@ -5,7 +5,6 @@ import { authResponseSchema, readValidatedJson } from '@/lib/schemas';
 
 import {
   useEffect,
-  useMemo,
   useState,
 } from 'react';
 
@@ -187,7 +186,10 @@ export default function AdminLayout({
   }, [router, authRetryKey]);
 
   useEffect(() => {
-    setMobileSidebarOpen(false);
+    const timer = window.setTimeout(() => {
+      setMobileSidebarOpen(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -267,17 +269,8 @@ export default function AdminLayout({
     return pathname.startsWith(href);
   };
 
-  const currentPage = useMemo(() => {
-    const match = navItems.find(
-      (item) =>
-        isActive(item.href)
-    );
-
-    return (
-      match?.name ||
-      'Admin Dashboard'
-    );
-  }, [pathname]);
+  const currentPage =
+    navItems.find((item) => isActive(item.href))?.name || 'Admin Dashboard';
 
   if (authError) {
     return (

@@ -2,10 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\GroupMember;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @mixin GroupMember
+ */
 class GroupMemberResource extends JsonResource
 {
     public function toArray(Request $request): array

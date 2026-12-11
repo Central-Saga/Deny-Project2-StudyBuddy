@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\TutoringReview;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin TutoringReview
+ */
 class TutoringReviewResource extends JsonResource
 {
     public function toArray(Request $request): array

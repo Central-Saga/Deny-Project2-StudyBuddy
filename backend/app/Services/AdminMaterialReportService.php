@@ -20,8 +20,7 @@ class AdminMaterialReportService
 
     public function __construct(
         private readonly MaterialRepositoryInterface $materials
-    ) {
-    }
+    ) {}
 
     public function list(?string $status): Collection
     {
@@ -84,7 +83,7 @@ class AdminMaterialReportService
     {
         $material = $this->materials->loadReportMaterial($report)->material;
 
-        if (!$material) {
+        if (! $material) {
             throw new MaterialException(
                 'Material pada laporan ini tidak ditemukan.',
                 404
@@ -100,7 +99,7 @@ class AdminMaterialReportService
 
         $disk = Storage::disk('public');
 
-        if (!$material->file_path || !$disk->exists($material->file_path)) {
+        if (! $material->file_path || ! $disk->exists($material->file_path)) {
             throw new MaterialException(
                 'File material tidak ditemukan.',
                 404
@@ -115,7 +114,7 @@ class AdminMaterialReportService
 
         return [
             'path' => $disk->path($material->file_path),
-            'name' => $baseName . '.' . ($material->file_type ?: 'file'),
+            'name' => $baseName.'.'.($material->file_type ?: 'file'),
         ];
     }
 
@@ -129,7 +128,7 @@ class AdminMaterialReportService
     ): MaterialReport {
         $material = $this->materials->loadReportMaterial($report)->material;
 
-        if (!$material) {
+        if (! $material) {
             throw new MaterialException(
                 'Material pada laporan ini tidak ditemukan.',
                 404
@@ -164,14 +163,14 @@ class AdminMaterialReportService
     ): MaterialReport {
         $material = $this->materials->loadReportMaterial($report)->material;
 
-        if (!$material) {
+        if (! $material) {
             throw new MaterialException(
                 'Material pada laporan ini tidak ditemukan.',
                 404
             );
         }
 
-        if (!$material->trashed()) {
+        if (! $material->trashed()) {
             throw new MaterialException(
                 'Material ini masih aktif dan tidak perlu dipulihkan.',
                 422
@@ -179,8 +178,8 @@ class AdminMaterialReportService
         }
 
         if (
-            !$material->file_path ||
-            !Storage::disk('public')->exists($material->file_path)
+            ! $material->file_path ||
+            ! Storage::disk('public')->exists($material->file_path)
         ) {
             throw new MaterialException(
                 'File material tidak tersedia sehingga material tidak dapat dipulihkan.',

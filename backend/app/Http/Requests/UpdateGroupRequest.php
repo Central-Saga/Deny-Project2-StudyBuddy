@@ -10,7 +10,7 @@ class UpdateGroupRequest extends FormRequest
     {
         return $this->user()?->can(
             'update',
-             $this->route('group')
+            $this->route('group')
         ) ?? false;
     }
 

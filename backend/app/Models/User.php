@@ -2,13 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property Carbon|null $last_active_at
+ * @property-read Profile|null $profile
+ * @property-read Collection<int, UserSubject> $userSubjects
+ * @property-read Collection<int, Availability> $availabilities
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use App\Exceptions\DomainInvariantException;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ */
 class QuizAttempt extends Model
 {
     use HasFactory;
@@ -40,18 +46,22 @@ class QuizAttempt extends Model
         static::saving(function (self $attempt): void {
             $errors = [];
 
-            if ($attempt->score !== null && ($attempt->score < 0 || $attempt->score > 100)) {
+            $score = $attempt->getAttribute('score');
+            if ($score !== null && ((int) $score < 0 || (int) $score > 100)) {
                 $errors['score'] = 'Skor percobaan kuis harus antara 0 hingga 100.';
             }
 
-            if ($attempt->total_points !== null && $attempt->total_points < 0) {
+            $totalPoints = $attempt->getAttribute('total_points');
+            if ($totalPoints !== null && (int) $totalPoints < 0) {
                 $errors['total_points'] = 'Total poin percobaan kuis tidak boleh negatif.';
             }
 
+            $startedAt = $attempt->getAttribute('started_at');
+            $completedAt = $attempt->getAttribute('completed_at');
             if (
-                $attempt->started_at !== null
-                && $attempt->completed_at !== null
-                && $attempt->completed_at->lt($attempt->started_at)
+                $startedAt instanceof CarbonInterface
+                && $completedAt instanceof CarbonInterface
+                && $completedAt->lt($startedAt)
             ) {
                 $errors['completed_at'] = 'Waktu selesai percobaan tidak boleh lebih awal dari waktu mulai.';
             }

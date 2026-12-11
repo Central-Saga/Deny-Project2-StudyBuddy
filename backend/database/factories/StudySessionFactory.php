@@ -21,7 +21,7 @@ class StudySessionFactory extends Factory
             'subject_id' => Subject::factory(),
             'title' => fake()->sentence(3),
             'description' => fake()->sentence(),
-            'meeting_link' => 'https://meet.example.com/' . fake()->lexify('????-????'),
+            'meeting_link' => 'https://meet.example.com/'.fake()->lexify('????-????'),
             'max_participants' => 5,
             'scheduled_at' => now()->addDays(3),
             'duration_minutes' => 60,

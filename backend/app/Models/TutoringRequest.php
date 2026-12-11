@@ -44,10 +44,8 @@ class TutoringRequest extends Model
         static::saving(function (self $request): void {
             $errors = [];
 
-            if (
-                $request->duration_minutes !== null
-                && ($request->duration_minutes < 30 || $request->duration_minutes > 240)
-            ) {
+            $durationMinutes = $request->getAttribute('duration_minutes');
+            if ($durationMinutes !== null && ((int) $durationMinutes < 30 || (int) $durationMinutes > 240)) {
                 $errors['duration_minutes'] = 'Durasi tutoring harus antara 30 hingga 240 menit.';
             }
 
