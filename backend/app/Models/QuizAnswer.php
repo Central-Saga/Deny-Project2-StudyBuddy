@@ -10,7 +10,14 @@ class QuizAnswer extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'quiz_attempt_id',
+        'quiz_question_id',
+        'quiz_option_id',
+        'answer_text',
+        'is_correct',
+        'points_awarded',
+    ];
 
     protected function casts(): array
     {

@@ -9,6 +9,7 @@ use App\Models\StudySession;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class GroupRepository implements GroupRepositoryInterface
 {
@@ -68,7 +69,14 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function createMember(StudyGroup $group, array $data): GroupMember
     {
-        return $group->members()->create($data);
+        $role = $data['role'] ?? 'member';
+        unset($data['role']);
+
+        $member = $group->members()->make($data);
+        $member->role = $role;
+        $member->save();
+
+        return $member;
     }
 
     public function findMembership(StudyGroup $group, int $userId): ?GroupMember
@@ -78,7 +86,13 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function updateMember(GroupMember $member, array $data): void
     {
-        $member->update($data);
+        if (array_key_exists('role', $data)) {
+            $member->role = $data['role'];
+            unset($data['role']);
+        }
+
+        $member->fill($data);
+        $member->save();
     }
 
     public function countAcceptedMembers(StudyGroup $group): int
@@ -119,7 +133,7 @@ class GroupRepository implements GroupRepositoryInterface
     ): void {
         try {
             DB::table('notifications')->insert([
-                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'id' => (string) Str::uuid(),
                 'type' => $type,
                 'notifiable_type' => 'App\\Models\\User',
                 'notifiable_id' => $userId,
@@ -247,7 +261,14 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function createParticipant(StudySession $session, array $data): SessionParticipant
     {
-        return $session->participants()->create($data);
+        $role = $data['role'] ?? 'participant';
+        unset($data['role']);
+
+        $participant = $session->participants()->make($data);
+        $participant->role = $role;
+        $participant->save();
+
+        return $participant;
     }
 
     public function loadSessionGroupMembers(StudySession $session): StudySession
@@ -304,6 +325,12 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function updateParticipant(SessionParticipant $participant, array $data): void
     {
-        $participant->update($data);
+        if (array_key_exists('role', $data)) {
+            $participant->role = $data['role'];
+            unset($data['role']);
+        }
+
+        $participant->fill($data);
+        $participant->save();
     }
 }

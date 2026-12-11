@@ -16,7 +16,6 @@ class TutorProfile extends Model
         'user_id',
         'bio',
         'hourly_rate',
-        'is_verified',
         'status',
         'rating_avg',
         'reviews_count',

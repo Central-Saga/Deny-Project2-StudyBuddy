@@ -13,7 +13,6 @@ class GroupMember extends Model
     protected $fillable = [
         'study_group_id',
         'user_id',
-        'role',
         'status',
         'joined_at',
     ];
