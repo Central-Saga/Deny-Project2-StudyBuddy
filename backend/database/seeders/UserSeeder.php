@@ -13,14 +13,19 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Budi (Tutor / Mahasiswa Senior)
-        $budi = User::firstOrCreate(
-            ['email' => 'budi@example.com'],
-            [
-                'name' => 'Budi Santoso',
-                'password' => Hash::make('password123'),
-            ]
+        $seedPassword = (string) config(
+            'seeding.seed_password',
+            'StudyBuddySeed123!'
         );
+
+        // 1. Akun Budi (User utama / Tutor Mahasiswa Senior)
+        $budi = User::query()->firstOrNew(['email' => 'budi@example.com']);
+        $budi->name = 'Budi Santoso';
+        $budi->password = Hash::make($seedPassword);
+        $budi->email_verified_at = $budi->email_verified_at ?? now();
+        $budi->role = User::ROLE_USER;
+        $budi->account_status = User::STATUS_ACTIVE;
+        $budi->save();
 
         Profile::firstOrCreate(['user_id' => $budi->id], [
             'bio' => 'Mahasiswa Informatika semester 6 yang suka berbagi ilmu seputar Pemrograman Web dan Laravel.',
@@ -30,14 +35,14 @@ class UserSeeder extends Seeder
             'github_url' => 'https://github.com/budisantoso',
         ]);
 
-        // 2. Akun Siti (Student)
-        $siti = User::firstOrCreate(
-            ['email' => 'siti@example.com'],
-            [
-                'name' => 'Siti Aminah',
-                'password' => Hash::make('password123'),
-            ]
-        );
+        // 2. Akun Siti (User tambahan untuk uji multi-user / IDOR)
+        $siti = User::query()->firstOrNew(['email' => 'siti@example.com']);
+        $siti->name = 'Siti Aminah';
+        $siti->password = Hash::make($seedPassword);
+        $siti->email_verified_at = $siti->email_verified_at ?? now();
+        $siti->role = User::ROLE_USER;
+        $siti->account_status = User::STATUS_ACTIVE;
+        $siti->save();
 
         Profile::firstOrCreate(['user_id' => $siti->id], [
             'bio' => 'Sedang giat belajar Struktur Data dan Matematika Diskrit.',

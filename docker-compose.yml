@@ -28,9 +28,10 @@ services:
       - DB_DATABASE=${DB_DATABASE}
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
+      - SEED_PASSWORD=${SEED_PASSWORD:-StudyBuddySeed123!}
       - ADMIN_NAME=${ADMIN_NAME}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-StudyBuddySeed123!}
       - CACHE_STORE=${CACHE_STORE:-failover}
       - QUEUE_CONNECTION=${QUEUE_CONNECTION:-failover}
       - CACHE_PREFIX=${CACHE_PREFIX:-studybuddy-cache-}
