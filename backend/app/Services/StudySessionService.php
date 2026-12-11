@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateStudySessionDTO;
+use App\DTOs\UpdateStudySessionDTO;
 use App\Exceptions\DomainException;
 use App\Exceptions\DomainInvariantException;
 use App\Models\StudySession;
 use App\Models\User;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class StudySessionService
 {
@@ -20,11 +23,11 @@ class StudySessionService
         return $this->groups->listSessionsForUser($user->id);
     }
 
-    public function create(array $validated, User $user): StudySession
+    public function create(CreateStudySessionDTO $dto, User $user): StudySession
     {
-        $this->assertValidSessionMetrics($validated, true);
+        $this->assertValidSessionMetrics($dto, true);
 
-        $group = $this->groups->findGroupOrFail($validated['study_group_id']);
+        $group = $this->groups->findGroupOrFail($dto->studyGroupId);
 
         if ((int) $group->creator_id !== (int) $user->id) {
             throw new DomainException(
@@ -34,17 +37,17 @@ class StudySessionService
         }
 
         try {
-            $session = $this->groups->transaction(function () use ($validated, $user, $group) {
+            $session = DB::transaction(function () use ($dto, $user, $group) {
                 $session = $this->groups->createSession([
                     'host_id' => $user->id,
                     'study_group_id' => $group->id,
                     'subject_id' => $group->subject_id,
-                    'title' => $validated['title'],
-                    'description' => $validated['description'] ?? null,
-                    'meeting_link' => $validated['meeting_link'] ?? null,
-                    'max_participants' => $validated['max_participants'],
-                    'scheduled_at' => $validated['scheduled_at'],
-                    'duration_minutes' => $validated['duration_minutes'],
+                    'title' => $dto->title,
+                    'description' => $dto->description,
+                    'meeting_link' => $dto->meetingLink,
+                    'max_participants' => $dto->maxParticipants,
+                    'scheduled_at' => $dto->scheduledAt,
+                    'duration_minutes' => $dto->durationMinutes,
                     'status' => 'scheduled',
                 ]);
 
@@ -112,7 +115,7 @@ class StudySessionService
         return $session;
     }
 
-    public function update(StudySession $session, array $validated, User $user): StudySession
+    public function update(StudySession $session, UpdateStudySessionDTO $dto, User $user): StudySession
     {
         if ((int) $session->host_id !== (int) $user->id) {
             throw new DomainException('Hanya host yang dapat mengubah sesi.', 403);
@@ -125,7 +128,9 @@ class StudySessionService
             );
         }
 
-        $this->assertValidSessionMetrics($validated, false);
+        $this->assertValidSessionMetrics($dto, false);
+
+        $validated = $dto->toArray();
 
         if (
             isset($validated['max_participants']) &&
@@ -140,7 +145,7 @@ class StudySessionService
         // Group dan subject sesi tidak boleh diganti melalui update.
         unset($validated['study_group_id'], $validated['subject_id']);
 
-        $this->groups->updateSession($session, $validated);
+        DB::transaction(fn () => $this->groups->updateSession($session, $validated));
         $session->refresh();
 
         $this->groups->loadSessionDetail($session);
@@ -168,8 +173,9 @@ class StudySessionService
         $this->groups->updateSession($session, ['status' => 'cancelled']);
     }
 
-    private function assertValidSessionMetrics(array $data, bool $required): void
+    private function assertValidSessionMetrics(CreateStudySessionDTO|UpdateStudySessionDTO $dto, bool $required): void
     {
+        $data = $dto->toArray();
         $errors = [];
 
         if ($required || array_key_exists('max_participants', $data)) {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\BuddySearchDTO;
 use App\Exceptions\BuddyException;
 use App\Http\Resources\BuddyUserResource;
 use App\Models\BuddyConnection;
@@ -10,6 +11,7 @@ use App\Repositories\Contracts\BuddyRepositoryInterface;
 use App\Services\Buddy\BuddyPresenter;
 use App\Services\Buddy\BuddyScorer;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class BuddyService
 {
@@ -19,19 +21,19 @@ class BuddyService
         private readonly BuddyRepositoryInterface $buddies,
         private readonly BuddyScorer $scorer,
         private readonly BuddyPresenter $presenter
-    ) {
-    }
+    ) {}
 
     public function index(
         User $currentUser,
-        array $validated,
+        BuddySearchDTO $filters,
         int $page,
         string $path,
         array $query
     ): array {
+        $validated = $filters->toArray();
         $this->buddies->loadMatchingProfile($currentUser);
 
-        $criteria = $this->scorer->buildCriteria($currentUser, $validated);
+        $criteria = $this->scorer->buildCriteria($currentUser, $filters);
 
         $buddies = $this->buddies->searchBuddies(
             $currentUser->id,
@@ -48,7 +50,7 @@ class BuddyService
                     ? (int) $connection->receiver_id
                     : (int) $connection->requester_id;
 
-            if (!array_key_exists($buddyId, $connectionByBuddyId)) {
+            if (! array_key_exists($buddyId, $connectionByBuddyId)) {
                 $connectionByBuddyId[$buddyId] = $connection;
             }
         }
@@ -92,7 +94,7 @@ class BuddyService
     }
 
     /**
-     * @return array{buddy: User, related_groups: \Illuminate\Support\Collection}
+     * @return array{buddy: User, related_groups: Collection}
      */
     public function show(User $currentUser, int $id): array
     {
@@ -237,14 +239,14 @@ class BuddyService
         $isRequester = (int) $connection->requester_id === $currentUserId;
         $isReceiver = (int) $connection->receiver_id === $currentUserId;
 
-        if (!$isRequester && !$isReceiver) {
+        if (! $isRequester && ! $isReceiver) {
             throw new BuddyException(
                 'Anda tidak memiliki akses ke koneksi ini.',
                 403
             );
         }
 
-        if ($connection->status === 'pending' && !$isRequester) {
+        if ($connection->status === 'pending' && ! $isRequester) {
             throw new BuddyException(
                 'Receiver harus menolak request melalui aksi Tolak.',
                 403

@@ -2,6 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\DTOs\CreateGroupDTO;
+use App\DTOs\CreateQuizDTO;
+use App\DTOs\CreateStudySessionDTO;
+use App\DTOs\CreateTutoringRequestDTO;
+use App\DTOs\CreateTutoringReviewDTO;
+use App\DTOs\UpsertTutorProfileDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Models\Availability;
 use App\Models\GroupMember;
@@ -490,11 +496,11 @@ class DomainBusinessInvariantAuditTest extends TestCase
 
         $groupService = app(GroupService::class);
         $this->assertThrowsDomainInvariant(
-            fn () => $groupService->create([
+            fn () => $groupService->create(CreateGroupDTO::fromArray([
                 'subject_id' => $subject->id,
                 'name' => 'Grup Service Negatif',
                 'max_members' => -10,
-            ], $user),
+            ]), $user),
             'max_members'
         );
         $this->assertDatabaseCount('study_groups', 0);
@@ -506,20 +512,20 @@ class DomainBusinessInvariantAuditTest extends TestCase
 
         $sessionService = app(StudySessionService::class);
         $this->assertThrowsDomainInvariant(
-            fn () => $sessionService->create([
+            fn () => $sessionService->create(CreateStudySessionDTO::fromArray([
                 'study_group_id' => $group->id,
                 'title' => 'Sesi Service Negatif',
                 'max_participants' => -5,
                 'scheduled_at' => now()->addDay()->toDateTimeString(),
                 'duration_minutes' => -30,
-            ], $user),
+            ]), $user),
             'max_participants'
         );
         $this->assertDatabaseCount('study_sessions', 0);
 
         $tutoringService = app(TutoringService::class);
         $this->assertThrowsDomainInvariant(
-            fn () => $tutoringService->saveProfile($tutor->id, [
+            fn () => $tutoringService->saveProfile($tutor->id, UpsertTutorProfileDTO::fromArray([
                 'bio' => 'Tutor tarif negatif',
                 'hourly_rate' => -25000,
                 'subject_ids' => [$subject->id],
@@ -530,7 +536,7 @@ class DomainBusinessInvariantAuditTest extends TestCase
                     'start_time' => '09:00',
                     'end_time' => '12:00',
                 ]],
-            ]),
+            ])),
             'hourly_rate'
         );
         $this->assertDatabaseCount('tutor_profiles', 0);
@@ -542,13 +548,13 @@ class DomainBusinessInvariantAuditTest extends TestCase
         ]);
 
         $this->assertThrowsDomainInvariant(
-            fn () => $tutoringService->createRequest($user->id, [
+            fn () => $tutoringService->createRequest($user->id, CreateTutoringRequestDTO::fromArray([
                 'tutor_profile_id' => $profile->id,
                 'subject_id' => $subject->id,
                 'topic' => 'Struktur Data',
                 'scheduled_at' => now()->addDay()->toDateTimeString(),
                 'duration_minutes' => -60,
-            ]),
+            ])),
             'duration_minutes'
         );
         $this->assertDatabaseCount('tutoring_requests', 0);
@@ -562,17 +568,17 @@ class DomainBusinessInvariantAuditTest extends TestCase
 
         $reviewService = app(TutoringReviewService::class);
         $this->assertThrowsDomainInvariant(
-            fn () => $reviewService->createReview($completedRequest, $user->id, [
+            fn () => $reviewService->createReview($completedRequest, $user->id, CreateTutoringReviewDTO::fromArray([
                 'rating' => -2,
                 'comment' => 'Tidak valid',
-            ]),
+            ])),
             'rating'
         );
         $this->assertDatabaseCount('tutoring_reviews', 0);
 
         $quizService = app(QuizService::class);
         $this->assertThrowsDomainInvariant(
-            fn () => $quizService->create([
+            fn () => $quizService->create(CreateQuizDTO::fromArray([
                 'subject_id' => $subject->id,
                 'title' => 'Kuis Service Negatif',
                 'duration_minutes' => -5,
@@ -587,7 +593,7 @@ class DomainBusinessInvariantAuditTest extends TestCase
                         ['option_text' => '3', 'is_correct' => false],
                     ],
                 ]],
-            ], $user->id),
+            ]), $user->id),
             'duration_minutes'
         );
         $this->assertDatabaseCount('quizzes', 0);

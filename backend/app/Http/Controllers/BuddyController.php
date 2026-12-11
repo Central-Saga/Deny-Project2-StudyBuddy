@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\BuddySearchDTO;
 use App\Exceptions\BuddyException;
 use App\Http\Resources\BuddyConnectionResource;
 use App\Http\Resources\BuddyUserResource;
@@ -12,9 +13,7 @@ use Illuminate\Http\Request;
 
 class BuddyController extends Controller
 {
-    public function __construct(private readonly BuddyService $service)
-    {
-    }
+    public function __construct(private readonly BuddyService $service) {}
 
     public function index(Request $request)
     {
@@ -49,7 +48,7 @@ class BuddyController extends Controller
 
         return $this->service->index(
             $request->user(),
-            $validated,
+            BuddySearchDTO::fromArray($validated),
             max(1, (int) $request->input('page', 1)),
             $request->url(),
             $request->query()

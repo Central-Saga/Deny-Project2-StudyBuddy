@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateStudySessionDTO;
+use App\DTOs\UpdateStudySessionDTO;
 use App\Http\Controllers\Concerns\HandlesDomainExceptions;
 use App\Http\Requests\StoreStudySessionRequest;
 use App\Http\Requests\UpdateStudySessionRequest;
@@ -33,7 +35,7 @@ class StudySessionController extends Controller
     {
         return $this->handle(function () use ($request) {
             $session = $this->service->create(
-                $request->validated(),
+                CreateStudySessionDTO::fromArray($request->validated()),
                 $request->user()
             );
 
@@ -63,7 +65,7 @@ class StudySessionController extends Controller
         return $this->handle(function () use ($request, $studySession) {
             $session = $this->service->update(
                 $studySession,
-                $request->validated(),
+                UpdateStudySessionDTO::fromArray($request->validated()),
                 $request->user()
             );
 

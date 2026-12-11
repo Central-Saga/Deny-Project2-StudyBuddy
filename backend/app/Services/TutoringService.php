@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\DTOs\CreateTutoringRequestDTO;
+use App\DTOs\TutorFilterDTO;
+use App\DTOs\UpsertTutorProfileDTO;
 use App\Exceptions\DomainInvariantException;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use App\Services\Tutoring\TutoringException;
 use App\Services\Tutoring\TutoringSessionRules;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -17,9 +21,9 @@ class TutoringService
         private TutoringSessionRules $rules
     ) {}
 
-    public function listTutors(int $userId, array $filters): Collection
+    public function listTutors(int $userId, TutorFilterDTO $filters): Collection
     {
-        $profiles = $this->repository->searchActiveTutors($userId, $filters);
+        $profiles = $this->repository->searchActiveTutors($userId, $filters->toArray());
 
         if ($profiles->isEmpty()) {
             return collect();
@@ -73,8 +77,10 @@ class TutoringService
         ];
     }
 
-    public function saveProfile(int $userId, array $validated): object
+    public function saveProfile(int $userId, UpsertTutorProfileDTO $dto): object
     {
+        $validated = $dto->toArray();
+
         if (array_key_exists('hourly_rate', $validated) && $validated['hourly_rate'] !== null) {
             if (! is_numeric($validated['hourly_rate']) || (float) $validated['hourly_rate'] < 0 || (float) $validated['hourly_rate'] > 99999999.99) {
                 throw DomainInvariantException::withMessages([
@@ -83,14 +89,14 @@ class TutoringService
             }
         }
 
-        if (! $validated['format_online'] && ! $validated['format_offline']) {
+        if (! $dto->formatOnline && ! $dto->formatOffline) {
             throw new TutoringException(
                 'Pilih minimal satu format tutoring: online atau offline.',
                 422
             );
         }
 
-        foreach ($validated['availability'] as $index => $slot) {
+        foreach ($dto->availability as $index => $slot) {
             if (! isset($slot['day_of_week']) || ! is_numeric($slot['day_of_week']) || (int) $slot['day_of_week'] < 0 || (int) $slot['day_of_week'] > 6) {
                 throw DomainInvariantException::withMessages([
                     "availability.{$index}.day_of_week" => 'Hari ketersediaan harus antara 0 hingga 6.',
@@ -105,7 +111,7 @@ class TutoringService
             }
         }
 
-        $profileId = $this->repository->transaction(function () use ($validated, $userId) {
+        $profileId = DB::transaction(function () use ($validated, $userId) {
             $now = now();
             $existing = $this->repository->findProfileByUserId($userId);
 
@@ -194,9 +200,10 @@ class TutoringService
         ];
     }
 
-    public function createRequest(int $userId, array $validated): int
+    public function createRequest(int $userId, CreateTutoringRequestDTO $dto): int
     {
-        $duration = $validated['duration_minutes'] ?? null;
+        $validated = $dto->toArray();
+        $duration = $dto->durationMinutes;
 
         if (! is_numeric($duration) || (int) $duration < 30 || (int) $duration > 240) {
             throw DomainInvariantException::withMessages([
@@ -204,7 +211,7 @@ class TutoringService
             ]);
         }
 
-        $tutor = $this->repository->findActiveProfile((int) $validated['tutor_profile_id']);
+        $tutor = $this->repository->findActiveProfile($dto->tutorProfileId);
 
         if (! $tutor) {
             throw new TutoringException('Tutor tidak aktif atau tidak ditemukan.', 404);
@@ -217,11 +224,11 @@ class TutoringService
             );
         }
 
-        if (! $this->repository->tutorOffersSubject($tutor->id, (int) $validated['subject_id'])) {
+        if (! $this->repository->tutorOffersSubject($tutor->id, $dto->subjectId)) {
             throw new TutoringException('Tutor tersebut tidak mengajar mata kuliah ini.', 422);
         }
 
-        $normalizedTopic = Str::lower(trim($validated['topic']));
+        $normalizedTopic = Str::lower(trim($dto->topic));
 
         if ($this->repository->hasActiveDuplicateRequest($userId, $tutor->id, $normalizedTopic)) {
             throw new TutoringException(
@@ -232,8 +239,8 @@ class TutoringService
 
         if (! $this->rules->tutorIsAvailable(
             (int) $tutor->id,
-            $validated['scheduled_at'],
-            (int) $validated['duration_minutes']
+            $dto->scheduledAt,
+            (int) $dto->durationMinutes
         )) {
             throw new TutoringException(
                 'Jadwal yang dipilih berada di luar availability tutor.',
@@ -241,7 +248,7 @@ class TutoringService
             );
         }
 
-        return $this->repository->transaction(function () use ($validated, $userId, $tutor) {
+        return DB::transaction(function () use ($validated, $userId, $tutor) {
             $now = now();
 
             $id = $this->repository->insertRequest([
@@ -324,14 +331,16 @@ class TutoringService
             );
         }
 
-        $this->repository->updateRequest($id, $updates);
+        DB::transaction(function () use ($id, $updates, $isStudent, $profile, $row, $status) {
+            $this->repository->updateRequest($id, $updates);
 
-        $this->rules->notify(
-            $isStudent ? (int) $profile->user_id : (int) $row->student_id,
-            'Status tutoring diperbarui',
-            "Status permintaan tutoring #{$id} sekarang: {$status}.",
-            ['request_id' => $id, 'status' => $status]
-        );
+            $this->rules->notify(
+                $isStudent ? (int) $profile->user_id : (int) $row->student_id,
+                'Status tutoring diperbarui',
+                "Status permintaan tutoring #{$id} sekarang: {$status}.",
+                ['request_id' => $id, 'status' => $status]
+            );
+        });
 
         return $this->repository->findRequest($id);
     }

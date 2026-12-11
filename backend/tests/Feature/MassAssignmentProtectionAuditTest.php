@@ -38,7 +38,7 @@ class MassAssignmentProtectionAuditTest extends TestCase
         $modelFiles = glob(app_path('Models/*.php')) ?: [];
         sort($modelFiles);
 
-        $this->assertCount(22, $modelFiles);
+        $this->assertCount(23, $modelFiles);
 
         foreach ($modelFiles as $file) {
             $source = file_get_contents($file);

@@ -4,6 +4,7 @@ use App\Exceptions\DomainInvariantException;
 use App\Http\Middleware\ActiveAccountMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AttachAuthCookieMiddleware;
+use App\Http\Middleware\EnforceIdempotencyKeyMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -38,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => ActiveAccountMiddleware::class,
             'admin' => AdminMiddleware::class,
+            'idempotent' => EnforceIdempotencyKeyMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

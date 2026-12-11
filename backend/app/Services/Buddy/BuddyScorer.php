@@ -2,6 +2,7 @@
 
 namespace App\Services\Buddy;
 
+use App\DTOs\BuddySearchDTO;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -11,8 +12,9 @@ class BuddyScorer
      * Susun kriteria matching dari profil user dan filter manual.
      * Filter manual hanya mengganti dimensi yang dipilih user.
      */
-    public function buildCriteria(User $currentUser, array $validated): array
+    public function buildCriteria(User $currentUser, BuddySearchDTO $filters): array
     {
+        $validated = $filters->toArray();
         $profileSubjectIds = $currentUser->userSubjects
             ->pluck('subject_id')
             ->map(fn ($id) => (int) $id)
@@ -103,7 +105,7 @@ class BuddyScorer
             : $buddy->userSubjects
                 ->whereIn('subject_id', $scoreSubjectIds->all())
                 ->map(function ($userSubject) {
-                    if (!$userSubject->subject) {
+                    if (! $userSubject->subject) {
                         return null;
                     }
 
@@ -140,8 +142,7 @@ class BuddyScorer
                     );
 
                     return $scoreAvailabilityWindows->contains(
-                        fn ($window) =>
-                            $buddyDay === (int) $window['day_of_week'] &&
+                        fn ($window) => $buddyDay === (int) $window['day_of_week'] &&
                             $buddyStart < $window['end_time'] &&
                             $buddyEnd > $window['start_time']
                     );
@@ -166,7 +167,7 @@ class BuddyScorer
 
     public function sort(Collection $buddies, bool $hasCriteria): Collection
     {
-        if (!$hasCriteria) {
+        if (! $hasCriteria) {
             return $buddies
                 ->sortBy(fn ($buddy) => strtolower($buddy->name))
                 ->values();

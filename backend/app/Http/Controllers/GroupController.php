@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\CreateGroupDTO;
+use App\DTOs\UpdateGroupDTO;
 use App\Http\Controllers\Concerns\HandlesDomainExceptions;
 use App\Http\Requests\StoreGroupRequest;
 use App\Http\Requests\UpdateGroupMemberStatusRequest;
@@ -50,7 +52,10 @@ class GroupController extends Controller
     public function store(StoreGroupRequest $request)
     {
         return $this->handle(function () use ($request) {
-            $group = $this->service->create($request->validated(), $request->user());
+            $group = $this->service->create(
+                CreateGroupDTO::fromArray($request->validated()),
+                $request->user()
+            );
 
             return response()->json([
                 'message' => 'Grup berhasil dibuat.',
@@ -65,7 +70,10 @@ class GroupController extends Controller
     public function update(UpdateGroupRequest $request, StudyGroup $group)
     {
         return $this->handle(function () use ($request, $group) {
-            $group = $this->service->update($group, $request->validated());
+            $group = $this->service->update(
+                $group,
+                UpdateGroupDTO::fromArray($request->validated())
+            );
 
             return response()->json([
                 'message' => 'Grup berhasil diperbarui.',
