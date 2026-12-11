@@ -196,7 +196,7 @@ export function parseUserDto(value: string): UserDto | null {
   try {
     const parsed: unknown = JSON.parse(value);
     const result = userSchema.safeParse(parsed);
-    return result.success ? (result.data as UserDto) : null;
+    return result.success && isUserDto(result.data) ? result.data : null;
   } catch {
     return null;
   }

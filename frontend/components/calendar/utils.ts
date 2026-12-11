@@ -49,17 +49,14 @@ export const emptyForm: SessionForm = {
 export function getToken(): string {
   return "cookie";
 }
-export function getPayload<T>(payload: unknown): T[] {
+export function getPayload<T>(
+  payload: T[] | { data?: T[] } | null | undefined
+): T[] {
   if (Array.isArray(payload)) {
-    return payload as T[];
+    return payload;
   }
-  if (
-    typeof payload === 'object' &&
-    payload !== null &&
-    'data' in payload &&
-    Array.isArray((payload as { data?: unknown }).data)
-  ) {
-    return (payload as { data: T[] }).data;
+  if (payload && Array.isArray(payload.data)) {
+    return payload.data;
   }
   return [];
 }

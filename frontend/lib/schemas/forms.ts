@@ -54,7 +54,7 @@ export const groupFormSchema = z.object({
     .number()
     .int('Maksimal anggota harus bilangan bulat.')
     .min(2, 'Maksimal anggota minimal 2.')
-    .max(500, 'Maksimal anggota terlalu besar.'),
+    .max(100, 'Maksimal anggota 100.'),
   is_private: z.boolean().optional(),
 });
 
@@ -117,7 +117,7 @@ export const quizFormSchema = z.object({
     .number()
     .int('Durasi kuis harus bilangan bulat.')
     .min(1, 'Durasi kuis minimal 1 menit.')
-    .max(300, 'Durasi kuis maksimal 300 menit.'),
+    .max(600, 'Durasi kuis maksimal 600 menit.'),
   pass_score: z.coerce
     .number()
     .min(0, 'Nilai lulus tidak boleh negatif.')

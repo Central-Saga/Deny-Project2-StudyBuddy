@@ -7,6 +7,7 @@ import {
   readOptionalValidatedJson,
   readValidatedJson,
   subjectListResponseSchema,
+  typedZodSchema,
 } from '@/lib/schemas';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
@@ -286,13 +287,17 @@ if (!payload || typeof payload !== 'object') {
       });
       const payload = await readValidatedJson(
         response,
-        apiMessageResponseSchema,
+        typedZodSchema<{
+          data?: BuddyDetailDto | null;
+          message?: string;
+          errors?: Record<string, string[]>;
+        }>(apiMessageResponseSchema),
         '/buddies/detail'
       );
       if (!response.ok) {
         throw new Error(getErrorMessage(payload, 'Gagal memuat profil buddy.'));
       }
-      setDetail((payload?.data || null) as BuddyDetailDto | null);
+      setDetail(payload.data ?? null);
     } catch (error) {
       setErrorMsg(
         error instanceof Error ? error.message : 'Gagal memuat profil buddy.'

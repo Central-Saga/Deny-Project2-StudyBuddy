@@ -35,12 +35,18 @@ export function useTutoringState() {
   });
 
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profileForm, setProfileForm] = useState({
+  const [profileForm, setProfileForm] = useState<{
+    bio: string;
+    subject_ids: number[];
+    format_online: boolean;
+    format_offline: boolean;
+    availability: Availability[];
+  }>({
     bio: "",
-    subject_ids: [] as number[],
+    subject_ids: [],
     format_online: true,
     format_offline: false,
-    availability: [emptyAvailability()] as Availability[],
+    availability: [emptyAvailability()],
   });
 
   const [sessionRequest, setSessionRequest] =

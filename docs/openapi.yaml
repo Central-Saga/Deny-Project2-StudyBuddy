@@ -1,0 +1,1365 @@
+openapi: 3.0.3
+info:
+  title: StudyBuddy API
+  version: 1.0.0
+  description: Canonical OpenAPI 3.0.3 contract for StudyBuddy REST API (/api/v1/*) using HttpOnly cookie authentication (studybuddy_auth_token).
+servers:
+  - url: http://localhost:8000
+    description: Local Laravel API server
+
+security:
+  - cookieAuth: []
+
+paths:
+  /api/v1/register:
+    post:
+      summary: Register a new student account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registered and HttpOnly cookie set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/login:
+    post:
+      summary: Authenticate user and issue HttpOnly Sanctum cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Logged in and HttpOnly cookie set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/me:
+    get:
+      summary: Get current authenticated user profile
+      responses:
+        '200':
+          description: Authenticated user payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/logout:
+    post:
+      summary: Revoke current Sanctum token and expire auth cookie
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/subjects:
+    get:
+      summary: List all available subjects
+      responses:
+        '200':
+          description: Subject list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+  /api/v1/profile:
+    put:
+      summary: Update authenticated user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+    patch:
+      summary: Partially update authenticated user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/profile/avatar:
+    post:
+      summary: Upload user avatar image
+      responses:
+        '200':
+          description: Avatar updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/groups:
+    get:
+      summary: List study groups
+      responses:
+        '200':
+          description: Study group list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyGroupListResponse'
+    post:
+      summary: Create a study group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreGroupRequest'
+      responses:
+        '201':
+          description: Study group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyGroupEnvelope'
+  /api/v1/groups/{group}:
+    get:
+      summary: Get study group detail
+      responses:
+        '200':
+          description: Study group detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyGroupEnvelope'
+    put:
+      summary: Update study group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupRequest'
+      responses:
+        '200':
+          description: Study group updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyGroupEnvelope'
+    patch:
+      summary: Partially update study group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupRequest'
+      responses:
+        '200':
+          description: Study group updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyGroupEnvelope'
+    delete:
+      summary: Delete study group
+      responses:
+        '200':
+          description: Study group deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/groups/{group}/toggle-join:
+    post:
+      summary: Join, cancel request, or leave study group
+      responses:
+        '200':
+          description: Membership toggled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/groups/{group}/members/{member}/status:
+    patch:
+      summary: Approve or reject pending group member
+      responses:
+        '200':
+          description: Member status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/study-sessions:
+    get:
+      summary: List study sessions
+      responses:
+        '200':
+          description: Study session list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySessionListResponse'
+    post:
+      summary: Create a study session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreStudySessionRequest'
+      responses:
+        '201':
+          description: Study session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySessionEnvelope'
+  /api/v1/study-sessions/{studySession}:
+    get:
+      summary: Get study session detail
+      responses:
+        '200':
+          description: Study session detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySessionEnvelope'
+    put:
+      summary: Update study session
+      responses:
+        '200':
+          description: Study session updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySessionEnvelope'
+    patch:
+      summary: Partially update study session
+      responses:
+        '200':
+          description: Study session updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySessionEnvelope'
+    delete:
+      summary: Cancel study session
+      responses:
+        '200':
+          description: Study session cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/study-sessions/{studySession}/join:
+    post:
+      summary: Join study session
+      responses:
+        '200':
+          description: Joined study session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/study-sessions/{studySession}/leave:
+    post:
+      summary: Leave study session
+      responses:
+        '200':
+          description: Left study session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/materials:
+    get:
+      summary: Paginate study materials
+      responses:
+        '200':
+          description: Material list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialListResponse'
+    post:
+      summary: Upload a study material
+      responses:
+        '201':
+          description: Material uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/materials/{material}:
+    get:
+      summary: Get material detail
+      responses:
+        '200':
+          description: Material detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+    put:
+      summary: Update material
+      responses:
+        '200':
+          description: Material updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    patch:
+      summary: Partially update material
+      responses:
+        '200':
+          description: Material updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    delete:
+      summary: Delete material
+      responses:
+        '200':
+          description: Material deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/materials/{material}/download:
+    get:
+      summary: Download material file
+      responses:
+        '200':
+          description: Binary file download
+  /api/v1/materials/{material}/reports:
+    post:
+      summary: Report a material
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreMaterialReportRequest'
+      responses:
+        '201':
+          description: Material report submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/material-reports:
+    get:
+      summary: List material reports submitted by authenticated user
+      responses:
+        '200':
+          description: Material reports list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/quizzes:
+    get:
+      summary: List quizzes
+      responses:
+        '200':
+          description: Quiz list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Quiz'
+    post:
+      summary: Create a quiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreQuizRequest'
+      responses:
+        '201':
+          description: Quiz created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/quizzes/{quiz}:
+    get:
+      summary: Get quiz detail
+      responses:
+        '200':
+          description: Quiz detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quiz'
+    put:
+      summary: Update quiz
+      responses:
+        '200':
+          description: Quiz updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    patch:
+      summary: Partially update quiz
+      responses:
+        '200':
+          description: Quiz updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    delete:
+      summary: Deactivate quiz
+      responses:
+        '200':
+          description: Quiz deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/quizzes/{quiz}/attempts:
+    post:
+      summary: Start quiz attempt
+      responses:
+        '201':
+          description: Quiz attempt started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/quizzes/{quiz}/attempts/{attempt}/submit:
+    post:
+      summary: Submit quiz attempt answers
+      responses:
+        '200':
+          description: Quiz attempt graded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/v1/tutoring/tutors:
+    get:
+      summary: Search active tutors
+      responses:
+        '200':
+          description: Tutor list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TutorProfile'
+  /api/v1/tutoring/profile/me:
+    get:
+      summary: Get authenticated user's tutor profile
+      responses:
+        '200':
+          description: Tutor profile or null
+  /api/v1/tutoring/profile:
+    post:
+      summary: Create or update tutor profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveTutorProfileRequest'
+      responses:
+        '200':
+          description: Tutor profile saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    put:
+      summary: Update tutor profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveTutorProfileRequest'
+      responses:
+        '200':
+          description: Tutor profile saved
+    patch:
+      summary: Partially update tutor profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveTutorProfileRequest'
+      responses:
+        '200':
+          description: Tutor profile saved
+  /api/v1/tutoring/profile/status:
+    put:
+      summary: Update tutor profile active/inactive status
+      responses:
+        '200':
+          description: Tutor status updated
+    patch:
+      summary: Update tutor profile active/inactive status
+      responses:
+        '200':
+          description: Tutor status updated
+  /api/v1/tutoring/requests:
+    get:
+      summary: List incoming and outgoing tutoring requests
+      responses:
+        '200':
+          description: Tutoring requests
+    post:
+      summary: Create a tutoring request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreTutoringRequest'
+      responses:
+        '201':
+          description: Tutoring request created
+  /api/v1/tutoring/requests/{id}/status:
+    put:
+      summary: Update tutoring request status
+      responses:
+        '200':
+          description: Status updated
+    patch:
+      summary: Update tutoring request status
+      responses:
+        '200':
+          description: Status updated
+  /api/v1/tutoring/requests/{id}/session:
+    put:
+      summary: Update tutoring session details
+      responses:
+        '200':
+          description: Session updated
+    patch:
+      summary: Update tutoring session details
+      responses:
+        '200':
+          description: Session updated
+  /api/v1/tutoring/requests/{tutoringRequest}/reviews:
+    post:
+      summary: Submit review for completed tutoring request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreTutoringReviewRequest'
+      responses:
+        '201':
+          description: Review submitted
+  /api/v1/tutoring/tutors/{tutorProfile}/reviews:
+    get:
+      summary: List reviews for a tutor
+      responses:
+        '200':
+          description: Tutor reviews
+  /api/v1/buddies:
+    get:
+      summary: Search study buddies
+      responses:
+        '200':
+          description: Buddy list
+  /api/v1/buddies/{id}:
+    get:
+      summary: Get buddy detail
+      responses:
+        '200':
+          description: Buddy detail
+  /api/v1/buddies/{id}/connect:
+    post:
+      summary: Send buddy connection request
+      responses:
+        '201':
+          description: Connection requested
+  /api/v1/buddy-connections:
+    get:
+      summary: List buddy connections
+      responses:
+        '200':
+          description: Buddy connections
+  /api/v1/buddy-connections/{connection}/accept:
+    patch:
+      summary: Accept buddy connection request
+      responses:
+        '200':
+          description: Accepted
+  /api/v1/buddy-connections/{connection}/reject:
+    patch:
+      summary: Reject buddy connection request
+      responses:
+        '200':
+          description: Rejected
+  /api/v1/buddy-connections/{connection}:
+    delete:
+      summary: Cancel or disconnect buddy connection
+      responses:
+        '200':
+          description: Disconnected
+  /api/v1/notifications:
+    get:
+      summary: List notifications for authenticated user
+      responses:
+        '200':
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+  /api/v1/notifications/{id}/read:
+    patch:
+      summary: Mark notification as read
+      responses:
+        '200':
+          description: Marked as read
+  /api/v1/notifications/read-all:
+    post:
+      summary: Mark all notifications as read
+      responses:
+        '200':
+          description: All marked as read
+  /api/v1/admin/dashboard:
+    get:
+      summary: Get admin dashboard statistics
+      responses:
+        '200':
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardResponse'
+  /api/v1/admin/users:
+    get:
+      summary: List regular users (admin)
+      responses:
+        '200':
+          description: User list
+  /api/v1/admin/users/{user}:
+    get:
+      summary: Get user detail (admin)
+      responses:
+        '200':
+          description: User detail
+  /api/v1/admin/users/{user}/status:
+    patch:
+      summary: Suspend or activate user account (admin)
+      responses:
+        '200':
+          description: Account status updated
+  /api/v1/admin/groups:
+    get:
+      summary: List study groups (admin)
+      responses:
+        '200':
+          description: Admin group list
+  /api/v1/admin/groups/{group}:
+    get:
+      summary: Get study group detail (admin)
+      responses:
+        '200':
+          description: Admin group detail
+  /api/v1/admin/tutors:
+    get:
+      summary: List tutor profiles (admin)
+      responses:
+        '200':
+          description: Admin tutor list
+  /api/v1/admin/tutors/{tutorProfile}:
+    get:
+      summary: Get tutor profile detail (admin)
+      responses:
+        '200':
+          description: Admin tutor detail
+  /api/v1/admin/tutors/{tutorProfile}/verification:
+    patch:
+      summary: Verify or unverify tutor profile (admin)
+      responses:
+        '200':
+          description: Verification updated
+  /api/v1/admin/quizzes:
+    get:
+      summary: List all quizzes (admin)
+      responses:
+        '200':
+          description: Admin quiz list
+  /api/v1/admin/quizzes/{quiz}:
+    get:
+      summary: Get quiz detail with answers (admin)
+      responses:
+        '200':
+          description: Admin quiz detail
+  /api/v1/admin/quizzes/{quiz}/disable:
+    post:
+      summary: Disable quiz (admin)
+      responses:
+        '200':
+          description: Quiz disabled
+  /api/v1/admin/quizzes/{quiz}/restore:
+    post:
+      summary: Restore disabled quiz (admin)
+      responses:
+        '200':
+          description: Quiz restored
+  /api/v1/admin/material-reports:
+    get:
+      summary: List material reports (admin)
+      responses:
+        '200':
+          description: Admin material reports
+  /api/v1/admin/material-reports/{report}:
+    get:
+      summary: Get material report detail (admin)
+      responses:
+        '200':
+          description: Material report detail
+    patch:
+      summary: Update material report status (admin)
+      responses:
+        '200':
+          description: Material report updated
+  /api/v1/admin/material-reports/{report}/download:
+    get:
+      summary: Download reported material file (admin)
+      responses:
+        '200':
+          description: Binary file download
+  /api/v1/admin/material-reports/{report}/remove-material:
+    post:
+      summary: Soft delete reported material (admin)
+      responses:
+        '200':
+          description: Material removed
+  /api/v1/admin/material-reports/{report}/restore-material:
+    post:
+      summary: Restore soft-deleted reported material (admin)
+      responses:
+        '200':
+          description: Material restored
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: studybuddy_auth_token
+      description: HttpOnly Sanctum session cookie (SameSite=Lax, Path=/, expiration=1440 minutes).
+
+  schemas:
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          nullable: true
+    ErrorEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+          minLength: 8
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+    UpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 255
+        bio:
+          type: string
+          nullable: true
+          maxLength: 2000
+        phone_number:
+          type: string
+          nullable: true
+          maxLength: 50
+        university:
+          type: string
+          nullable: true
+          maxLength: 255
+        major:
+          type: string
+          nullable: true
+          maxLength: 255
+    StoreGroupRequest:
+      type: object
+      required:
+        - subject_id
+        - name
+        - max_members
+      properties:
+        subject_id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 2
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        max_members:
+          type: integer
+          minimum: 2
+          maximum: 100
+        is_private:
+          type: boolean
+    UpdateGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        max_members:
+          type: integer
+          minimum: 2
+          maximum: 100
+        is_private:
+          type: boolean
+    StoreStudySessionRequest:
+      type: object
+      required:
+        - study_group_id
+        - title
+        - max_participants
+        - scheduled_at
+        - duration_minutes
+      properties:
+        study_group_id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 2
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 5000
+        meeting_link:
+          type: string
+          nullable: true
+        max_participants:
+          type: integer
+          minimum: 2
+          maximum: 100
+        scheduled_at:
+          type: string
+        duration_minutes:
+          type: integer
+          minimum: 15
+          maximum: 480
+    StoreMaterialReportRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 1000
+    StoreQuizRequest:
+      type: object
+      required:
+        - title
+        - questions
+      properties:
+        subject_id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          minLength: 2
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        duration_minutes:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 600
+        max_attempts:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 100
+        pass_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        is_published:
+          type: boolean
+        questions:
+          type: array
+          minItems: 1
+          items:
+            type: object
+    SaveTutorProfileRequest:
+      type: object
+      required:
+        - subject_ids
+        - format_online
+        - format_offline
+        - availability
+      properties:
+        bio:
+          type: string
+          nullable: true
+          maxLength: 5000
+        hourly_rate:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 99999999.99
+        subject_ids:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+        format_online:
+          type: boolean
+        format_offline:
+          type: boolean
+        availability:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+              - day_of_week
+              - start_time
+              - end_time
+            properties:
+              day_of_week:
+                type: integer
+                minimum: 0
+                maximum: 6
+              start_time:
+                type: string
+              end_time:
+                type: string
+    StoreTutoringRequest:
+      type: object
+      required:
+        - tutor_profile_id
+        - subject_id
+        - topic
+        - scheduled_at
+        - duration_minutes
+      properties:
+        tutor_profile_id:
+          type: integer
+          minimum: 1
+        subject_id:
+          type: integer
+          minimum: 1
+        topic:
+          type: string
+          minLength: 2
+          maxLength: 255
+        notes:
+          type: string
+          nullable: true
+          maxLength: 5000
+        scheduled_at:
+          type: string
+        duration_minutes:
+          type: integer
+          minimum: 30
+          maximum: 240
+    StoreTutoringReviewRequest:
+      type: object
+      required:
+        - rating
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+          maxLength: 1000
+    Subject:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          nullable: true
+        name:
+          type: string
+    User:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - role
+        - account_status
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+            - admin
+            - user
+        account_status:
+          type: string
+          enum:
+            - active
+            - suspended
+        bio:
+          type: string
+          nullable: true
+        last_active_at:
+          type: string
+          nullable: true
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    StudyGroup:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        subject_id:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        max_members:
+          type: integer
+        is_private:
+          type: boolean
+    StudyGroupEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/StudyGroup'
+    StudyGroupListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudyGroup'
+    StudySession:
+      type: object
+      required:
+        - id
+        - host_id
+        - study_group_id
+        - subject_id
+        - title
+        - max_participants
+        - duration_minutes
+        - scheduled_at
+        - status
+      properties:
+        id:
+          type: integer
+        host_id:
+          type: integer
+        study_group_id:
+          type: integer
+          nullable: true
+        subject_id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        max_participants:
+          type: integer
+        duration_minutes:
+          type: integer
+        scheduled_at:
+          type: string
+        status:
+          type: string
+          enum:
+            - scheduled
+            - ongoing
+            - completed
+            - cancelled
+    StudySessionEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/StudySession'
+    StudySessionListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudySession'
+    Material:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        file_type:
+          type: string
+        file_size:
+          type: integer
+    MaterialListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Material'
+    Quiz:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        duration_minutes:
+          type: integer
+          nullable: true
+        max_attempts:
+          type: integer
+          nullable: true
+        pass_score:
+          type: integer
+        is_published:
+          type: boolean
+    TutorProfile:
+      type: object
+      required:
+        - id
+        - user_id
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        bio:
+          type: string
+          nullable: true
+        hourly_rate:
+          type: number
+        is_verified:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        rating_avg:
+          type: number
+        reviews_count:
+          type: integer
+        format_online:
+          type: boolean
+        format_offline:
+          type: boolean
+    NotificationItem:
+      type: object
+      required:
+        - id
+        - type
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        read_at:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+    NotificationListResponse:
+      type: object
+      required:
+        - notifications
+        - unread_count
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationItem'
+        unread_count:
+          type: integer
+    AdminDashboardStats:
+      type: object
+      required:
+        - total_users
+        - active_users
+        - suspended_users
+        - total_groups
+        - total_sessions
+        - total_materials
+        - total_quizzes
+        - published_quizzes
+        - total_tutors
+        - verified_tutors
+        - total_material_reports
+        - pending_material_reports
+      properties:
+        total_users:
+          type: integer
+        active_users:
+          type: integer
+        suspended_users:
+          type: integer
+        total_groups:
+          type: integer
+        total_sessions:
+          type: integer
+        total_materials:
+          type: integer
+        total_quizzes:
+          type: integer
+        published_quizzes:
+          type: integer
+        total_tutors:
+          type: integer
+        verified_tutors:
+          type: integer
+        total_material_reports:
+          type: integer
+        pending_material_reports:
+          type: integer
+    AdminDashboardResponse:
+      type: object
+      required:
+        - stats
+      properties:
+        stats:
+          $ref: '#/components/schemas/AdminDashboardStats'
