@@ -1,8 +1,8 @@
 import { createPageMetadata } from '@/lib/metadata';
-import RegisterClient from '@/components/register/RegisterClient';
+import RegisterClientLoader from '@/components/register/RegisterClientLoader';
 
 export const metadata = createPageMetadata({ title: 'Daftar', description: 'Buat akun Study Buddy baru.', path: '/register' });
 
 export default function Page() {
-  return <RegisterClient />;
+  return <RegisterClientLoader />;
 }

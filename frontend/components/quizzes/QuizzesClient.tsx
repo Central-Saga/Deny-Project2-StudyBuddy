@@ -1,13 +1,15 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { AlertTriangle, Loader2, Sparkles } from 'lucide-react';
 import { useQuizzes } from '@/hooks/quizzes/useQuizzes';
 import QuizzesHeader from './QuizzesHeader';
 import QuizStatusTabs from './QuizStatusTabs';
 import QuizList from './QuizList';
-import QuizPlayerModal from './QuizPlayerModal';
-import DeactivateQuizModal from './DeactivateQuizModal';
-import QuizFormModal from './QuizFormModal';
+
+const QuizPlayerModal = dynamic(() => import('./QuizPlayerModal'), { ssr: false });
+const DeactivateQuizModal = dynamic(() => import('./DeactivateQuizModal'), { ssr: false });
+const QuizFormModal = dynamic(() => import('./QuizFormModal'), { ssr: false });
 
 export default function QuizzesClient() {
   const {
