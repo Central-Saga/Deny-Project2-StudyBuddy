@@ -36,7 +36,6 @@ export interface SessionForm {
   meeting_link: string;
   description: string;
 }
-const TOKEN_KEY = 'meetspace_auth_token';
 export const emptyForm: SessionForm = {
   title: '',
   study_group_id: '',
@@ -47,13 +46,8 @@ export const emptyForm: SessionForm = {
   meeting_link: '',
   description: '',
 };
-export function getToken() {
-  if (typeof window === 'undefined') return '';
-return (
-    localStorage.getItem(TOKEN_KEY) ||
-    localStorage.getItem('access_token') ||
-    ''
-  );
+export function getToken(): string {
+  return "cookie";
 }
 export function getPayload<T>(payload: any): T[] {
   if (Array.isArray(payload)) return payload;

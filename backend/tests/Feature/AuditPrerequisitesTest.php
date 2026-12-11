@@ -140,14 +140,14 @@ class AuditPrerequisitesTest extends TestCase
                 'password' => $seedPassword,
             ]);
 
+            $cookieName = (string) config('sanctum.cookie_name', 'studybuddy_auth_token');
+
             $response
                 ->assertOk()
                 ->assertJsonPath('user.email', $account['email'])
                 ->assertJsonPath('user.role', $account['role'])
-                ->assertJsonStructure(['access_token', 'token_type', 'user']);
-
-            $token = (string) $response->json('access_token');
-            $this->assertNotSame('', $token);
+                ->assertJsonMissingPath('access_token')
+                ->assertCookie($cookieName);
         }
     }
 }

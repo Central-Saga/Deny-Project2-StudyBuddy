@@ -10,8 +10,10 @@ use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Cookie as SymfonyCookie;
 
 class AuthController extends Controller
 {
@@ -42,8 +44,9 @@ class AuthController extends Controller
             'user_id' => $user->id,
         ]);
 
+        $expiration = max(1, (int) config('sanctum.expiration', 1440));
         $token = $user
-            ->createToken('auth_token')
+            ->createToken('auth_token', ['*'], now()->addMinutes($expiration))
             ->plainTextToken;
 
         $user->load([
@@ -54,10 +57,8 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Registrasi berhasil',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
             'user' => new UserResource($user),
-        ], 201);
+        ], 201)->withCookie($this->makeAuthCookie($token, $expiration, $request));
     }
 
     public function login(
@@ -71,8 +72,8 @@ class AuthController extends Controller
         )->first();
 
         if (
-            !$user ||
-            !Hash::check(
+            ! $user ||
+            ! Hash::check(
                 $validated['password'],
                 $user->password
             )
@@ -90,8 +91,7 @@ class AuthController extends Controller
          */
         if ($user->isSuspended()) {
             return response()->json([
-                'message' =>
-                    'Akun Anda sedang ditangguhkan.',
+                'message' => 'Akun Anda sedang ditangguhkan.',
             ], 403);
         }
 
@@ -104,8 +104,9 @@ class AuthController extends Controller
             'last_active_at' => now(),
         ]);
 
+        $expiration = max(1, (int) config('sanctum.expiration', 1440));
         $token = $user
-            ->createToken('auth_token')
+            ->createToken('auth_token', ['*'], now()->addMinutes($expiration))
             ->plainTextToken;
 
         $user->load([
@@ -116,10 +117,8 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Login berhasil',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
             'user' => new UserResource($user),
-        ]);
+        ])->withCookie($this->makeAuthCookie($token, $expiration, $request));
     }
 
     public function me(
@@ -143,11 +142,52 @@ class AuthController extends Controller
     ): JsonResponse {
         $request
             ->user()
-            ->currentAccessToken()
-            ->delete();
+            ?->currentAccessToken()
+            ?->delete();
 
         return response()->json([
             'message' => 'Berhasil logout',
-        ]);
+        ])->withCookie($this->makeExpiredAuthCookie($request));
+    }
+
+    private function makeAuthCookie(
+        string $token,
+        int $minutes,
+        Request $request
+    ): SymfonyCookie {
+        $cookieName = (string) config('sanctum.cookie_name', 'studybuddy_auth_token');
+        $secure = (bool) config('session.secure', false) || $request->isSecure();
+        $sameSite = (string) config('session.same_site', 'lax');
+
+        return Cookie::make(
+            $cookieName,
+            $token,
+            $minutes,
+            '/',
+            config('session.domain'),
+            $secure,
+            true,
+            false,
+            $sameSite
+        );
+    }
+
+    private function makeExpiredAuthCookie(Request $request): SymfonyCookie
+    {
+        $cookieName = (string) config('sanctum.cookie_name', 'studybuddy_auth_token');
+        $secure = (bool) config('session.secure', false) || $request->isSecure();
+        $sameSite = (string) config('session.same_site', 'lax');
+
+        return Cookie::make(
+            $cookieName,
+            '',
+            -60,
+            '/',
+            config('session.domain'),
+            $secure,
+            true,
+            false,
+            $sameSite
+        );
     }
 }

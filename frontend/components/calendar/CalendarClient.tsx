@@ -29,68 +29,68 @@ export default function CalendarPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-const calendarDays = useMemo(() => getCalendarDays(cursorDate), [cursorDate]);
-const creatorGroups = useMemo(
+  const calendarDays = useMemo(() => getCalendarDays(cursorDate), [cursorDate]);
+  const creatorGroups = useMemo(
     () =>
       currentUserId
         ? groups.filter((group) => group.creator_id === currentUserId)
         : [],
     [groups, currentUserId],
   );
-const sessionRows = useMemo(
+  const sessionRows = useMemo(
     () => sessions.map((s) => ({ ...s, ...splitApiDateTime(s.scheduled_at) })).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)),
     [sessions],
   );
-const upcomingSessions = useMemo(
+  const upcomingSessions = useMemo(
     () => sessionRows.filter((s) => s.status !== 'cancelled' && s.date >= todayKey).slice(0, 6),
     [sessionRows, todayKey],
   );
-const selectedSessions = sessionRows.filter((s) => s.date === selectedDate && s.status !== 'cancelled');
-const monthSessionCount = sessionRows.filter((s) => s.date.startsWith(`${cursorDate.getFullYear()}-${String(cursorDate.getMonth() + 1).padStart(2, '0')}`)).length;
+  const selectedSessions = sessionRows.filter((s) => s.date === selectedDate && s.status !== 'cancelled');
+  const monthSessionCount = sessionRows.filter((s) => s.date.startsWith(`${cursorDate.getFullYear()}-${String(cursorDate.getMonth() + 1).padStart(2, '0')}`)).length;
   const participantTotal = sessions.reduce((sum, s) => sum + (s.participants_count || 0), 0);
-async function fetchData(silent = false) {
+  async function fetchData(silent = false) {
     const token = getToken();
     if (!token) {
       setError('Token login tidak ditemukan. Silakan login kembali.');
       setLoading(false);
       return;
     }
-if (!silent) {
+    if (!silent) {
       setLoading(true);
     }
-setError('');
-try {
+    setError('');
+    try {
       const [sessionResponse, groupResponse, meResponse] = await Promise.all([
         fetch(`${API_URL}/study-sessions`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+          headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
         fetch(`${API_URL}/groups`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+          headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
         fetch(`${API_URL}/me`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+          headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
       ]);
-if (
+      if (
         sessionResponse.status === 401 ||
         groupResponse.status === 401 ||
         meResponse.status === 401
       ) {
         throw new Error('Sesi login sudah berakhir. Silakan login kembali.');
       }
-if (!sessionResponse.ok) {
+      if (!sessionResponse.ok) {
         throw new Error('Gagal mengambil data sesi belajar.');
       }
-if (!groupResponse.ok) {
+      if (!groupResponse.ok) {
         throw new Error('Gagal mengambil data grup belajar.');
       }
-if (!meResponse.ok) {
+      if (!meResponse.ok) {
         throw new Error('Gagal mengambil data pengguna.');
       }
-const [sessionPayload, groupPayload, mePayload] = await Promise.all([
+      const [sessionPayload, groupPayload, mePayload] = await Promise.all([
         readValidatedJson(sessionResponse, studySessionListEnvelopeSchema, '/study-sessions'),
         readValidatedJson(groupResponse, studyGroupListEnvelopeSchema, '/groups'),
         readValidatedJson(
@@ -103,10 +103,10 @@ const [sessionPayload, groupPayload, mePayload] = await Promise.all([
           '/me'
         ),
       ]);
-setSessions(getPayload<StudySession>(sessionPayload));
+      setSessions(getPayload<StudySession>(sessionPayload));
       setGroups(getPayload<StudyGroup>(groupPayload));
       setHasLoadedData(true);
-const meUser =
+      const meUser =
         'user' in mePayload
           ? mePayload.user
           : 'data' in mePayload
@@ -127,10 +127,10 @@ const meUser =
       }
     }
   }
-useEffect(() => {
+  useEffect(() => {
     fetchData();
   }, []);
-function openCreateModal() {
+  function openCreateModal() {
     if (creatorGroups.length === 0) {
       setSuccess('');
       setError(
@@ -138,7 +138,7 @@ function openCreateModal() {
       );
       return;
     }
-setError('');
+    setError('');
     setSuccess('');
     setFormData({
       ...emptyForm,
@@ -148,21 +148,20 @@ setError('');
     });
     setIsModalOpen(true);
   }
-async function handleCreateSession(event: FormEvent<HTMLFormElement>) {
+  async function handleCreateSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const token = getToken();
     if (!token) return setError('Token login tidak ditemukan.');
     if (!formData.study_group_id) return setError('Pilih grup belajar terlebih dahulu.');
-setSaving(true);
+    setSaving(true);
     setError('');
     setSuccess('');
-try {
+    try {
       const response = await fetch(`${API_URL}/study-sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           study_group_id: Number(formData.study_group_id),
@@ -174,7 +173,7 @@ try {
           duration_minutes: Number(formData.duration_minutes),
         }),
       });
-const payload = await readValidatedJson(
+      const payload = await readValidatedJson(
         response,
         apiMessageResponseSchema,
         '/study-sessions'
@@ -183,7 +182,7 @@ const payload = await readValidatedJson(
         const validationMessage = payload?.message || Object.values(payload?.errors || {}).flat().join(' ');
         throw new Error(validationMessage || 'Gagal membuat sesi belajar.');
       }
-setSuccess('Sesi belajar berhasil dibuat.');
+      setSuccess('Sesi belajar berhasil dibuat.');
       setIsModalOpen(false);
       setFormData(emptyForm);
       await fetchData();
@@ -196,50 +195,49 @@ setSuccess('Sesi belajar berhasil dibuat.');
       setSaving(false);
     }
   }
-async function handleSessionMembership(
+  async function handleSessionMembership(
     session: StudySession,
     action: 'join' | 'leave'
   ) {
     const token = getToken();
-if (!token) {
+    if (!token) {
       setError('Token login tidak ditemukan. Silakan login kembali.');
       return;
     }
-setSessionActionId(session.id);
+    setSessionActionId(session.id);
     setError('');
     setSuccess('');
-try {
+    try {
       const response = await fetch(
         `${API_URL}/study-sessions/${session.id}/${action}`,
         {
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
           },
         }
       );
-const payload = await readOptionalValidatedJson(
+      const payload = await readOptionalValidatedJson(
         response,
         apiMessageResponseSchema,
         {},
         `/study-sessions/${session.id}/${action}`
       );
-if (!response.ok) {
+      if (!response.ok) {
         throw new Error(
           payload?.message ||
-            (action === 'join'
-              ? 'Gagal bergabung ke sesi.'
-              : 'Gagal keluar dari sesi.')
+          (action === 'join'
+            ? 'Gagal bergabung ke sesi.'
+            : 'Gagal keluar dari sesi.')
         );
       }
-setSuccess(
+      setSuccess(
         payload?.message ||
-          (action === 'join'
-            ? 'Berhasil bergabung ke sesi.'
-            : 'Berhasil keluar dari sesi.')
+        (action === 'join'
+          ? 'Berhasil bergabung ke sesi.'
+          : 'Berhasil keluar dari sesi.')
       );
-await fetchData(true);
+      await fetchData(true);
     } catch (err) {
       setError(
         err instanceof Error
@@ -252,15 +250,15 @@ await fetchData(true);
       setSessionActionId(null);
     }
   }
-function moveMonth(offset: number) {
+  function moveMonth(offset: number) {
     setCursorDate((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
   }
-function goToday() {
+  function goToday() {
     const now = new Date();
     setCursorDate(new Date(now.getFullYear(), now.getMonth(), 1));
     setSelectedDate(getDateKey(now));
   }
-return (
+  return (
     <div className="w-full space-y-6 pb-8">
       <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-blue-100/70 blur-3xl" />
@@ -291,10 +289,10 @@ return (
           </div>
         </div>
       </section>
-{error && <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><p>{error}</p><button type="button" onClick={() => setError('')}><X className="h-4 w-4" /></button></div>}
+      {error && <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><p>{error}</p><button type="button" onClick={() => setError('')}><X className="h-4 w-4" /></button></div>}
       {success && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{success}</div>}
-<CalendarSummary upcomingSessions={upcomingSessions} monthSessionCount={monthSessionCount} cursorDate={cursorDate} creatorGroups={creatorGroups} participantTotal={participantTotal} hasLoadedData={hasLoadedData} />
-<section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,0.85fr)]">
+      <CalendarSummary upcomingSessions={upcomingSessions} monthSessionCount={monthSessionCount} cursorDate={cursorDate} creatorGroups={creatorGroups} participantTotal={participantTotal} hasLoadedData={hasLoadedData} />
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,0.85fr)]">
         <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-base font-bold text-slate-900">{formatMonthLabel(cursorDate)}</h2><p className="mt-1 text-xs text-slate-500">Pilih tanggal untuk melihat sesi.</p></div>
@@ -304,53 +302,53 @@ return (
               <button type="button" onClick={() => moveMonth(1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><ChevronRight className="h-4 w-4" /></button>
             </div>
           </div>
-<div className="grid grid-cols-7 border-b border-slate-100 pb-2">{['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day) => <div key={day} className="py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">{day}</div>)}</div>
-{loading ? <div className="flex h-[420px] items-center justify-center text-sm text-slate-500"><Loader2 className="mr-2 h-5 w-5 animate-spin text-blue-600" />Memuat kalender...</div> : <div className="grid grid-cols-7 gap-1 pt-2 sm:gap-2">
+          <div className="grid grid-cols-7 border-b border-slate-100 pb-2">{['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day) => <div key={day} className="py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">{day}</div>)}</div>
+          {loading ? <div className="flex h-[420px] items-center justify-center text-sm text-slate-500"><Loader2 className="mr-2 h-5 w-5 animate-spin text-blue-600" />Memuat kalender...</div> : <div className="grid grid-cols-7 gap-1 pt-2 sm:gap-2">
             {calendarDays.map((date) => {
               const dateKey = getDateKey(date);
               const sameMonth = date.getMonth() === cursorDate.getMonth();
               const isToday = dateKey === todayKey;
               const isSelected = dateKey === selectedDate;
               const daySessions = sessionRows.filter((s) => s.date === dateKey && s.status !== 'cancelled');
-return <button type="button" key={dateKey} onClick={() => setSelectedDate(dateKey)} className={`group min-h-[78px] rounded-xl border p-2 text-left transition sm:min-h-[88px] ${isSelected ? 'border-blue-300 bg-blue-50 shadow-sm' : 'border-transparent hover:border-slate-200 hover:bg-slate-50'} ${!sameMonth ? 'opacity-40' : ''}`}>
+              return <button type="button" key={dateKey} onClick={() => setSelectedDate(dateKey)} className={`group min-h-[78px] rounded-xl border p-2 text-left transition sm:min-h-[88px] ${isSelected ? 'border-blue-300 bg-blue-50 shadow-sm' : 'border-transparent hover:border-slate-200 hover:bg-slate-50'} ${!sameMonth ? 'opacity-40' : ''}`}>
                 <div className="flex items-center justify-between"><span className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold ${isToday ? 'bg-blue-600 text-white' : isSelected ? 'bg-white text-blue-700' : 'text-slate-600'}`}>{date.getDate()}</span>{daySessions.length > 0 && <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">{daySessions.length}</span>}</div>
                 <div className="mt-2 space-y-1">{daySessions.slice(0, 2).map((s) => <div key={s.id} className="truncate rounded-md bg-white px-1.5 py-1 text-[9px] font-semibold text-slate-600 shadow-sm">{s.time} · {s.title}</div>)}{daySessions.length > 2 && <p className="text-[9px] font-medium text-blue-600">+{daySessions.length - 2} sesi lainnya</p>}</div>
               </button>;
             })}
           </div>}
         </div>
-<div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-blue-600">Agenda Dipilih</p><h2 className="mt-1 text-lg font-bold text-slate-900">{formatIndonesianDate(selectedDate)}</h2></div>{creatorGroups.length > 0 && <button type="button" onClick={openCreateModal} className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white hover:bg-slate-800" title="Buat sesi belajar"><Plus className="h-4 w-4" /></button>}</div>
-{!hasLoadedData ? (
-              <div
-                role="status"
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center"
-              >
-                <CalendarDays className="mx-auto h-8 w-8 text-slate-400" />
-<p className="mt-3 text-sm font-semibold text-slate-700">
-                  {loading
-                    ? 'Memuat sesi belajar...'
-                    : 'Sesi belajar belum dapat dimuat'}
-                </p>
-{!loading && (
-                  <button
-                    type="button"
-                    onClick={() => void fetchData()}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Coba Lagi
-                  </button>
-                )}
-              </div>
-            ) : selectedSessions.length === 0 ? <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 text-center"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-300 shadow-sm"><CalendarDays className="h-6 w-6" /></div><h3 className="mt-4 text-sm font-bold text-slate-700">Belum ada sesi</h3><p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">{creatorGroups.length > 0 ? 'Tanggal ini belum memiliki sesi belajar.' : 'Belum ada sesi dari grup yang Anda ikuti pada tanggal ini.'}</p>{creatorGroups.length > 0 && <button type="button" onClick={openCreateModal} className="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700">Buat Sesi Belajar</button>}</div> : <div className="space-y-3">
+          {!hasLoadedData ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center"
+            >
+              <CalendarDays className="mx-auto h-8 w-8 text-slate-400" />
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                {loading
+                  ? 'Memuat sesi belajar...'
+                  : 'Sesi belajar belum dapat dimuat'}
+              </p>
+              {!loading && (
+                <button
+                  type="button"
+                  onClick={() => void fetchData()}
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Coba Lagi
+                </button>
+              )}
+            </div>
+          ) : selectedSessions.length === 0 ? <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 text-center"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-300 shadow-sm"><CalendarDays className="h-6 w-6" /></div><h3 className="mt-4 text-sm font-bold text-slate-700">Belum ada sesi</h3><p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">{creatorGroups.length > 0 ? 'Tanggal ini belum memiliki sesi belajar.' : 'Belum ada sesi dari grup yang Anda ikuti pada tanggal ini.'}</p>{creatorGroups.length > 0 && <button type="button" onClick={openCreateModal} className="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700">Buat Sesi Belajar</button>}</div> : <div className="space-y-3">
             {selectedSessions.map((session) => {
               const isHost = currentUserId === session.host_id;
               const isJoined = Boolean(session.is_joined || isHost);
               const isFull =
                 (session.participants_count || 0) >= session.max_participants;
               const isProcessing = sessionActionId === session.id;
-return (
+              return (
                 <div
                   key={session.id}
                   className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
@@ -359,7 +357,7 @@ return (
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
                       <Video className="h-4 w-4" />
                     </div>
-<div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">
                           Sesi Belajar
@@ -374,10 +372,10 @@ return (
                           </span>
                         )}
                       </div>
-<h3 className="mt-2 text-sm font-bold text-slate-900">
+                      <h3 className="mt-2 text-sm font-bold text-slate-900">
                         {session.title}
                       </h3>
-<div className="mt-3 space-y-2 text-[11px] text-slate-500">
+                      <div className="mt-3 space-y-2 text-[11px] text-slate-500">
                         <div className="flex items-center gap-2">
                           <Clock3 className="h-3.5 w-3.5 text-blue-500" />
                           {session.time} WITA · {formatDuration(session.duration_minutes)}
@@ -399,7 +397,7 @@ return (
                           </span>
                         </div>
                       </div>
-<div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {!isJoined && session.status === 'scheduled' && (
                           <button
                             type="button"
@@ -419,7 +417,7 @@ return (
                                 : 'Gabung Sesi'}
                           </button>
                         )}
-{isJoined && session.meeting_link && (
+                        {isJoined && session.meeting_link && (
                           <a
                             href={session.meeting_link}
                             target="_blank"
@@ -431,7 +429,7 @@ return (
                             <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
-{isJoined &&
+                        {isJoined &&
                           !isHost &&
                           session.status === 'scheduled' && (
                             <button
@@ -459,7 +457,7 @@ return (
           </div>}
         </div>
       </section>
-<section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Upcoming</p><h2 className="mt-1 text-lg font-bold text-slate-900">Sesi Belajar Mendatang</h2><p className="mt-1 text-xs text-slate-400">Data diambil langsung dari database.</p></div>
         {!hasLoadedData ? (
           <div
@@ -474,7 +472,7 @@ return (
           {upcomingSessions.map((session) => <button type="button" key={session.id} onClick={() => { setSelectedDate(session.date); const [year, month] = session.date.split('-').map(Number); setCursorDate(new Date(year, month - 1, 1)); }} className="group rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><div className="flex items-start justify-between gap-3"><div className="rounded-xl bg-blue-50 px-3 py-2 text-center"><p className="text-[9px] font-bold text-blue-600">{session.date.slice(8, 10)}</p><p className="text-[9px] font-semibold uppercase text-slate-500">{session.date.slice(5, 7)}</p></div><span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-bold capitalize text-emerald-700">{session.status}</span></div><h3 className="mt-4 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-blue-700">{session.title}</h3><p className="mt-1 truncate text-[11px] text-slate-400">{session.study_group?.name || 'Grup belajar'}</p><div className="mt-4 flex items-center gap-4 text-[10px] font-medium text-slate-500"><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5 text-blue-500" />{session.time}</span><span className="inline-flex items-center gap-1"><UsersRound className="h-3.5 w-3.5 text-emerald-500" />{session.participants_count || 0}/{session.max_participants}</span></div></button>)}
         </div>}
       </section>
-{isModalOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"><div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl"><div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-blue-600">Create Session</p><h3 className="mt-1 text-lg font-bold text-slate-900">Buat Sesi Belajar</h3></div><button type="button" onClick={() => !saving && setIsModalOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button></div>
+      {isModalOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"><div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl"><div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-blue-600">Create Session</p><h3 className="mt-1 text-lg font-bold text-slate-900">Buat Sesi Belajar</h3></div><button type="button" onClick={() => !saving && setIsModalOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button></div>
         <form onSubmit={handleCreateSession} className="space-y-4 p-5 sm:p-6">
           <div><label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-600">Judul sesi</label><input required type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Contoh: Review Laravel API" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100" /></div>
           <div><label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-600">Grup belajar</label><select required value={formData.study_group_id} onChange={(e) => setFormData({ ...formData, study_group_id: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"><option value="">Pilih grup belajar</option>{creatorGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></div>

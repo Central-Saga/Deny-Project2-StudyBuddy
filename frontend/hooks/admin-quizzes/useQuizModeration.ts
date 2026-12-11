@@ -98,10 +98,7 @@ export function useQuizModeration({
             Accept:
               'application/json',
             'Content-Type':
-              'application/json',
-            Authorization:
-              `Bearer ${token}`,
-          },
+              'application/json',          },
           body: JSON.stringify({
             reason,
           }),
@@ -185,10 +182,7 @@ export function useQuizModeration({
           method: 'POST',
           headers: {
             Accept:
-              'application/json',
-            Authorization:
-              `Bearer ${token}`,
-          },
+              'application/json',          },
         }
       );
 

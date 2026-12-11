@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
-import { API_URL, getAccessToken } from '@/lib/auth';
+import { API_URL } from '@/lib/auth';
 import {
   apiEnvelopeSchema,
   materialSchema,
@@ -38,7 +38,7 @@ export function useMaterialsList() {
 
   const fetchMaterials = useCallback(
     async (page = 1) => {
-      const token = getAccessToken();
+      const token = "cookie";
 
       if (!token) {
         router.push('/login');
@@ -62,16 +62,12 @@ export function useMaterialsList() {
           {
             method: 'GET',
             headers: {
-              Accept: 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
+              Accept: 'application/json',            },
             cache: 'no-store',
           }
         );
 
-        if (response.status === 401) {
-          localStorage.removeItem('access_token');
-          router.push('/login');
+        if (response.status === 401) {          router.push('/login');
           return;
         }
         if (!response.ok) {

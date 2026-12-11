@@ -118,9 +118,7 @@ export function useGroupForm({
           method: isEditing ? 'PUT' : 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           body: JSON.stringify({
             name: groupForm.name.trim(),
             subject_id: Number(groupForm.subject_id),

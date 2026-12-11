@@ -83,31 +83,6 @@ export function useDashboardData() {
 
         try {
           // -----------------------------------------------
-          // USER
-          // -----------------------------------------------
-          let currentUser:
-            | UserDto
-            | null = null;
-
-          const savedUser =
-            localStorage.getItem(
-              'user_data'
-            );
-
-          if (savedUser) {
-            currentUser =
-              parseUserDto(
-                savedUser
-              );
-
-            if (currentUser) {
-              setUserData(
-                currentUser
-              );
-            }
-          }
-
-          // -----------------------------------------------
           // REQUEST DASHBOARD DATA
           // -----------------------------------------------
           const [
@@ -122,9 +97,6 @@ export function useDashboardData() {
                 headers: {
                   Accept:
                     'application/json',
-
-                  Authorization:
-                    `Bearer ${token}`,
                 },
 
                 cache: 'no-store',
@@ -139,9 +111,6 @@ export function useDashboardData() {
                 headers: {
                   Accept:
                     'application/json',
-
-                  Authorization:
-                    `Bearer ${token}`,
                 },
 
                 cache: 'no-store',
@@ -154,9 +123,9 @@ export function useDashboardData() {
           // -----------------------------------------------
           if (
             groupResponse.status ===
-              401 ||
+            401 ||
             sessionResponse.status ===
-              401
+            401
           ) {
             clearAuthStorage();
 
@@ -194,8 +163,8 @@ export function useDashboardData() {
             )
               ? groupPayload
               : Array.isArray(
-                    groupPayload?.data
-                  )
+                groupPayload?.data
+              )
                 ? groupPayload.data
                 : [];
 
@@ -233,9 +202,9 @@ export function useDashboardData() {
               : []
           );
         } catch (
-          requestError: unknown
+        requestError: unknown
         ) {
-                    const expectedApiError =
+          const expectedApiError =
             requestError instanceof Error &&
             (
               requestError.message === 'Gagal mengambil data grup belajar.' ||
@@ -310,15 +279,15 @@ export function useDashboardData() {
           const timeA = a
             .scheduled_at
             ? new Date(
-                a.scheduled_at
-              ).getTime()
+              a.scheduled_at
+            ).getTime()
             : 0;
 
           const timeB = b
             .scheduled_at
             ? new Date(
-                b.scheduled_at
-              ).getTime()
+              b.scheduled_at
+            ).getTime()
             : 0;
 
           return timeA - timeB;

@@ -8,8 +8,6 @@ import {
 import type { z } from "zod";
 import type { Availability, RequestStatus } from "./types";
 
-export const TOKEN_KEYS = ["access_token", "meetspace_auth_token"];
-
 export const DAYS = [
   "Minggu",
   "Senin",
@@ -20,26 +18,12 @@ export const DAYS = [
   "Sabtu",
 ];
 
-export function getToken() {
-  if (typeof window === "undefined") return "";
-
-  for (const key of TOKEN_KEYS) {
-    const value = localStorage.getItem(key);
-    if (value) return value;
-  }
-
-  return "";
-}
-
 export async function apiFetch(path: string, init: RequestInit = {}) {
-  const token = getToken();
-
   return sharedApiFetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       Accept: "application/json",
       ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers || {}),
     },
   });

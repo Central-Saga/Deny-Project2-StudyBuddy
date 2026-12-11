@@ -79,9 +79,7 @@ export function useReportsData() {
         {
           method: 'GET',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }
       );
@@ -195,9 +193,7 @@ export function useReportsData() {
         {
           method: 'GET',
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }
       );
@@ -261,9 +257,7 @@ export function useReportsData() {
         {
           method: 'GET',
           headers: {
-            Accept: 'application/octet-stream, application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/octet-stream, application/json',          },
         }
       );
 

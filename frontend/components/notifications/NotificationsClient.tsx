@@ -31,21 +31,8 @@ interface NotificationResponse {
   unread_count?: number;
   message?: string;
 }
-const TOKEN_KEYS = [
-  'access_token',
-  'meetspace_auth_token',
-];
 function getToken(): string {
-  if (typeof window === 'undefined') {
-    return '';
-  }
-for (const key of TOKEN_KEYS) {
-    const value = localStorage.getItem(key);
-if (value) {
-      return value;
-    }
-  }
-return '';
+  return "cookie";
 }
 async function apiFetch(
   path: string,
@@ -57,9 +44,7 @@ return sharedApiFetch(`${API_URL}${path}`, {
 headers: {
       Accept: 'application/json',
 ...(token
-        ? {
-            Authorization: `Bearer ${token}`,
-          }
+        ? {          }
         : {}),
 ...(init.headers || {}),
     },

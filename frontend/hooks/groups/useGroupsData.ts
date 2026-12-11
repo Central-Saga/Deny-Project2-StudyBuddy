@@ -67,25 +67,19 @@ export function useGroupsData() {
             fetch(`${API_URL}/groups`, {
               method: 'GET',
               headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
+                Accept: 'application/json',              },
               cache: 'no-store',
             }),
             fetch(`${API_URL}/subjects`, {
               method: 'GET',
               headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
+                Accept: 'application/json',              },
               cache: 'no-store',
             }),
             fetch(`${API_URL}/me`, {
               method: 'GET',
               headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
+                Accept: 'application/json',              },
               cache: 'no-store',
             }),
           ]);
@@ -201,9 +195,7 @@ export function useGroupsData() {
           {
             method: 'GET',
             headers: {
-              Accept: 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
+              Accept: 'application/json',            },
             cache: 'no-store',
           }
         );

@@ -41,29 +41,11 @@ const API_URL = (
 ).replace(/\/$/, '');
 
 function getStoredToken(): string {
-  if (typeof window === 'undefined') {
-    return '';
-  }
-
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem(
-      'meetspace_auth_token'
-    ) ||
-    ''
-  );
+  return 'cookie';
 }
 
 function clearAuthStorage(): void {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  localStorage.removeItem('access_token');
-  localStorage.removeItem(
-    'meetspace_auth_token'
-  );
-  localStorage.removeItem('user_data');
+  // Sesi dikelola oleh httpOnly cookie di server.
 }
 
 export default function AdminLayout({
@@ -128,8 +110,6 @@ export default function AdminLayout({
             headers: {
               Accept:
                 'application/json',
-              Authorization:
-                `Bearer ${token}`,
             },
             cache: 'no-store',
           }
@@ -178,21 +158,6 @@ export default function AdminLayout({
           return;
         }
 
-        localStorage.setItem(
-          'user_data',
-          JSON.stringify(parsedUser)
-        );
-
-        localStorage.setItem(
-          'access_token',
-          token
-        );
-
-        localStorage.setItem(
-          'meetspace_auth_token',
-          token
-        );
-
         if (active) {
           setUser(parsedUser);
           setAuthLoading(false);
@@ -239,8 +204,6 @@ export default function AdminLayout({
             headers: {
               Accept:
                 'application/json',
-              Authorization:
-                `Bearer ${token}`,
             },
           }
         );

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch as fetch } from '@/lib/api-fetch';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
@@ -16,31 +17,6 @@ GraduationCap,
 Lock,
 Mail,
 } from 'lucide-react';
-function getStoredToken(): string {
-if (typeof window === 'undefined') {
-return '';
-}
-return (
-localStorage.getItem('access_token') ||
-localStorage.getItem('meetspace_auth_token') ||
-''
-);
-}
-function saveAuthData(
-token: string,
-user: unknown
-): void {
-localStorage.setItem('access_token', token);
-localStorage.setItem(
-'meetspace_auth_token',
-token
-);
-localStorage.setItem(
-'user_data',
-JSON.stringify(user)
-);
-}
-
 function getDashboardPath(
   user: UserDto
 ): '/admin' | '/dashboard' {
@@ -99,14 +75,6 @@ useEffect(() => {
 let active = true;
 const checkExistingSession =
 async () => {
-const token =
-getStoredToken();
-if (!token) {
-if (active) {
-setCheckingSession(false);
-}
-return;
-}
 try {
 const response = await fetch(
 `${API_URL}/me`,
@@ -115,8 +83,6 @@ method: 'GET',
 headers: {
 Accept:
 'application/json',
-Authorization:
-`Bearer ${token}`,
 },
 cache: 'no-store',
 }
@@ -129,10 +95,6 @@ throw new Error(
 'Respons sesi tidak valid.'
 );
 }
-saveAuthData(
-token,
-data.user
-);
 router.replace(
 getDashboardPath(
 data.user
@@ -206,18 +168,11 @@ data,
 )
 );
 }
-if (
-typeof data.access_token !== 'string' ||
-!isUserDto(data.user)
-) {
+if (!isUserDto(data.user)) {
 throw new Error(
 'Respons login tidak valid.'
 );
 }
-saveAuthData(
-data.access_token,
-data.user
-);
 router.replace(
 getDashboardPath(
 data.user

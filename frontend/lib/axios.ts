@@ -10,37 +10,6 @@ const axios = Axios.create({
   withCredentials: true,
 });
 
-// Tambahkan token pada request API
-axios.interceptors.request.use(
-  (config) => {
-    if (typeof window === 'undefined') {
-      return config;
-    }
-
-    const endpoint = (config.url || '')
-      .split('?')[0]
-      .replace(/\/+$/, '');
-
-    const isAuthEndpoint = /\/(login|register)$/.test(endpoint);
-
-    if (isAuthEndpoint) {
-      return config;
-    }
-
-    const token =
-      localStorage.getItem('access_token') ||
-      localStorage.getItem('meetspace_auth_token');
-
-    if (token && !config.headers.has('Authorization')) {
-      config.headers.set('Authorization', `Bearer ${token}`);
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-// Tangani token kedaluwarsa
 axios.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -54,20 +23,12 @@ axios.interceptors.response.use(
 
     const isAuthEndpoint = /\/(login|register)$/.test(endpoint);
 
-    if (error.response?.status === 401 && !isAuthEndpoint) {
-      const token =
-        localStorage.getItem('access_token') ||
-        localStorage.getItem('meetspace_auth_token');
-
-      if (token) {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('meetspace_auth_token');
-        localStorage.removeItem('user_data');
-
-        if (window.location.pathname !== '/login') {
-          window.location.replace('/login');
-        }
-      }
+    if (
+      error.response?.status === 401 &&
+      !isAuthEndpoint &&
+      window.location.pathname !== '/login'
+    ) {
+      window.location.replace('/login');
     }
 
     return Promise.reject(error);

@@ -48,9 +48,7 @@ export function useFindBuddy() {
     if (!token) return;
     const response = await fetch(`${API_URL}/subjects`, {
       headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+        Accept: 'application/json',      },
       cache: 'no-store',
     });
     if (response.status === 401) {
@@ -97,9 +95,7 @@ export function useFindBuddy() {
         `${API_URL}/buddies${params.toString() ? `?${params.toString()}` : ''}`,
         {
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+            Accept: 'application/json',          },
           cache: 'no-store',
         }
       );
@@ -248,9 +244,7 @@ if (!payload || typeof payload !== 'object') {
       const response = await fetch(url, {
         method,
         headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+          Accept: 'application/json',        },
       });
       const payload = await readOptionalValidatedJson(
         response,
@@ -284,9 +278,7 @@ if (!payload || typeof payload !== 'object') {
     try {
       const response = await fetch(`${API_URL}/buddies/${buddyId}`, {
         headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+          Accept: 'application/json',        },
         cache: 'no-store',
       });
       const payload = await readValidatedJson(

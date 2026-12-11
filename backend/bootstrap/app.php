@@ -3,6 +3,8 @@
 use App\Exceptions\DomainInvariantException;
 use App\Http\Middleware\ActiveAccountMiddleware;
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\AttachAuthCookieMiddleware;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,11 +21,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeadersMiddleware::class);
+
+        $middleware->encryptCookies(except: [
+            'studybuddy_auth_token',
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'api/*',
         ]);
 
         $middleware->statefulApi();
+
+        $middleware->prependToGroup('api', AttachAuthCookieMiddleware::class);
 
         $middleware->alias([
             'active' => ActiveAccountMiddleware::class,
