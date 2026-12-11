@@ -4,12 +4,12 @@ namespace App\Services;
 
 use App\DTOs\AdminUserFilterDTO;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class AdminUserService
 {
-    public function list(AdminUserFilterDTO $filters): Collection
+    public function list(AdminUserFilterDTO $filters): LengthAwarePaginator
     {
         return User::query()
             ->where('role', User::ROLE_USER)
@@ -35,7 +35,7 @@ class AdminUserService
                 }
             )
             ->latest()
-            ->get();
+            ->paginate($filters->perPage);
     }
 
     public function loadDetail(User $user): User

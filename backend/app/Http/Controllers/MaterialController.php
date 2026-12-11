@@ -31,7 +31,11 @@ class MaterialController extends Controller
             ? $request->subject
             : null;
 
-        $paginator = $this->service->paginate($search, $subject);
+        $perPage = max(1, min($request->integer('per_page', 12), 100));
+        $sortBy = $request->string('sort', 'created_at')->trim()->toString();
+        $direction = $request->string('direction', 'desc')->trim()->toString();
+
+        $paginator = $this->service->paginate($search, $subject, $perPage, $sortBy, $direction);
 
         return MaterialResource::collection($paginator)
             ->additional([

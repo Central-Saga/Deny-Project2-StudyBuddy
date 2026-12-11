@@ -18,12 +18,20 @@ class MaterialRepository implements MaterialRepositoryInterface
         'user.profile:id,user_id,avatar_url',
     ];
 
+    private const ALLOWED_SORTS = ['created_at', 'title', 'subject'];
+
     public function paginateMaterials(
         ?string $search,
         ?string $subject,
-        int $perPage
+        int $perPage,
+        string $sortBy = 'created_at',
+        string $direction = 'desc'
     ): LengthAwarePaginator {
-        $query = Material::with(self::USER_RELATIONS)->latest();
+        $safePerPage = max(1, min($perPage, 100));
+        $safeSort = in_array($sortBy, self::ALLOWED_SORTS, true) ? $sortBy : 'created_at';
+        $safeDirection = strtolower($direction) === 'asc' ? 'asc' : 'desc';
+
+        $query = Material::with(self::USER_RELATIONS)->orderBy($safeSort, $safeDirection);
 
         if ($search !== null) {
             $query->where(function ($q) use ($search) {
@@ -37,7 +45,7 @@ class MaterialRepository implements MaterialRepositoryInterface
             $query->where('subject', $subject);
         }
 
-        return $query->paginate($perPage);
+        return $query->paginate($safePerPage);
     }
 
     public function createMaterial(array $data): Material
@@ -79,6 +87,7 @@ class MaterialRepository implements MaterialRepositoryInterface
             ])
             ->where('reporter_id', $reporterId)
             ->latest()
+            ->limit(100)
             ->get();
     }
 
@@ -115,6 +124,7 @@ class MaterialRepository implements MaterialRepositoryInterface
                 fn ($query) => $query->where('status', $status)
             )
             ->latest()
+            ->limit(100)
             ->get();
     }
 

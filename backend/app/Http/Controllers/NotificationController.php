@@ -14,8 +14,10 @@ class NotificationController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $perPage = max(1, min($request->integer('per_page', 50), 100));
+
         return response()->json(
-            $this->notificationService->listForUser($request->user())
+            $this->notificationService->listForUser($request->user(), $perPage)
         );
     }
 

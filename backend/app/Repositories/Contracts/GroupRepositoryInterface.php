@@ -6,11 +6,14 @@ use App\Models\GroupMember;
 use App\Models\SessionParticipant;
 use App\Models\StudyGroup;
 use App\Models\StudySession;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface GroupRepositoryInterface
 {
     public function listGroups(): Collection;
+
+    public function paginateGroups(int $perPage): LengthAwarePaginator;
 
     public function loadGroupDetail(StudyGroup $group): StudyGroup;
 
