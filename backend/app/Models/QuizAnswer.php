@@ -14,7 +14,13 @@ class QuizAnswer extends Model
 
     protected function casts(): array
     {
-        return ['is_correct' => 'boolean'];
+        return [
+            'quiz_attempt_id' => 'integer',
+            'quiz_question_id' => 'integer',
+            'quiz_option_id' => 'integer',
+            'is_correct' => 'boolean',
+            'points_awarded' => 'integer',
+        ];
     }
 
     public function attempt(): BelongsTo

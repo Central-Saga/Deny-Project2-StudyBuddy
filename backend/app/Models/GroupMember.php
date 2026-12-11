@@ -18,9 +18,16 @@ class GroupMember extends Model
         'joined_at',
     ];
 
-    protected $casts = [
-        'joined_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'study_group_id' => 'integer',
+            'user_id' => 'integer',
+            'role' => 'string',
+            'status' => 'string',
+            'joined_at' => 'datetime',
+        ];
+    }
 
     public function studyGroup(): BelongsTo
     {

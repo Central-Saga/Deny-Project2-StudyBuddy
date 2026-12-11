@@ -23,6 +23,10 @@ class MaterialReport extends Model
     protected function casts(): array
     {
         return [
+            'material_id' => 'integer',
+            'reporter_id' => 'integer',
+            'status' => 'string',
+            'reviewed_by' => 'integer',
             'reviewed_at' => 'datetime',
         ];
     }

@@ -14,7 +14,10 @@ class QuizOption extends Model
 
     protected function casts(): array
     {
-        return ['is_correct' => 'boolean'];
+        return [
+            'quiz_question_id' => 'integer',
+            'is_correct' => 'boolean',
+        ];
     }
 
     public function question(): BelongsTo

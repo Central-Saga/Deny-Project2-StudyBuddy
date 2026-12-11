@@ -25,10 +25,19 @@ class TutoringRequest extends Model
         'meeting_link',
     ];
 
-    protected $casts = [
-        'scheduled_at' => 'datetime',
-        'duration_minutes' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'student_id' => 'integer',
+            'tutor_profile_id' => 'integer',
+            'subject_id' => 'integer',
+            'scheduled_at' => 'datetime',
+            'duration_minutes' => 'integer',
+            'status' => 'string',
+            'session_format' => 'string',
+            'deleted_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {

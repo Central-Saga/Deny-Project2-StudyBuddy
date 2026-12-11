@@ -19,10 +19,14 @@ class TutorAvailability extends Model
         'is_recurring',
     ];
 
-    protected $casts = [
-        'day_of_week' => 'integer',
-        'is_recurring' => 'boolean',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'tutor_profile_id' => 'integer',
+            'day_of_week' => 'integer',
+            'is_recurring' => 'boolean',
+        ];
+    }
 
     protected static function booted(): void
     {

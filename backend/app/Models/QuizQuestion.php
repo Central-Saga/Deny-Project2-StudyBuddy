@@ -17,6 +17,8 @@ class QuizQuestion extends Model
     protected function casts(): array
     {
         return [
+            'quiz_id' => 'integer',
+            'question_type' => 'string',
             'points' => 'integer',
             'order' => 'integer',
         ];

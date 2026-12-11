@@ -18,12 +18,16 @@ class Quiz extends Model
     protected function casts(): array
     {
         return [
-            'is_published' => 'boolean',
-            'admin_disabled_was_published' => 'boolean',
-            'admin_disabled_at' => 'datetime',
+            'creator_id' => 'integer',
+            'subject_id' => 'integer',
             'duration_minutes' => 'integer',
-            'max_attempts' => 'integer',
             'pass_score' => 'integer',
+            'max_attempts' => 'integer',
+            'is_published' => 'boolean',
+            'admin_disabled_at' => 'datetime',
+            'admin_disabled_by' => 'integer',
+            'admin_disabled_was_published' => 'boolean',
+            'deleted_at' => 'datetime',
         ];
     }
 

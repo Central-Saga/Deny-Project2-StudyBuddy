@@ -22,13 +22,21 @@ class TutorProfile extends Model
         'reviews_count',
     ];
 
-    protected $casts = [
-        'hourly_rate' => 'decimal:2',
-        'is_verified' => 'boolean',
-        'rating_avg' => 'decimal:2',
-        'reviews_count' => 'integer',
-        'verified_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'user_id' => 'integer',
+            'hourly_rate' => 'decimal:2',
+            'is_verified' => 'boolean',
+            'status' => 'string',
+            'rating_avg' => 'decimal:2',
+            'reviews_count' => 'integer',
+            'format_online' => 'boolean',
+            'format_offline' => 'boolean',
+            'verified_by' => 'integer',
+            'verified_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {

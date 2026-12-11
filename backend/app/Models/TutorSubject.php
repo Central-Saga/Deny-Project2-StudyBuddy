@@ -16,6 +16,15 @@ class TutorSubject extends Model
         'proficiency_level',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'tutor_profile_id' => 'integer',
+            'subject_id' => 'integer',
+            'proficiency_level' => 'string',
+        ];
+    }
+
     public function tutorProfile(): BelongsTo
     {
         return $this->belongsTo(TutorProfile::class);

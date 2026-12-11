@@ -22,6 +22,15 @@ class Material extends Model
         'file_size',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'user_id' => 'integer',
+            'file_size' => 'integer',
+            'deleted_at' => 'datetime',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
