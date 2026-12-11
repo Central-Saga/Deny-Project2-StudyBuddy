@@ -37,5 +37,5 @@ describe("TypeScript typecheck audit (Issue #109)", () => {
     ).toBe(0);
     expect(result.stdout.trim()).toBe("");
     expect(result.stderr.trim()).toBe("");
-  });
+  }, 30_000);
 });

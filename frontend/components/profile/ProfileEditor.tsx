@@ -1,5 +1,8 @@
-import type { ChangeEvent, FormEvent } from 'react';
+'use client';
+
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import AvatarImage from '@/components/ui/AvatarImage';
+import { firstZodErrorMessage, profileEditorFormSchema } from '@/lib/schemas';
 import {
   BookOpen,
   Brain,
@@ -39,11 +42,31 @@ type ProfileEditorProps = {
   handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 export default function ProfileEditor({ formData, subjects, selectedSubjectIds, learningStyles, availabilities, displayedAvatar, initials, saving, fileInputRef, handleAvatarChange, updateField, toggleSubject, toggleLearningStyle, addAvailability, updateAvailability, removeAvailability, handleSubmit }: ProfileEditorProps) {
+  const [validationError, setValidationError] = useState('');
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = profileEditorFormSchema.safeParse(formData);
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError('');
+    handleSubmit(event);
+  };
+
   return (
     <form
-            onSubmit={handleSubmit}
+            onSubmit={handleValidatedSubmit}
             className="grid grid-cols-1 gap-6 xl:grid-cols-[260px_minmax(0,1fr)]"
           >
+            {validationError && (
+              <p role="alert" className="xl:col-span-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                {validationError}
+              </p>
+            )}
             <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col items-center text-center">
                 <div className="relative">

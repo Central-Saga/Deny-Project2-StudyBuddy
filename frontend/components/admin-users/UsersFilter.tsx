@@ -1,4 +1,8 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
 import { Search, X } from 'lucide-react';
+import { adminUsersFilterFormSchema, firstZodErrorMessage } from '@/lib/schemas';
 import type { StatusFilter } from './types';
 
 interface UsersFilterProps {
@@ -18,11 +22,29 @@ export default function UsersFilter({
   statusFilter,
   setStatusFilter,
 }: UsersFilterProps) {
+  const [validationError, setValidationError] = useState('');
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = adminUsersFilterFormSchema.safeParse({
+      search,
+      statusFilter,
+    });
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError('');
+    handleSearch(event);
+  };
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row">
         <form
-          onSubmit={handleSearch}
+          onSubmit={handleValidatedSubmit}
           className="flex flex-1 gap-2"
         >
           <div className="relative flex-1">
@@ -84,6 +106,11 @@ export default function UsersFilter({
           </option>
         </select>
       </div>
+      {validationError && (
+        <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+          {validationError}
+        </p>
+      )}
     </div>
   );
 }

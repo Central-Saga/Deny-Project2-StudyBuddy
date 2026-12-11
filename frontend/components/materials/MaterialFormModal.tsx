@@ -1,4 +1,8 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
 import { Loader2, Upload, X } from 'lucide-react';
+import { firstZodErrorMessage, materialFormSchema } from '@/lib/schemas';
 import type { Material } from './types';
 
 interface MaterialFormModalProps {
@@ -27,6 +31,27 @@ export default function MaterialFormModal({
   handleInputChange,
   handleFileChange,
 }: MaterialFormModalProps) {
+  const [validationError, setValidationError] = useState('');
+
+  const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = materialFormSchema.safeParse({
+      title: formData.title,
+      subject: formData.subject,
+      description: formData.description,
+      hasFile: Boolean(formData.file),
+      isEditing: Boolean(editingMaterial),
+    });
+
+    if (!parsed.success) {
+      event.preventDefault();
+      setValidationError(firstZodErrorMessage(parsed.error));
+      return;
+    }
+
+    setValidationError('');
+    handleSubmit(event);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
       <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white shadow-2xl">
@@ -53,9 +78,14 @@ export default function MaterialFormModal({
 
         {/* Form */}
         <form
-          onSubmit={handleSubmit}
+          onSubmit={handleValidatedSubmit}
           className="space-y-4 p-5"
         >
+          {validationError && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {validationError}
+            </p>
+          )}
           {/* Title */}
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-600">

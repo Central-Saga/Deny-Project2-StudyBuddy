@@ -3,6 +3,8 @@ import { apiFetch as fetch } from '@/lib/api-fetch';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
+  firstZodErrorMessage,
+  loginFormSchema,
   readOptionalValidatedJson,
   readValidatedJson,
 } from '@/lib/schemas';
@@ -132,6 +134,14 @@ event: React.FormEvent
 event.preventDefault();
 if (loading) {
 return;
+}
+const parsedForm = loginFormSchema.safeParse({
+  email: formData.email,
+  password: formData.password,
+});
+if (!parsedForm.success) {
+  setErrorMessage(firstZodErrorMessage(parsedForm.error));
+  return;
 }
 setLoading(true);
 setErrorMessage('');

@@ -1,14 +1,17 @@
 'use client';
 
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, BookOpen, Brain, CalendarDays, Loader2, Search, Sparkles } from 'lucide-react';
 import { useFindBuddy } from '@/hooks/find-buddy/useFindBuddy';
+import { buddySearchFormSchema, firstZodErrorMessage } from '@/lib/schemas';
 import { BuddyCard } from './BuddyCard';
 import { BuddyDetailModal } from './BuddyDetailModal';
 import { DAYS, LEARNING_STYLES } from './utils';
 
 export default function FindBuddyClient() {
   const router = useRouter();
+  const [validationError, setValidationError] = useState('');
   const {
     buddies,
     subjects,
@@ -93,9 +96,28 @@ export default function FindBuddyClient() {
         </div>
       </div>
       <form
-        onSubmit={submitSearch}
+        onSubmit={(event: FormEvent<HTMLFormElement>) => {
+          const parsed = buddySearchFormSchema.safeParse({
+            search: searchTerm,
+            day: dayOfWeek,
+            startTime,
+            endTime,
+          });
+          if (!parsed.success) {
+            event.preventDefault();
+            setValidationError(firstZodErrorMessage(parsed.error));
+            return;
+          }
+          setValidationError('');
+          submitSearch(event);
+        }}
         className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       >
+        {validationError && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+            {validationError}
+          </p>
+        )}
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
