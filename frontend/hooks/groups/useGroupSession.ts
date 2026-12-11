@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageWithErrorsSchema,
   readValidatedJson,
@@ -95,7 +95,7 @@ export function useGroupSession({
     setErrorMsg(null);
 
     try {
-      const response = await fetch(`${API_URL}/study-sessions`, {
+      const response = await apiFetch(`${API_URL}/study-sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageWithErrorsSchema,
   readValidatedJson,
@@ -110,7 +110,7 @@ export function useGroupForm({
     try {
       const isEditing = formMode === 'edit' && editingGroup;
 
-      const response = await fetch(
+      const response = await apiFetch(
         isEditing
           ? `${API_URL}/groups/${editingGroup.id}`
           : `${API_URL}/groups`,

@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -115,7 +115,7 @@ export function useAdminUsers() {
           params.toString();
 
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/admin/users${
               query
                 ? `?${query}`
@@ -277,7 +277,7 @@ export function useAdminUsers() {
 
       try {
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/admin/users/${statusTarget.user.id}/status`,
             {
               method: 'PATCH',

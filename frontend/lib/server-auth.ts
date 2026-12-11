@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { serverApiFetch } from '@/lib/api';
 import { authResponseSchema, readValidatedJson } from '@/lib/schemas';
 
 export const AUTH_COOKIE_NAME = 'studybuddy_auth_token';
@@ -36,14 +37,9 @@ export async function requireServerSession(
   let role: string | undefined;
 
   try {
-    const response = await fetch(`${apiBaseUrl}/me`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Cookie: `${AUTH_COOKIE_NAME}=${token}`,
-      },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+    const response = await serverApiFetch(`${apiBaseUrl}/me`, {
+      cookieHeader: `${AUTH_COOKIE_NAME}=${token}`,
+      timeoutMs: 3000,
     });
 
     if (!response.ok) {

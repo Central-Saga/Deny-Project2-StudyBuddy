@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   readValidatedJson,
   studyGroupListEnvelopeSchema,
@@ -89,7 +89,7 @@ export function useDashboardData() {
             groupResponse,
             sessionResponse,
           ] = await Promise.all([
-            fetch(
+            apiFetch(
               `${API_URL}/groups`,
               {
                 method: 'GET',
@@ -103,7 +103,7 @@ export function useDashboardData() {
               }
             ),
 
-            fetch(
+            apiFetch(
               `${API_URL}/study-sessions`,
               {
                 method: 'GET',

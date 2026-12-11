@@ -1,6 +1,6 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import { authResponseSchema, readValidatedJson } from '@/lib/schemas';
 
 import {
@@ -103,7 +103,7 @@ export default function AdminLayout({
       }
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/me`,
           {
             method: 'GET',
@@ -197,7 +197,7 @@ export default function AdminLayout({
 
     try {
       if (token) {
-        await fetch(
+        await apiFetch(
           `${API_URL}/logout`,
           {
             method: 'POST',

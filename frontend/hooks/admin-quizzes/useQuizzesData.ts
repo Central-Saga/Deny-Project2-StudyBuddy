@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -92,7 +92,7 @@ export function useQuizzesData() {
       setQuizzesLoadError('');
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/admin/quizzes`,
           {
             method: 'GET',
@@ -260,7 +260,7 @@ export function useQuizzesData() {
     setSelectedQuiz(null);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/quizzes/${quiz.id}`,
         {
           method: 'GET',

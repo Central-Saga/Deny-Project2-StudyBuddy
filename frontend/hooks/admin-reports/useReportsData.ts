@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -74,7 +74,7 @@ export function useReportsData() {
     setReportsLoadError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports`,
         {
           method: 'GET',
@@ -188,7 +188,7 @@ export function useReportsData() {
     setError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports/${report.id}`,
         {
           method: 'GET',
@@ -252,7 +252,7 @@ export function useReportsData() {
     setError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/material-reports/${report.id}/download`,
         {
           method: 'GET',

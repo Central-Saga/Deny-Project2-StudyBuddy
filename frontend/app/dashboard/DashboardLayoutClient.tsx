@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
+
 
 
 import {
@@ -353,7 +355,7 @@ export default function DashboardLayout({
 
           const response =
 
-            await fetch(
+            await apiFetch(
 
               `${API_URL}/me`,
 
@@ -671,7 +673,7 @@ export default function DashboardLayout({
 
           const response =
 
-            await fetch(
+            await apiFetch(
 
               `${API_URL}/notifications`,
 
@@ -1019,7 +1021,7 @@ export default function DashboardLayout({
 
         if (token) {
 
-          await fetch(
+          await apiFetch(
 
             `${API_URL}/logout`,
 

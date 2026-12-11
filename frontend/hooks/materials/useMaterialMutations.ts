@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readErrorPayload,
@@ -165,7 +165,7 @@ export function useMaterialMutations({
         uploadData.append('_method', 'PATCH');
       }
 
-      const response = await fetch(requestUrl, {
+      const response = await apiFetch(requestUrl, {
         method: 'POST',
         headers: {
           Accept: 'application/json',        },
@@ -234,7 +234,7 @@ export function useMaterialMutations({
     setDownloadingId(material.id);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/materials/${material.id}/download`,
         {
           method: 'GET',
@@ -310,7 +310,7 @@ export function useMaterialMutations({
     setError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/materials/${material.id}`,
         {
           method: 'DELETE',

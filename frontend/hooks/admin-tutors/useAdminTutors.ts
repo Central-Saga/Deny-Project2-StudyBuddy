@@ -1,6 +1,6 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -90,7 +90,7 @@ export function useAdminTutors() {
       setTutorsLoadError('');
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/admin/tutors`,
           {
             method: 'GET',
@@ -229,7 +229,7 @@ export function useAdminTutors() {
     setError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/tutors/${tutor.id}`,
         {
           method: 'GET',
@@ -292,7 +292,7 @@ export function useAdminTutors() {
     setSuccess('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/admin/tutors/${verifyTarget.id}/verification`,
         {
           method: 'PATCH',

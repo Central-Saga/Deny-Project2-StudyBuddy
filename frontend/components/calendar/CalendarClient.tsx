@@ -13,7 +13,7 @@ import {
 } from '@/lib/schemas';
 import CalendarSummary from './CalendarSummary';
 import { emptyForm, formatDuration, formatIndonesianDate, formatMonthLabel, getCalendarDays, getDateKey, getPayload, getToken, splitApiDateTime, type SessionForm, type StudyGroup, type StudySession } from './utils';
-import { apiFetch as fetch } from '@/lib/api-fetch';
+import { apiFetch } from '@/lib/api';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, UsersRound, CheckCircle2, ChevronLeft, ChevronRight, Clock3, ExternalLink, Loader2, LogOut, MapPin, Plus, RefreshCw, UserPlus, Video, X } from 'lucide-react';
 export default function CalendarPage() {
@@ -63,15 +63,15 @@ export default function CalendarPage() {
     setError('');
     try {
       const [sessionResponse, groupResponse, meResponse] = await Promise.all([
-        fetch(`${API_URL}/study-sessions`, {
+        apiFetch(`${API_URL}/study-sessions`, {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
-        fetch(`${API_URL}/groups`, {
+        apiFetch(`${API_URL}/groups`, {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
-        fetch(`${API_URL}/me`, {
+        apiFetch(`${API_URL}/me`, {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
         }),
@@ -162,7 +162,7 @@ export default function CalendarPage() {
     setError('');
     setSuccess('');
     try {
-      const response = await fetch(`${API_URL}/study-sessions`, {
+      const response = await apiFetch(`${API_URL}/study-sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -213,7 +213,7 @@ export default function CalendarPage() {
     setError('');
     setSuccess('');
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/study-sessions/${session.id}/${action}`,
         {
           method: 'POST',
