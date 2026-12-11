@@ -2,297 +2,283 @@
 
 [![CI](https://github.com/Central-Saga/Deny-Project2-StudyBuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/Central-Saga/Deny-Project2-StudyBuddy/actions/workflows/ci.yml)
 
-**Study Buddy** adalah platform belajar kolaboratif untuk mahasiswa: mencari partner belajar, mengelola grup dan jadwal belajar, berbagi materi, mengerjakan kuis, serta melakukan *peer tutoring*. Tersedia panel administrator untuk pemantauan dan moderasi aktivitas.
+**Study Buddy** adalah platform belajar kolaboratif untuk mahasiswa: mencari partner belajar (*Find Buddy*), mengelola grup dan jadwal sesi belajar, berbagi materi, mengerjakan kuis, serta melakukan *peer tutoring*. Tersedia pula panel administrator untuk pemantauan statistik dan moderasi aktivitas.
 
-> **Status:** panduan ini ditujukan untuk menjalankan aplikasi di lingkungan **development lokal** menggunakan Docker Compose, bukan panduan deployment production. Contoh kredensial di repository hanya untuk pengembangan dan harus diganti sebelum aplikasi dipublikasikan.
+> **Dokumentasi terkait:** [Product Requirements (`docs/PRD.md`)](docs/PRD.md) · [Panduan Audit (`docs/AUDIT.md`)](docs/AUDIT.md) · [Manifest Audit (`audit.yml`)](audit.yml)
+
+---
 
 ## Daftar Isi
 
-- [Fitur](#fitur)
-- [Tech Stack](#tech-stack)
-- [Struktur Proyek](#struktur-proyek)
-- [Persyaratan](#persyaratan)
-- [Cara Menjalankan (Docker)](#cara-menjalankan-docker)
-- [Akun Demo](#akun-demo)
-- [Screenshot](#screenshot)
-- [Menjalankan Pengujian](#menjalankan-pengujian)
-- [Troubleshooting](#troubleshooting)
-- [Keamanan dan Kontribusi](#keamanan-dan-kontribusi)
+- [1. Ringkasan Stack & Struktur Proyek](#1-ringkasan-stack--struktur-proyek)
+- [2. Prasyarat (Prerequisites)](#2-prasyarat-prerequisites)
+- [3. Quickstart — Jalankan dari Nol dengan Docker (≤15 Menit sampai Login)](#3-quickstart--jalankan-dari-nol-dengan-docker-15-menit-sampai-login)
+- [4. Akun Uji & Variabel Environment](#4-akun-uji--variabel-environment)
+- [5. Pengembangan Lokal Tanpa Docker (Opsional)](#5-pengembangan-lokal-tanpa-docker-opsional)
+- [6. Pengujian, Kualitas Kode, & Kesiapan Deploy](#6-pengujian-kualitas-kode--kesiapan-deploy)
+- [7. Operability: Backup, Restore Database, & Troubleshooting](#7-operability-backup-restore-database--troubleshooting)
 
-## Fitur
+---
 
-### Mahasiswa
+## 1. Ringkasan Stack & Struktur Proyek
 
-- **Autentikasi & Profil** — registrasi, login, logout, pengelolaan profil, bidang studi, dan preferensi belajar.
-- **Cari Buddy** — pencarian dan pencocokan partner belajar berdasarkan profil, minat, serta ketersediaan; kirim dan kelola permintaan koneksi.
-- **Grup Belajar** — membuat grup, mencari grup, bergabung/mengajukan permintaan bergabung, dan mengelola anggota.
-- **Kalender & Study Session** — membuat dan mengikuti sesi belajar terjadwal.
-- **Materi Belajar** — unggah, cari, unduh, dan kelola materi pembelajaran.
-- **Kuis** — mengerjakan kuis, melihat hasil, serta mengelola kuis yang dibuat.
-- **Peer Tutoring** — mencari tutor sebaya, mengatur profil tutor, mengajukan sesi, dan memberikan ulasan.
-- **Notifikasi** — memantau pemberitahuan aktivitas belajar.
+| Lapisan | Teknologi Aktual | Direktori / Service |
+| :--- | :--- | :--- |
+| **Frontend** | Next.js 16.5.1 (App Router + Turbopack), React 19, TypeScript (`strict`), Tailwind CSS 4, Zod, Vitest | `frontend/` (`frontend`, port `3000`) |
+| **Backend / API** | Laravel 13, PHP 8.4 (Docker image), Laravel Sanctum (`HttpOnly` cookie auth), Laravel Pint | `backend/` (`backend`, port `8000`) |
+| **Queue Worker** | Laravel Queue Worker (`queue:work`) | `backend/` (`queue`) |
+| **Database** | PostgreSQL 16 (`postgres:16-alpine`) | `db` (port `5432`) |
+| **Cache & Queue Broker** | Redis 7 (`redis:7-alpine`, mode `failover`) | `redis` (port `6379` internal) |
 
-### Administrator
-
-- Dashboard ringkasan aktivitas platform.
-- Manajemen pengguna dan grup belajar.
-- Moderasi kuis, verifikasi tutor, dan penanganan laporan materi.
-
-## Tech Stack
-
-| Bagian | Teknologi |
-| --- | --- |
-| Frontend | Next.js 16.3.5, React 19, TypeScript, Tailwind CSS 4 |
-| Backend/API | Laravel 13, PHP 8.4 (image Docker), Laravel Sanctum |
-| Database | PostgreSQL 16 |
-| Infrastruktur lokal | Docker Compose |
-| Package manager | Composer (backend), npm (frontend) |
-
-Frontend menggunakan API relatif **`/api/v1`**. Next.js me-*rewrite* request `/api/*` ke service Laravel `backend:8000` di jaringan Docker. Karena itu, browser cukup mengakses frontend di `localhost:3000` tanpa mengubah URL API ke alamat container.
-
-## Struktur Proyek
+Frontend memanggil API melalui path relatif `/api/v1` melalui client terpusat `frontend/lib/api/`. Next.js meneruskan (*rewrite*) `/api/*` ke service `backend:8000` di jaringan Docker dan autentikasi menggunakan **`HttpOnly` cookie `studybuddy_auth_token`** (`SameSite=Lax`, `Path=/`, masa berlaku `SANCTUM_EXPIRATION=1440` menit).
 
 ```text
 Deny-Project2-StudyBuddy/
-├── backend/                 # Laravel REST API, migrasi, seeder, pengujian
+├── backend/                 # Laravel 13 REST API (DTO, Service, Repository, Policy, Tests)
 │   ├── app/
-│   ├── database/
-│   ├── routes/api.php
+│   ├── database/            # Migrations, Factories, Idempotent Seeders
+│   ├── docker/start.sh      # Entrypoint container (auto APP_KEY, migrate --force, serve)
+│   ├── routes/api.php       # Endpoint /api/v1/*
 │   ├── .env.example
 │   └── Dockerfile
-├── frontend/                # Next.js (mahasiswa dan admin)
-│   ├── app/
-│   ├── lib/
+├── frontend/                # Next.js 16.5.1 (Dashboard Mahasiswa & Panel Admin)
+│   ├── app/                 # Server Component auth guard (/dashboard, /admin)
+│   ├── components/          # UI & 17 form tervalidasi Zod
+│   ├── hooks/
+│   ├── lib/api/             # Centralized API client, cache invalidation, race guard
+│   ├── lib/schemas/         # Skema Zod boundary API & form
+│   ├── proxy.ts             # Server request auth guard Next.js 16
+│   ├── tests/               # Vitest test suite
 │   ├── .env.example
 │   └── Dockerfile
-├── docs/screenshots/        # Tangkapan layar fitur
-├── .env.example             # Variabel Docker Compose (sumber konfigurasi utama)
-├── docker-compose.yml
+├── docs/
+│   ├── PRD.md               # Kebutuhan produk & Acceptance Criteria (AC-01..AC-12)
+│   ├── AUDIT.md             # Akun uji per role & panduan verifikasi audit
+│   └── screenshots/
+├── audit.yml                # Manifest Audit Standar 496
+├── docker-compose.yml       # 5 services: backend, queue, redis, frontend, db
+├── .env.example             # Konfigurasi environment root Docker Compose
+├── package.json             # Delegasi `npm test` ke frontend Vitest
 └── README.md
 ```
 
-## Persyaratan
+---
 
-- **Git** untuk meng-*clone* repository.
-- **Docker Desktop** (Windows/macOS) atau Docker Engine + **Docker Compose v2** (Linux). Pastikan Docker sedang berjalan.
-- Koneksi internet saat pertama kali membangun image dan memasang dependensi.
-- Port lokal **3000**, **8000**, dan **5432** tidak sedang digunakan aplikasi lain.
+## 2. Prasyarat (Prerequisites)
 
-> Dengan Docker, kamu **tidak perlu memasang PHP, Composer, Node.js, atau PostgreSQL langsung** di komputer. Seluruh dependensi aplikasi berjalan di container.
+- **Jalur Utama (Disarankan — Docker):**
+  - **Git**
+  - **Docker Desktop** (Windows/macOS) atau **Docker Engine + Docker Compose v2** (Linux) yang sedang aktif
+  - Port lokal **`3000`**, **`8000`**, dan **`5432`** tidak sedang digunakan aplikasi lain
+- **Jalur Lokal Tanpa Docker (Opsional):**
+  - **PHP 8.4+**, **Composer 2+**, **Node.js 20+**, **npm**, **PostgreSQL 16**, dan **Redis 7** (opsional, karena `CACHE_STORE=failover` dapat fallback)
 
-## Cara Menjalankan (Docker)
+---
 
-Jalankan perintah di **terminal pada folder root repository** (folder yang berisi `docker-compose.yml`).
+## 3. Quickstart — Jalankan dari Nol dengan Docker (≤15 Menit sampai Login)
 
-### 1. Clone repository
+Jalankan seluruh perintah berikut dari **folder root repositori** (direktori yang berisi `docker-compose.yml`).
+
+### Langkah 1 — Clone Repositori
 
 ```bash
 git clone https://github.com/Central-Saga/Deny-Project2-StudyBuddy.git
 cd Deny-Project2-StudyBuddy
 ```
 
-### 2. Siapkan konfigurasi `.env`
-
-**Windows PowerShell:**
-
-```powershell
-Copy-Item .env.example .env
-```
+### Langkah 2 — Siapkan Berkas Environment (`.env`)
 
 **macOS / Linux / Git Bash:**
-
 ```bash
 cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
-Buka file `.env` di root proyek menggunakan editor teks, lalu **ganti** minimal nilai berikut dengan nilai khusus development lokal:
-
-```dotenv
-DB_PASSWORD=buat_password_database_lokal_sendiri
-ADMIN_PASSWORD=buat_password_admin_lokal_sendiri
+**Windows PowerShell:**
+```powershell
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
 ```
 
-`APP_KEY` boleh dibiarkan kosong **sementara**; akan diisi pada langkah 4. Jangan mengunggah file `.env` ke GitHub. File `backend/.env.example` dan `frontend/.env.example` adalah referensi konfigurasi masing-masing aplikasi; **untuk Docker Compose cukup buat `.env` di root** karena konfigurasi diteruskan ke container.
+> Catatan:
+> - `backend/docker/start.sh` otomatis membuat dan menyimpan `APP_KEY` persisten di volume `app_secrets` bila `APP_KEY` di `.env` dibiarkan kosong. Anda juga dapat mengisi `APP_KEY` secara manual bila diinginkan.
+> - Nilai default di `.env.example` (`SEED_PASSWORD=StudyBuddySeed123!`, `DB_PASSWORD=replace_with_your_local_db_password`) hanya untuk development lokal — **jangan pernah commit file `.env`**.
 
-### 3. Build image Docker
+### Langkah 3 — Build & Jalankan Semua Service
 
 ```bash
-docker compose build
-```
-
-Proses pertama mungkin memerlukan beberapa menit. Build frontend menjalankan `npm install`; build backend menjalankan `composer install`.
-
-### 4. Buat Laravel `APP_KEY`
-
-Jalankan:
-
-```bash
-docker compose run --rm --no-deps backend php artisan key:generate --show
-```
-
-Salin nilai yang muncul (diawali `base64:`), lalu tempel ke **file `.env` di root**:
-
-```dotenv
-APP_KEY=base64:HASIL_PERINTAH_DI_ATAS
-```
-
-**Penting:** perintah `--show` hanya menampilkan key, **tidak otomatis mengisi `.env` root**. Jangan menyalin key contoh dari internet atau menyimpannya di `.env.example`.
-
-### 5. Jalankan container
-
-```bash
-docker compose up -d
-```
-
-Periksa status service:
-
-```bash
+docker compose up -d --build
 docker compose ps
 ```
 
-Tiga service yang digunakan: `backend`, `frontend`, dan `db` (PostgreSQL). Database perlu beberapa detik untuk siap pada start pertama.
+Pastikan seluruh 5 service (`db`, `redis`, `backend`, `queue`, `frontend`) berstatus `running` / `healthy`. Saat `backend` menyala, `backend/docker/start.sh` otomatis menjalankan `php artisan migrate --force`.
 
-### 6. Migrasi dan isi data awal
+### Langkah 4 — Jalankan Seeder (Idempoten) & Storage Link
 
 ```bash
-docker compose exec backend php artisan migrate --force
-docker compose exec backend php artisan db:seed --force
+docker compose exec backend php artisan migrate --seed --force
 docker compose exec backend php artisan storage:link
 ```
 
-Seeder bawaan membuat mata kuliah contoh, **dua akun mahasiswa demo**, dan **satu akun administrator**. Perintah `db:seed` untuk data mahasiswa sebaiknya dijalankan **sekali pada database baru**, karena `UserSeeder` membuat pengguna dengan `create()` dan dapat menyebabkan duplikasi email jika dijalankan berulang.
+Seeder (`SubjectSeeder`, `UserSeeder`, `AdminSeeder`, `DemoDataSeeder`) bersifat **idempoten** sehingga aman dijalankan ulang tanpa membuat duplikasi akun.
 
-### 7. Buka aplikasi
+### Langkah 5 — Verifikasi Aplikasi Hidup & Uji Login
 
-| Halaman | Alamat |
-| --- | --- |
-| Login | http://localhost:3000/login |
-| Registrasi | http://localhost:3000/register |
-| Dashboard mahasiswa (perlu login) | http://localhost:3000/dashboard |
-| Dashboard admin (perlu akun admin) | http://localhost:3000/admin |
-| Backend Laravel | http://localhost:8000 |
-| API login | `POST http://localhost:8000/api/v1/login` |
+1. **Via Browser:**
+   - Login: http://localhost:3000/login
+   - Registrasi: http://localhost:3000/register
+   - Dashboard Mahasiswa (terproteksi server guard): http://localhost:3000/dashboard
+   - Panel Admin (terproteksi server guard): http://localhost:3000/admin
+   - Backend Healthcheck: http://localhost:8000/up
 
-> **Catatan:** halaman `/` frontend dalam snapshot kode ini masih menggunakan halaman bawaan Next.js. Gunakan **`/login`** untuk mulai memakai Study Buddy.
-
-### 8. Periksa aplikasi
-
-- Login menggunakan akun demo di bawah.
-- Coba buka **Cari Buddy**, **Grup**, **Kalender**, **Materi**, **Kuis**, dan **Peer Tutoring**.
-- Login sebagai admin lalu buka `/admin` untuk memeriksa dashboard dan menu moderasi.
-- Jika ada masalah, lihat log dengan `docker compose logs -f backend` atau `docker compose logs -f frontend` (tekan `Ctrl+C` untuk berhenti mengikuti log).
-
-### Menghentikan dan menjalankan kembali
+2. **Via `curl` (Verifikasi `GET /up` -> `POST /api/v1/login` -> `GET /api/v1/me` dengan `HttpOnly` Cookie):**
 
 ```bash
-docker compose stop       # berhenti sementara, data database tetap tersimpan
-docker compose start      # jalankan kembali
-docker compose down       # hapus container/jaringan, volume database tetap tersimpan
+# 1. Cek healthcheck backend (harus HTTP 200)
+curl -i http://localhost:8000/up
+
+# 2. Login sebagai user dan simpan HttpOnly cookie studybuddy_auth_token
+curl -i -c cookies.txt -X POST http://localhost:8000/api/v1/login \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"email":"budi@example.com","password":"StudyBuddySeed123!"}'
+
+# 3. Verifikasi sesi aktif memakai cookie yang baru diterima (harus HTTP 200)
+curl -i -b cookies.txt http://localhost:8000/api/v1/me \
+  -H "Accept: application/json"
+
+# 4. Bersihkan file cookie sementara
+rm -f cookies.txt
 ```
 
-**Jangan gunakan `docker compose down -v`** kecuali sengaja ingin menghapus volume dan seluruh data PostgreSQL lokal.
-
-## Akun Demo
-
-Akun berikut dibuat oleh `backend/database/seeders/UserSeeder.php` dan `AdminSeeder.php` setelah langkah `db:seed`:
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Mahasiswa — Budi Santoso | `budi@example.com` | `password123` |
-| Mahasiswa — Siti Aminah | `siti@example.com` | `password123` |
-| Admin | `admin@studybuddy.test` (nilai awal `ADMIN_EMAIL`) | Nilai `ADMIN_PASSWORD` pada file `.env` root |
-
-Akun dan password ini hanya untuk **development/demo**, bukan akun pengguna sungguhan. **Ganti `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder**. Jika mengubahnya setelah seeder dijalankan, password admin yang tersimpan di database tidak otomatis berubah.
-
-## Screenshot
-
-Tangkapan layar berikut berasal dari sesi pengembangan aplikasi (data identitas ditutupi untuk privasi). Tampilan dan jumlah data dapat berbeda pada instalasi baru karena data demo yang tersedia lebih sedikit.
-
-**Dashboard Mahasiswa**
-
-![Dashboard mahasiswa Study Buddy](docs/screenshots/dashboard.png)
-
-**Cari Buddy dan Grup Belajar**
-
-| Cari Buddy | Grup Belajar |
-| --- | --- |
-| ![Pencarian Study Buddy](docs/screenshots/findbuddy.png) | ![Grup belajar](docs/screenshots/groups.png) |
-
-**Fitur lainnya:** [Kalender](docs/screenshots/calendar.png) · [Materi](docs/screenshots/materials.png) · [Kuis](docs/screenshots/quiz.png) · [Peer Tutoring](docs/screenshots/tutoring.png) · [Dashboard Admin](docs/screenshots/admin.png)
-
-<details>
-<summary>Lihat screenshot Dashboard Admin</summary>
-
-![Dashboard Admin Study Buddy](docs/screenshots/admin.png)
-
-</details>
-
-## Menjalankan Pengujian
-
-Pengujian Laravel menggunakan **database PostgreSQL terpisah** bernama `study_buddy_test`, sebagaimana dikonfigurasi di `backend/phpunit.xml`. Jangan arahkan test ke database utama `study_buddy_db`.
-
-**1. Buat database test (cukup sekali):**
+### Menghentikan Container
 
 ```bash
+docker compose stop       # berhenti sementara, volume database tetap tersimpan
+docker compose down       # hentikan dan hapus container/jaringan, volume DB tetap aman
+```
+
+---
+
+## 4. Akun Uji & Variabel Environment
+
+### Akun Uji (Sinkron dengan `docs/AUDIT.md` & `audit.yml`)
+
+Seluruh akun berikut dibuat oleh `DatabaseSeeder` menggunakan `SEED_PASSWORD` pada `.env.example` dan `backend/.env.example`:
+
+| Role | Email | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin@studybuddy.test` | `SEED_PASSWORD` (`StudyBuddySeed123!`) | Panel Admin (`/admin`, `/api/v1/admin/*`): statistik, manajemen user, moderasi grup/kuis/laporan materi, verifikasi tutor. |
+| `user` | `budi@example.com` | `SEED_PASSWORD` (`StudyBuddySeed123!`) | Dashboard Mahasiswa (`/dashboard/*`, `/api/v1/*`): profil, Find Buddy, grup, sesi, materi, kuis, notifikasi, peer tutoring. |
+| `user` *(tambahan)* | `siti@example.com` | `SEED_PASSWORD` (`StudyBuddySeed123!`) | Akun uji kedua untuk skenario multi-user, koneksi buddy, dan verifikasi anti-IDOR. |
+
+### Variabel Environment Utama (`.env.example` & `backend/.env.example`)
+
+| Variabel | Nilai Default (`.env.example`) | Fungsi |
+| :--- | :--- | :--- |
+| `APP_ENV` / `APP_DEBUG` | `local` / `false` | Mode aplikasi (`APP_DEBUG=false` fail-safe di produksi). |
+| `APP_URL` | `http://localhost:8000` | Base URL backend Laravel. |
+| `FRONTEND_URL` | `http://localhost:3000` | Origin frontend yang diizinkan oleh CORS (`supports_credentials: true`). |
+| `SANCTUM_EXPIRATION` | `1440` | Masa berlaku token Sanctum dalam menit (24 jam). |
+| `SANCTUM_AUTH_COOKIE` | `studybuddy_auth_token` | Nama `HttpOnly` cookie autentikasi. |
+| `DB_CONNECTION` / `DB_HOST` / `DB_PORT` | `pgsql` / `db` / `5432` | Koneksi PostgreSQL 16 di Docker (`127.0.0.1` bila tanpa Docker). |
+| `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | `study_buddy_db` / `studybuddy_user` / *(isi lokal)* | Kredensial database PostgreSQL. |
+| `SEED_PASSWORD` | `StudyBuddySeed123!` | Password default seluruh akun uji seeder (`UserSeeder` & `AdminSeeder`). |
+| `CACHE_STORE` / `QUEUE_CONNECTION` | `failover` / `failover` | Menggunakan Redis (`redis:6379`) dengan fallback otomatis. |
+| `NEXT_PUBLIC_API_URL` | `/api/v1` | Prefix API frontend (diteruskan rewrite Next.js ke `backend:8000`). |
+| `NEXT_PUBLIC_BACKEND_ORIGIN` | `http://localhost:8000` | Origin backend untuk aset gambar `/storage`. |
+
+---
+
+## 5. Pengembangan Lokal Tanpa Docker (Opsional)
+
+Jika ingin menjalankan langsung di host (memerlukan **PHP 8.4+**, **Composer**, **Node.js 20+**, dan **PostgreSQL 16** aktif):
+
+```bash
+# Backend
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Buka terminal baru untuk **Frontend**:
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+---
+
+## 6. Pengujian, Kualitas Kode, & Kesiapan Deploy
+
+### Backend (Docker PHP 8.4 + PostgreSQL 16)
+
+Test backend menggunakan database terpisah `study_buddy_test` (lihat `backend/phpunit.xml`):
+
+```bash
+# 1. Buat database test (cukup sekali)
 docker compose exec db createdb -U studybuddy_user study_buddy_test
-```
 
-Jika sudah pernah dibuat, perintah `createdb` akan memberi pesan bahwa database sudah ada; langkah ini bisa dilewati. Jika mengubah `DB_USERNAME` di `.env`, sesuaikan `-U` dengan username tersebut.
-
-**2. Jalankan test backend:**
-
-```bash
+# 2. Jalankan seluruh test suite backend
 docker compose exec backend php artisan test
+
+# 3. Cek gaya kode PHP (Laravel Pint)
+docker compose exec backend ./vendor/bin/pint --test
+
+# 4. Uji kesiapan cache deploy (route & config cache)
+docker compose exec backend php artisan route:cache
+docker compose exec backend php artisan config:cache
+docker compose exec backend php artisan optimize:clear
 ```
 
-**3. Periksa build dan lint frontend:**
+### Frontend (Next.js 16 + TypeScript + Vitest)
 
 ```bash
-docker compose exec frontend npm run build
-docker compose exec frontend npm run lint
+# Jalankan seluruh test suite Vitest (dari root atau folder frontend/)
+npm test
+npm --prefix frontend test
+
+# Cek TypeScript (wajib 0 error sebelum & sesudah build)
+npm --prefix frontend run typecheck
+
+# Audit keamanan dependensi produksi (wajib 0 critical/high)
+npm --prefix frontend audit --omit=dev --audit-level=high
+
+# Linting & production build
+npm --prefix frontend run lint
+npm --prefix frontend run build
 ```
 
-**4. Periksa route API (opsional):**
+---
+
+## 7. Operability: Backup, Restore Database, & Troubleshooting
+
+### Backup & Restore PostgreSQL (`db`)
 
 ```bash
-docker compose exec backend php artisan route:list --path=api/v1
+# Backup database study_buddy_db ke file SQL berstempel waktu
+docker compose exec -T db pg_dump -U studybuddy_user -d study_buddy_db > backup_studybuddy_$(date +%Y%m%d_%H%M%S).sql
+
+# Restore dari file backup SQL
+docker compose exec -T db psql -U studybuddy_user -d study_buddy_db < backup_studybuddy_YYYYMMDD_HHMMSS.sql
 ```
 
-> Jangan menyatakan semua test berhasil sebelum perintah-perintah tersebut benar-benar dijalankan pada mesin lokal.
+> Jangan pernah commit file `.sql` hasil backup ke repositori Git.
 
-## Troubleshooting
+### Troubleshooting Umum
 
-| Masalah | Solusi |
-| --- | --- |
-| `docker compose` tidak dikenal | Pastikan Docker Desktop / Docker Compose v2 terpasang dan berjalan. |
-| Port `3000`, `8000`, atau `5432` sudah digunakan | Tutup service yang memakai port tersebut atau ubah pemetaan port host pada `docker-compose.yml`. |
-| Database gagal start / `POSTGRES_PASSWORD` kosong | Pastikan `.env` **root** sudah dibuat dan `DB_PASSWORD` berisi nilai non-kosong sebelum `docker compose up`. |
-| `No application encryption key has been specified` | Isi `APP_KEY` pada `.env` root sesuai langkah 4, kemudian jalankan `docker compose up -d --force-recreate backend`. |
-| Backend tidak bisa terhubung ke database | Tunggu `db` sehat (`docker compose ps`), lalu periksa `DB_HOST=db`, `DB_PORT=5432`, dan kredensial pada `.env` root. |
-| `vendor/autoload.php` tidak ditemukan | Periksa hasil `docker compose build backend`; pastikan Composer selesai memasang dependensi. |
-| Halaman `localhost:3000` menampilkan Next.js starter | Buka **http://localhost:3000/login**. Halaman `/` belum menjadi landing page aplikasi. |
-| Login gagal setelah seeding | Pastikan migrasi dan seeder selesai, gunakan email/password akun demo, serta periksa log backend. |
-| Gambar avatar/file unggahan tidak tampil | Jalankan `docker compose exec backend php artisan storage:link` dan periksa URL backend `http://localhost:8000`. |
-| `study_buddy_test` tidak ada saat test | Buat database test terpisah seperti pada bagian pengujian. |
-| Perubahan `DB_PASSWORD` tidak berpengaruh | Volume PostgreSQL yang sudah dibuat menyimpan password saat inisialisasi pertama; ubah kredensial dengan prosedur PostgreSQL atau gunakan volume baru **hanya jika data lama boleh dihapus**. |
-
-## Pengaturan Environment Produksi
-
-Default `.env.example` bersifat fail-safe (`APP_DEBUG=false`). Untuk produksi/VPS pastikan:
-
-```env
-APP_ENV=production
-APP_DEBUG=false
-```
-
-- `APP_DEBUG=true` hanya boleh diaktifkan di development lokal karena menampilkan stack trace, potongan kode, dan variabel environment (termasuk kredensial) pada error 500.
-- Saat debug mati, respons error API hanya berisi pesan generik (`Terjadi kesalahan pada server.`) tanpa detail internal.
-- Ganti semua kredensial contoh (DB, Redis, `APP_KEY`) dengan nilai sungguhan.
-
-## Keamanan dan Kontribusi
-
-- **Jangan commit** `.env`, `.env.local`, API key, token, password sungguhan, atau data pribadi.
-- `.env.example` hanya berisi **nilai contoh/placeholder** dan aman untuk dibagikan setelah ditinjau.
-- Jalankan aplikasi ini sebagai **development lokal**. Server development, akun demo, dan konfigurasi Compose saat ini **tidak boleh langsung dipakai untuk production**.
-- Untuk perubahan, buat branch dari `main`, lakukan pengujian, kemudian ajukan Pull Request ke repository.
-- Dokumentasi ini disusun untuk [Issue #42](https://github.com/Central-Saga/Deny-Project2-StudyBuddy/issues/42).
+| Masalah | Penyebab & Solusi |
+| :--- | :--- |
+| Port `3000`, `8000`, atau `5432` bentrok | Hentikan aplikasi lain yang memakai port tersebut atau sesuaikan pemetaan port pada `docker-compose.yml`. |
+| Login berhasil tapi `/dashboard` balik ke `/login` | Pastikan mengakses lewat `http://localhost:3000` (bukan campuran `localhost` dan `127.0.0.1`) agar cookie `studybuddy_auth_token` dan CORS `FRONTEND_URL` cocok. |
+| `db` gagal start atau autentikasi DB gagal | Pastikan `.env` di root sudah dibuat sebelum `docker compose up -d`. Untuk reset total volume lokal (menghapus semua data DB lokal), jalankan `docker compose down -v && docker compose up -d --build`. |
+| Perubahan `.env` / config belum terbaca | Jalankan `docker compose exec backend php artisan optimize:clear` lalu `docker compose restart backend`. |
+| Gambar avatar / file materi tidak muncul | Jalankan `docker compose exec backend php artisan storage:link` dan pastikan `NEXT_PUBLIC_BACKEND_ORIGIN=http://localhost:8000`. |
+| Error versi PHP lokal (`requires PHP >= 8.4`) | Jalankan seluruh perintah Artisan/Composer di dalam container `backend` (`docker compose exec backend ...`) yang sudah memakai PHP 8.4. |
