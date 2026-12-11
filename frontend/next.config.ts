@@ -10,7 +10,11 @@ const backendOrigin = new URL(
 );
 
 const nextConfig: NextConfig = {
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
+    formats: ["image/avif", "image/webp"],
     // Avatar/foto dari storage backend; hanya path /storage yang diizinkan.
     remotePatterns: [
       {

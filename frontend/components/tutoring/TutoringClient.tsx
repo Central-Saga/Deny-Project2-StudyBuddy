@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   CircleOff,
   GraduationCap,
@@ -10,11 +11,12 @@ import { useTutoringPage } from "@/hooks/tutoring/useTutoringPage";
 import TutorSearchSection from "./TutorSearchSection";
 import RequestsSection from "./RequestsSection";
 import TutorModeSection from "./TutorModeSection";
-import RequestTutorModal from "./RequestTutorModal";
-import TutorProfileModal from "./TutorProfileModal";
-import TutorReviewsModal from "./TutorReviewsModal";
-import ReviewModal from "./ReviewModal";
-import SessionModal from "./SessionModal";
+
+const RequestTutorModal = dynamic(() => import("./RequestTutorModal"), { ssr: false });
+const TutorProfileModal = dynamic(() => import("./TutorProfileModal"), { ssr: false });
+const TutorReviewsModal = dynamic(() => import("./TutorReviewsModal"), { ssr: false });
+const ReviewModal = dynamic(() => import("./ReviewModal"), { ssr: false });
+const SessionModal = dynamic(() => import("./SessionModal"), { ssr: false });
 
 export default function TutoringClient() {
   const ctrl = useTutoringPage();

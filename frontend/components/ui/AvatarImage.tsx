@@ -38,6 +38,7 @@ export default function AvatarImage({
         alt={alt}
         width={size}
         height={size}
+        loading="lazy"
         className={className}
         onError={handleError}
       />
@@ -49,7 +50,8 @@ export default function AvatarImage({
       src={resolvedSrc}
       alt={alt}
       fill
-      sizes={sizes}
+      sizes={sizes ?? '48px'}
+      loading="lazy"
       className={className}
       onError={handleError}
     />

@@ -1,14 +1,16 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useGroupsPage } from '@/hooks/groups/useGroupsPage';
 import GroupsHeader from './GroupsHeader';
 import GroupsNotices from './GroupsNotices';
 import GroupsOverview from './GroupsOverview';
 import GroupsContent from './GroupsContent';
-import GroupFormModal from './GroupFormModal';
-import GroupDetailModal from './GroupDetailModal';
-import GroupSessionModal from './GroupSessionModal';
-import GroupDeleteModal from './GroupDeleteModal';
+
+const GroupFormModal = dynamic(() => import('./GroupFormModal'), { ssr: false });
+const GroupDetailModal = dynamic(() => import('./GroupDetailModal'), { ssr: false });
+const GroupSessionModal = dynamic(() => import('./GroupSessionModal'), { ssr: false });
+const GroupDeleteModal = dynamic(() => import('./GroupDeleteModal'), { ssr: false });
 
 export default function GroupsClient() {
   const state = useGroupsPage();

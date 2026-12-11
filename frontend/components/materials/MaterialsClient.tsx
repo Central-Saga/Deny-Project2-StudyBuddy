@@ -1,16 +1,18 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useMaterialsList } from '@/hooks/materials/useMaterialsList';
 import { useMaterialMutations } from '@/hooks/materials/useMaterialMutations';
 import { useMaterialReport } from '@/hooks/materials/useMaterialReport';
-import DeleteMaterialModal from './DeleteMaterialModal';
-import MaterialFormModal from './MaterialFormModal';
 import MaterialsHeader from './MaterialsHeader';
 import MaterialsList from './MaterialsList';
 import MaterialsNotices from './MaterialsNotices';
 import MaterialsSearch from './MaterialsSearch';
 import MaterialsStats from './MaterialsStats';
-import ReportMaterialModal from './ReportMaterialModal';
+
+const DeleteMaterialModal = dynamic(() => import('./DeleteMaterialModal'), { ssr: false });
+const MaterialFormModal = dynamic(() => import('./MaterialFormModal'), { ssr: false });
+const ReportMaterialModal = dynamic(() => import('./ReportMaterialModal'), { ssr: false });
 
 export default function MaterialsClient() {
   const {
