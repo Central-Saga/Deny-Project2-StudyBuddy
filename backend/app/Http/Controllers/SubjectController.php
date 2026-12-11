@@ -2,24 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Subject;
-use Illuminate\Support\Facades\Cache;
+use App\Services\SubjectService;
+use Illuminate\Http\JsonResponse;
 
 class SubjectController extends Controller
 {
-    public function index()
-    {
-        $subjects = Cache::remember(
-            'subjects:list',
-            config('cache.ttl'),
-            fn () => Subject::query()
-                ->select('id', 'code', 'name')
-                ->orderBy('name')
-                ->get()
-                ->map(fn (Subject $s) => $s->only(['id', 'code', 'name']))
-                ->all()
-        );
+    public function __construct(
+        private readonly SubjectService $subjectService
+    ) {}
 
-        return response()->json($subjects);
+    public function index(): JsonResponse
+    {
+        return response()->json($this->subjectService->list());
     }
 }

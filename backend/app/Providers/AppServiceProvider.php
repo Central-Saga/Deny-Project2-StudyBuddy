@@ -13,17 +13,23 @@ use App\Repositories\Eloquent\GroupRepository;
 use App\Repositories\Eloquent\MaterialRepository;
 use App\Repositories\Eloquent\QuizRepository;
 use App\Repositories\Eloquent\TutoringRepository;
+use App\Services\AdminDashboardService;
 use App\Services\AdminGroupService;
 use App\Services\AdminMaterialReportService;
 use App\Services\AdminQuizService;
 use App\Services\AdminTutorService;
+use App\Services\AdminUserService;
+use App\Services\AuthService;
 use App\Services\BuddyService;
 use App\Services\GroupService;
 use App\Services\Idempotency\EloquentIdempotencyStore;
 use App\Services\MaterialService;
+use App\Services\NotificationService;
+use App\Services\ProfileService;
 use App\Services\QuizService;
 use App\Services\SessionParticipantService;
 use App\Services\StudySessionService;
+use App\Services\SubjectService;
 use App\Services\TutoringReviewService;
 use App\Services\TutoringService;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +54,12 @@ class AppServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $singletons = [
+        AuthService::class => AuthService::class,
+        ProfileService::class => ProfileService::class,
+        NotificationService::class => NotificationService::class,
+        SubjectService::class => SubjectService::class,
+        AdminDashboardService::class => AdminDashboardService::class,
+        AdminUserService::class => AdminUserService::class,
         BuddyService::class => BuddyService::class,
         GroupService::class => GroupService::class,
         AdminGroupService::class => AdminGroupService::class,

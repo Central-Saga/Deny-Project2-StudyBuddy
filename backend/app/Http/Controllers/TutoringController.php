@@ -6,15 +6,18 @@ use App\DTOs\CreateTutoringRequestDTO;
 use App\DTOs\TutorFilterDTO;
 use App\DTOs\TutoringSessionDTO;
 use App\DTOs\UpsertTutorProfileDTO;
+use App\Http\Requests\SaveTutorProfileRequest;
+use App\Http\Requests\StoreTutoringRequest;
 use App\Services\Tutoring\TutoringException;
 use App\Services\TutoringService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class TutoringController extends Controller
 {
-    public function __construct(private TutoringService $service) {}
+    public function __construct(private readonly TutoringService $service) {}
 
-    public function tutors(Request $request)
+    public function tutors(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
@@ -28,28 +31,18 @@ class TutoringController extends Controller
         );
     }
 
-    public function myProfile(Request $request)
+    public function myProfile(Request $request): JsonResponse
     {
         return response()->json($this->service->myProfile($request->user()->id));
     }
 
-    public function saveProfile(Request $request)
+    public function saveProfile(SaveTutorProfileRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'bio' => ['nullable', 'string', 'max:5000'],
-            'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
-            'subject_ids' => ['required', 'array', 'min:1'],
-            'subject_ids.*' => ['integer', 'distinct', 'exists:subjects,id'],
-            'format_online' => ['required', 'boolean'],
-            'format_offline' => ['required', 'boolean'],
-            'availability' => ['required', 'array', 'min:1'],
-            'availability.*.day_of_week' => ['required', 'integer', 'min:0', 'max:6'],
-            'availability.*.start_time' => ['required', 'date_format:H:i'],
-            'availability.*.end_time' => ['required', 'date_format:H:i'],
-        ]);
-
         try {
-            $profile = $this->service->saveProfile($request->user()->id, UpsertTutorProfileDTO::fromArray($validated));
+            $profile = $this->service->saveProfile(
+                $request->user()->id,
+                UpsertTutorProfileDTO::fromArray($request->validated())
+            );
         } catch (TutoringException $e) {
             return $this->error($e);
         }
@@ -60,11 +53,9 @@ class TutoringController extends Controller
         ]);
     }
 
-    public function updateProfileStatus(Request $request)
+    public function updateProfileStatus(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:active,inactive'],
-        ]);
+        $validated = $request->validate(['status' => ['required', 'in:active,inactive']]);
 
         try {
             $this->service->updateProfileStatus($request->user()->id, $validated['status']);
@@ -80,24 +71,18 @@ class TutoringController extends Controller
         ]);
     }
 
-    public function requests(Request $request)
+    public function requests(Request $request): JsonResponse
     {
         return response()->json($this->service->requests($request->user()->id));
     }
 
-    public function createRequest(Request $request)
+    public function createRequest(StoreTutoringRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'tutor_profile_id' => ['required', 'integer', 'exists:tutor_profiles,id'],
-            'subject_id' => ['required', 'integer', 'exists:subjects,id'],
-            'topic' => ['required', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:5000'],
-            'scheduled_at' => ['required', 'date', 'after:now'],
-            'duration_minutes' => ['required', 'integer', 'min:30', 'max:240'],
-        ]);
-
         try {
-            $requestId = $this->service->createRequest($request->user()->id, CreateTutoringRequestDTO::fromArray($validated));
+            $requestId = $this->service->createRequest(
+                $request->user()->id,
+                CreateTutoringRequestDTO::fromArray($request->validated())
+            );
         } catch (TutoringException $e) {
             return $this->error($e);
         }
@@ -108,11 +93,9 @@ class TutoringController extends Controller
         ], 201);
     }
 
-    public function updateStatus(int $id, Request $request)
+    public function updateStatus(int $id, Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:accepted,rejected,completed,cancelled'],
-        ]);
+        $validated = $request->validate(['status' => ['required', 'in:accepted,rejected,completed,cancelled']]);
 
         try {
             $data = $this->service->updateStatus(
@@ -125,13 +108,10 @@ class TutoringController extends Controller
             return $this->error($e);
         }
 
-        return response()->json([
-            'message' => 'Status tutoring berhasil diperbarui.',
-            'data' => $data,
-        ]);
+        return response()->json(['message' => 'Status tutoring berhasil diperbarui.', 'data' => $data]);
     }
 
-    public function updateSession(int $id, Request $request)
+    public function updateSession(int $id, Request $request): JsonResponse
     {
         try {
             $data = $this->service->updateSession(
@@ -143,10 +123,7 @@ class TutoringController extends Controller
             return $this->error($e);
         }
 
-        return response()->json([
-            'message' => 'Detail sesi tutoring berhasil diperbarui.',
-            'data' => $data,
-        ]);
+        return response()->json(['message' => 'Detail sesi tutoring berhasil diperbarui.', 'data' => $data]);
     }
 
     private function validatedSession(Request $request): TutoringSessionDTO
@@ -161,7 +138,7 @@ class TutoringController extends Controller
         ]));
     }
 
-    private function error(TutoringException $e)
+    private function error(TutoringException $e): JsonResponse
     {
         return response()->json(['message' => $e->getMessage()], $e->status());
     }
