@@ -15,23 +15,25 @@ class AdminSeeder extends Seeder
     {
         $admin = User::query()
             ->firstOrNew([
-                'email' => env(
-                    'ADMIN_EMAIL',
+                'email' => (string) config(
+                    'seeding.admin_email',
                     'admin@studybuddy.test'
                 ),
             ]);
 
-        $admin->name = env(
-            'ADMIN_NAME',
+        $admin->name = (string) config(
+            'seeding.admin_name',
             'Study Buddy Admin'
         );
 
         $admin->password = Hash::make(
-            env(
-                'ADMIN_PASSWORD',
-                'Admin12345!'
+            (string) config(
+                'seeding.admin_password',
+                'StudyBuddySeed123!'
             )
         );
+
+        $admin->email_verified_at = $admin->email_verified_at ?? now();
 
         /*
          * Role dan account_status tidak

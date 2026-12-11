@@ -1,0 +1,48 @@
+project: studybuddy
+name: StudyBuddy
+standard: 496
+
+stack:
+  backend: laravel
+  frontend: nextjs
+  database: postgresql
+  cache: redis
+
+paths:
+  backend_dir: backend
+  frontend_dir: frontend
+  prd: docs/PRD.md
+  audit: docs/AUDIT.md
+  env_example: backend/.env.example
+  root_env_example: .env.example
+  compose_file: docker-compose.yml
+
+runtime:
+  backend_url: http://localhost:8000
+  frontend_url: http://localhost:3000
+  api_prefix: /api/v1
+  auth_mode: bearer
+  health_endpoint: /up
+  login_endpoint: /api/v1/login
+  me_endpoint: /api/v1/me
+  logout_endpoint: /api/v1/logout
+
+seed:
+  password_env: SEED_PASSWORD
+  seeder_class: Database\Seeders\DatabaseSeeder
+  accounts:
+    - role: admin
+      email: admin@studybuddy.test
+    - role: user
+      email: budi@example.com
+
+commands:
+  migrate: php artisan migrate --force
+  seed: php artisan db:seed --force
+  test_backend: php artisan test
+  lint_backend: ./vendor/bin/pint --test
+  test_frontend: npm --prefix frontend test
+  typecheck_frontend: npm --prefix frontend run typecheck
+  lint_frontend: npm --prefix frontend run lint
+  build_frontend: npm --prefix frontend run build
+  audit_frontend: npm --prefix frontend audit --omit=dev --audit-level=high
