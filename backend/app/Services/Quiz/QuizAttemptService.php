@@ -193,8 +193,8 @@ class QuizAttemptService
                 ] : null,
                 'is_correct' => $question->question_type === 'essay'
                     ? null
-                    : (bool) ($storedAnswer?->is_correct ?? false),
-                'points_awarded' => (int) ($storedAnswer?->points_awarded ?? 0),
+                    : (bool) ($storedAnswer !== null ? $storedAnswer->is_correct : false),
+                'points_awarded' => (int) ($storedAnswer !== null ? $storedAnswer->points_awarded : 0),
             ];
         })->values();
     }

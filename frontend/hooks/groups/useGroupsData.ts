@@ -174,7 +174,10 @@ export function useGroupsData() {
   );
 
   useEffect(() => {
-    fetchGroups();
+    const timer = window.setTimeout(() => {
+      void fetchGroups();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchGroups]);
 
   const fetchGroupDetail = useCallback(

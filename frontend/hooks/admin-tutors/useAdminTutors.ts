@@ -137,7 +137,10 @@ export function useAdminTutors() {
     }, [handleUnauthorized, router]);
 
   useEffect(() => {
-    void loadTutors();
+    const timer = window.setTimeout(() => {
+      void loadTutors();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadTutors]);
 
   const summary = useMemo(

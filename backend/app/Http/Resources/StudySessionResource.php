@@ -2,18 +2,23 @@
 
 namespace App\Http\Resources;
 
+use App\Models\StudySession;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin StudySession
+ */
 class StudySessionResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         $isJoined = (bool) ($this->is_joined ?? false);
 
+        $authUser = $request->user();
         $isHost =
             (int) $this->host_id ===
-            (int) ($request->user()?->id ?? 0);
+            (int) ($authUser !== null ? $authUser->id : 0);
 
         return [
             'id' => $this->id,
@@ -23,8 +28,7 @@ class StudySessionResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
 
-            'meeting_link' =>
-                ($isJoined || $isHost)
+            'meeting_link' => ($isJoined || $isHost)
                     ? $this->meeting_link
                     : null,
 

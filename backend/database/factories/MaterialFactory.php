@@ -22,7 +22,7 @@ class MaterialFactory extends Factory
                 'Pemrograman Web',
                 'Struktur Data',
             ]),
-            'file_path' => 'materials/' . fake()->unique()->lexify('????????????') . '.pdf',
+            'file_path' => 'materials/'.fake()->unique()->lexify('????????????').'.pdf',
             'file_type' => 'pdf',
             'file_size' => fake()->numberBetween(10_000, 5_000_000),
         ];

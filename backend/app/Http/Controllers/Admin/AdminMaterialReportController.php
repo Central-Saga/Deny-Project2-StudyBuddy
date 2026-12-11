@@ -17,8 +17,7 @@ class AdminMaterialReportController extends Controller
 
     public function __construct(
         private readonly AdminMaterialReportService $service
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {

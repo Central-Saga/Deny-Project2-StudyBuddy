@@ -82,6 +82,10 @@ class TutoringReviewService
         return $review;
     }
 
+    /**
+     * @param  Collection<int, TutoringReview>  $reviews
+     * @return Collection<int, mixed>
+     */
     private function mapReviews(Collection $reviews): Collection
     {
         return $reviews->map(fn (TutoringReview $review) => [

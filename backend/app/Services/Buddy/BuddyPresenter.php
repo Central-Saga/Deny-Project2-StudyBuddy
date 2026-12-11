@@ -17,7 +17,7 @@ class BuddyPresenter
         $buddy->setAttribute('connection_status', $connection?->status);
         $buddy->setAttribute(
             'connection_direction',
-            !$connection
+            ! $connection
                 ? null
                 : (
                     (int) $connection->requester_id === (int) $currentUserId
@@ -47,8 +47,7 @@ class BuddyPresenter
                     'max_members' => $group->max_members,
                     'members_count' => (int) $group->members_count,
                     'is_private' => (bool) $group->is_private,
-                    'is_full' =>
-                        (int) $group->members_count >=
+                    'is_full' => (int) $group->members_count >=
                         (int) $group->max_members,
                     'membership_status' => $membership->status ?? null,
                     'subject' => $group->subject

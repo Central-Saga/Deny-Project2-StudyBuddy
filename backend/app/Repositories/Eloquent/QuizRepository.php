@@ -308,8 +308,8 @@ class QuizRepository implements QuizRepositoryInterface
     {
         $query = $this->adminQuery();
 
-        if (!empty($search)) {
-            $like = '%' . strtolower(trim($search)) . '%';
+        if (! empty($search)) {
+            $like = '%'.strtolower(trim($search)).'%';
 
             $query->where(function ($query) use ($like) {
                 $query

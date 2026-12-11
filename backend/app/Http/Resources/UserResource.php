@@ -2,10 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @mixin User
+ */
 class UserResource extends JsonResource
 {
     public function toArray(
@@ -66,37 +70,32 @@ class UserResource extends JsonResource
                     ->map(
                         function ($userSubject) {
                             if (
-                                !$userSubject
+                                ! $userSubject
                                     ->relationLoaded(
                                         'subject'
                                     ) ||
-                                !$userSubject->subject
+                                ! $userSubject->subject
                             ) {
                                 return null;
                             }
 
                             return [
-                                'id' =>
-                                    $userSubject
-                                        ->subject
-                                        ->id,
+                                'id' => $userSubject
+                                    ->subject
+                                    ->id,
 
-                                'code' =>
-                                    $userSubject
-                                        ->subject
-                                        ->code,
+                                'code' => $userSubject
+                                    ->subject
+                                    ->code,
 
-                                'name' =>
-                                    $userSubject
-                                        ->subject
-                                        ->name,
+                                'name' => $userSubject
+                                    ->subject
+                                    ->name,
 
-                                'proficiency_level' =>
-                                    $userSubject
-                                        ->proficiency_level,
+                                'proficiency_level' => $userSubject
+                                    ->proficiency_level,
 
-                                'type' =>
-                                    $userSubject->type,
+                                'type' => $userSubject->type,
                             ];
                         }
                     )
@@ -120,27 +119,21 @@ class UserResource extends JsonResource
                 $this->availabilities
                     ->map(
                         fn ($availability) => [
-                            'id' =>
-                                $availability->id,
+                            'id' => $availability->id,
 
-                            'day_of_week' =>
-                                $availability
-                                    ->day_of_week,
+                            'day_of_week' => $availability
+                                ->day_of_week,
 
-                            'start_time' =>
-                                $availability
-                                    ->start_time,
+                            'start_time' => $availability
+                                ->start_time,
 
-                            'end_time' =>
-                                $availability
-                                    ->end_time,
+                            'end_time' => $availability
+                                ->end_time,
 
-                            'timezone' =>
-                                $availability
-                                    ->timezone,
+                            'timezone' => $availability
+                                ->timezone,
 
-                            'is_recurring' =>
-                                (bool)
+                            'is_recurring' => (bool)
                                 $availability
                                     ->is_recurring,
                         ]
@@ -150,84 +143,64 @@ class UserResource extends JsonResource
         }
 
         return [
-            'id' =>
-                $this->id,
+            'id' => $this->id,
 
-            'name' =>
-                $this->name,
+            'name' => $this->name,
 
-            'email' =>
-                $this->email,
+            'email' => $this->email,
 
             /*
              * Hak akses sistem.
              */
-            'role' =>
-                $this->role,
+            'role' => $this->role,
 
-            'account_status' =>
-                $this->account_status,
+            'account_status' => $this->account_status,
 
             /*
              * Field legacy.
              */
-            'course' =>
-                $this->course,
+            'course' => $this->course,
 
-            'skills' =>
-                $this->skills ?? [],
+            'skills' => $this->skills ?? [],
 
             /*
              * Data matching Buddy.
              */
-            'learning_styles' =>
-                $this->learning_styles ?? [],
+            'learning_styles' => $this->learning_styles ?? [],
 
-            'subjects' =>
-                $subjects,
+            'subjects' => $subjects,
 
-            'availabilities' =>
-                $availabilities,
+            'availabilities' => $availabilities,
 
-            'last_active_at' =>
-                $this->last_active_at
-                    ?->toIso8601String(),
+            'last_active_at' => $this->last_active_at
+                ?->toIso8601String(),
 
             /*
              * Bio top-level tetap ada
              * untuk kompatibilitas.
              */
-            'bio' =>
-                $profile?->bio ??
+            'bio' => ($profile !== null ? $profile->bio : null) ??
                 $this->bio,
 
             'profile' => [
-                'bio' =>
-                    $profile?->bio ??
+                'bio' => ($profile !== null ? $profile->bio : null) ??
                     $this->bio,
 
-                'avatar_url' =>
-                    $avatarUrl,
+                'avatar_url' => $avatarUrl,
 
-                'phone_number' =>
-                    $profile?->phone_number,
+                'phone_number' => $profile?->phone_number,
 
-                'university' =>
-                    $profile?->university,
+                'university' => $profile?->university,
 
-                'major' =>
-                    $profile?->major,
+                'major' => $profile?->major,
 
-                'github_url' =>
-                    $profile?->github_url,
+                'github_url' => $profile?->github_url,
 
-                'linkedin_url' =>
-                    $profile?->linkedin_url,
+                'linkedin_url' => $profile?->linkedin_url,
             ],
 
-            'created_at' =>
-                $this->created_at
-                    ?->toIso8601String(),
+            'created_at' => $this->created_at
+                ?->toIso8601String(),
         ];
     }
 }

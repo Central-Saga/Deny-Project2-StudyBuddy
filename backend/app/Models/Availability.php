@@ -34,18 +34,14 @@ class Availability extends Model
         static::saving(function (self $availability): void {
             $errors = [];
 
-            if (
-                $availability->day_of_week !== null
-                && ($availability->day_of_week < 0 || $availability->day_of_week > 6)
-            ) {
+            $dayOfWeek = $availability->getAttribute('day_of_week');
+            if ($dayOfWeek !== null && ((int) $dayOfWeek < 0 || (int) $dayOfWeek > 6)) {
                 $errors['day_of_week'] = 'Hari ketersediaan harus antara 0 hingga 6.';
             }
 
-            if (
-                $availability->start_time !== null
-                && $availability->end_time !== null
-                && (string) $availability->end_time <= (string) $availability->start_time
-            ) {
+            $startTime = $availability->getAttribute('start_time');
+            $endTime = $availability->getAttribute('end_time');
+            if ($startTime !== null && $endTime !== null && (string) $endTime <= (string) $startTime) {
                 $errors['end_time'] = 'Jam selesai ketersediaan harus setelah jam mulai.';
             }
 

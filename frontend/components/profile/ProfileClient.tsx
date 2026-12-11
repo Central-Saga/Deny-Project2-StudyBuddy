@@ -8,7 +8,7 @@ import {
 } from '@/lib/schemas';
 import { apiFetch } from '@/lib/api';
 import ProfileEditor from './ProfileEditor';
-import { emptyForm, getValidationMessage, userToForm, type MeResponse, type ProfileForm, type UpdateProfileResponse } from './utils';
+import { emptyForm, getValidationMessage, userToForm, type ProfileForm, type UpdateProfileResponse } from './utils';
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
@@ -129,7 +129,10 @@ setProfileLoadError(
     }
   }, [applyUser, router]);
 useEffect(() => {
-    fetchProfile();
+    const timer = window.setTimeout(() => {
+      void fetchProfile();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchProfile]);
 useEffect(() => {
     return () => {

@@ -32,7 +32,7 @@ class DomainInvariantException extends RuntimeException
 
         foreach ($messages as $field => $value) {
             $normalized[$field] = is_array($value)
-                ? array_values($value)
+                ? $value
                 : [$value];
         }
 

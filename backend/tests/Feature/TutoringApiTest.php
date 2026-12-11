@@ -143,7 +143,7 @@ class TutoringApiTest extends TestCase
             ->actingAs($student, 'sanctum')
             ->getJson(
                 "/api/v1/tutoring/tutors?subject_id={$subject->id}"
-                . '&format=online&day_of_week=1&time=19:00'
+                .'&format=online&day_of_week=1&time=19:00'
             );
 
         $response
@@ -417,7 +417,6 @@ class TutoringApiTest extends TestCase
             );
     }
 
-
     public function test_authenticated_user_can_view_tutor_reviews(): void
     {
         $student = User::factory()->create();
@@ -459,5 +458,4 @@ class TutoringApiTest extends TestCase
             )
             ->assertJsonPath('data.0.student.name', $student->name);
     }
-
 }

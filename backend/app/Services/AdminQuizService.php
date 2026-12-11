@@ -11,8 +11,7 @@ class AdminQuizService
     public function __construct(
         private QuizRepositoryInterface $quizzes,
         private AdminQuizPresenter $presenter
-    ) {
-    }
+    ) {}
 
     public function list(?string $search, ?string $status): ServiceResult
     {
@@ -42,7 +41,7 @@ class AdminQuizService
     {
         $row = $this->quizzes->adminFindQuiz($quizId);
 
-        if (!$row) {
+        if (! $row) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
@@ -66,7 +65,7 @@ class AdminQuizService
     {
         $row = $this->quizzes->findQuiz($quizId);
 
-        if (!$row) {
+        if (! $row) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 
@@ -99,7 +98,7 @@ class AdminQuizService
     {
         $row = $this->quizzes->findQuiz($quizId);
 
-        if (!$row) {
+        if (! $row) {
             return ServiceResult::error('Kuis tidak ditemukan.', 404);
         }
 

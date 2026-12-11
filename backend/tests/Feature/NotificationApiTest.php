@@ -45,8 +45,7 @@ class NotificationApiTest extends TestCase
             'notifiable_id' => $user->id,
             'data' => json_encode([
                 'title' => $title,
-                'message' =>
-                    'Pesan notification test.',
+                'message' => 'Pesan notification test.',
             ]),
             'read_at' => null,
             'created_at' => now(),
@@ -349,17 +348,12 @@ class NotificationApiTest extends TestCase
             ->postJson(
                 '/api/v1/study-sessions',
                 [
-                    'study_group_id' =>
-                        $group->id,
-                    'title' =>
-                        'Notification Session',
-                    'description' =>
-                        'Session notification test.',
-                    'meeting_link' =>
-                        'https://meet.google.com/notification-test',
+                    'study_group_id' => $group->id,
+                    'title' => 'Notification Session',
+                    'description' => 'Session notification test.',
+                    'meeting_link' => 'https://meet.google.com/notification-test',
                     'max_participants' => 10,
-                    'scheduled_at' =>
-                        '2030-02-10 19:00:00',
+                    'scheduled_at' => '2030-02-10 19:00:00',
                     'duration_minutes' => 60,
                 ]
             );
@@ -403,147 +397,143 @@ class NotificationApiTest extends TestCase
         $this->assertDatabaseMissing(
             'notifications',
             [
-                'notifiable_type' =>
-                    User::class,
-                'notifiable_id' =>
-                    $owner->id,
+                'notifiable_type' => User::class,
+                'notifiable_id' => $owner->id,
                 'type' => 'session',
             ]
         );
     }
+
     public function test_private_group_join_request_notifies_group_creator(): void
-{
-    $owner = User::factory()->create([
-        'name' => 'User A',
-    ]);
+    {
+        $owner = User::factory()->create([
+            'name' => 'User A',
+        ]);
 
-    $requester = User::factory()->create([
-        'name' => 'User B',
-    ]);
+        $requester = User::factory()->create([
+            'name' => 'User B',
+        ]);
 
-    $group = $this->createGroup(
-        $owner,
-        true
-    );
-
-    $response = $this
-        ->actingAs($requester, 'sanctum')
-        ->postJson(
-            "/api/v1/groups/{$group->id}/toggle-join"
+        $group = $this->createGroup(
+            $owner,
+            true
         );
 
-    $response
-        ->assertOk()
-        ->assertJsonPath(
-            'joined',
-            false
+        $response = $this
+            ->actingAs($requester, 'sanctum')
+            ->postJson(
+                "/api/v1/groups/{$group->id}/toggle-join"
+            );
+
+        $response
+            ->assertOk()
+            ->assertJsonPath(
+                'joined',
+                false
+            )
+            ->assertJsonPath(
+                'status',
+                'pending'
+            )
+            ->assertJsonPath(
+                'message',
+                'Permintaan bergabung berhasil dikirim.'
+            );
+
+        $membership = DB::table(
+            'group_members'
         )
-        ->assertJsonPath(
-            'status',
-            'pending'
-        )
-        ->assertJsonPath(
-            'message',
-            'Permintaan bergabung berhasil dikirim.'
+            ->where(
+                'study_group_id',
+                $group->id
+            )
+            ->where(
+                'user_id',
+                $requester->id
+            )
+            ->first();
+
+        $this->assertNotNull(
+            $membership
         );
 
-    $membership = DB::table(
-        'group_members'
-    )
-        ->where(
-            'study_group_id',
-            $group->id
+        $this->assertSame(
+            'pending',
+            $membership->status
+        );
+
+        $notification = DB::table(
+            'notifications'
         )
-        ->where(
-            'user_id',
-            $requester->id
-        )
-        ->first();
+            ->where(
+                'notifiable_type',
+                User::class
+            )
+            ->where(
+                'notifiable_id',
+                $owner->id
+            )
+            ->where(
+                'type',
+                'group'
+            )
+            ->first();
 
-    $this->assertNotNull(
-        $membership
-    );
+        $this->assertNotNull(
+            $notification
+        );
 
-    $this->assertSame(
-        'pending',
-        $membership->status
-    );
+        $data = json_decode(
+            $notification->data,
+            true
+        );
 
-    $notification = DB::table(
-        'notifications'
-    )
-        ->where(
-            'notifiable_type',
-            User::class
-        )
-        ->where(
-            'notifiable_id',
-            $owner->id
-        )
-        ->where(
-            'type',
-            'group'
-        )
-        ->first();
+        $this->assertSame(
+            'Permintaan bergabung baru',
+            $data['title']
+        );
 
-    $this->assertNotNull(
-        $notification
-    );
+        $this->assertSame(
+            'User B ingin bergabung ke grup Notification Test Group.',
+            $data['message']
+        );
 
-    $data = json_decode(
-        $notification->data,
-        true
-    );
+        $this->assertSame(
+            $group->id,
+            $data['group_id']
+        );
 
-    $this->assertSame(
-        'Permintaan bergabung baru',
-        $data['title']
-    );
+        $this->assertSame(
+            $membership->id,
+            $data['member_id']
+        );
 
-    $this->assertSame(
-        'User B ingin bergabung ke grup Notification Test Group.',
-        $data['message']
-    );
+        $this->assertSame(
+            $requester->id,
+            $data['requester_id']
+        );
 
-    $this->assertSame(
-        $group->id,
-        $data['group_id']
-    );
+        $this->assertSame(
+            'User B',
+            $data['requester_name']
+        );
 
-    $this->assertSame(
-        $membership->id,
-        $data['member_id']
-    );
+        $this->assertSame(
+            'pending',
+            $data['status']
+        );
 
-    $this->assertSame(
-        $requester->id,
-        $data['requester_id']
-    );
-
-    $this->assertSame(
-        'User B',
-        $data['requester_name']
-    );
-
-    $this->assertSame(
-        'pending',
-        $data['status']
-    );
-
-    /*
-     * Requester tidak boleh menerima
-     * notifikasi request miliknya sendiri.
-     */
-    $this->assertDatabaseMissing(
-        'notifications',
-        [
-            'notifiable_type' =>
-                User::class,
-            'notifiable_id' =>
-                $requester->id,
-            'type' =>
-                'group',
-        ]
-    );
-  }
+        /*
+         * Requester tidak boleh menerima
+         * notifikasi request miliknya sendiri.
+         */
+        $this->assertDatabaseMissing(
+            'notifications',
+            [
+                'notifiable_type' => User::class,
+                'notifiable_id' => $requester->id,
+                'type' => 'group',
+            ]
+        );
+    }
 }

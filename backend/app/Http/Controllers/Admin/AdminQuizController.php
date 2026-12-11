@@ -11,9 +11,7 @@ use Illuminate\Validation\Rule;
 
 class AdminQuizController extends Controller
 {
-    public function __construct(private AdminQuizService $adminQuizService)
-    {
-    }
+    public function __construct(private AdminQuizService $adminQuizService) {}
 
     /**
      * Daftar semua kuis untuk administrator.

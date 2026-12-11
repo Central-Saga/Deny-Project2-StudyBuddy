@@ -2,10 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @mixin User
+ */
 class BuddyUserResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -37,8 +41,8 @@ class BuddyUserResource extends JsonResource
                 ->where('type', 'learning')
                 ->map(function ($userSubject) {
                     if (
-                        !$userSubject->relationLoaded('subject') ||
-                        !$userSubject->subject
+                        ! $userSubject->relationLoaded('subject') ||
+                        ! $userSubject->subject
                     ) {
                         return null;
                     }
@@ -91,7 +95,7 @@ class BuddyUserResource extends JsonResource
             'availability_match' => (bool) ($this->availability_match ?? false),
             'learning_style_match' => (bool) ($this->learning_style_match ?? false),
 
-            'bio' => $profile?->bio ?? $this->bio,
+            'bio' => ($profile !== null ? $profile->bio : null) ?? $this->bio,
 
             'profile' => $profile ? [
                 'avatar_url' => $avatarUrl,

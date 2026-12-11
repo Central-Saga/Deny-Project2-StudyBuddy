@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class NotificationService
 {
     /**
-     * @return array{notifications: Collection<int, array<string, mixed>>, unread_count: int}
+     * @return array{notifications: Collection<int, mixed>, unread_count: int}
      */
     public function listForUser(User $user): array
     {

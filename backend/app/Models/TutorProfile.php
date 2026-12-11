@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $verified_at
+ */
 class TutorProfile extends Model
 {
     use HasFactory;
@@ -42,21 +46,18 @@ class TutorProfile extends Model
         static::saving(function (self $profile): void {
             $errors = [];
 
-            if (
-                $profile->hourly_rate !== null
-                && ((float) $profile->hourly_rate < 0 || (float) $profile->hourly_rate > 99999999.99)
-            ) {
+            $hourlyRate = $profile->getAttribute('hourly_rate');
+            if ($hourlyRate !== null && ((float) $hourlyRate < 0 || (float) $hourlyRate > 99999999.99)) {
                 $errors['hourly_rate'] = 'Tarif per jam tutor tidak boleh negatif.';
             }
 
-            if (
-                $profile->rating_avg !== null
-                && ((float) $profile->rating_avg < 0 || (float) $profile->rating_avg > 5)
-            ) {
+            $ratingAvg = $profile->getAttribute('rating_avg');
+            if ($ratingAvg !== null && ((float) $ratingAvg < 0 || (float) $ratingAvg > 5)) {
                 $errors['rating_avg'] = 'Rata-rata rating tutor harus antara 0 hingga 5.';
             }
 
-            if ($profile->reviews_count !== null && $profile->reviews_count < 0) {
+            $reviewsCount = $profile->getAttribute('reviews_count');
+            if ($reviewsCount !== null && (int) $reviewsCount < 0) {
                 $errors['reviews_count'] = 'Jumlah ulasan tutor tidak boleh negatif.';
             }
 

@@ -3,12 +3,21 @@
 namespace App\Models;
 
 use App\Exceptions\DomainInvariantException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $scheduled_at
+ * @property-read User|null $host
+ * @property-read StudyGroup $studyGroup
+ * @property-read Subject|null $subject
+ * @property-read Collection<int, SessionParticipant> $participants
+ */
 class StudySession extends Model
 {
     use HasFactory, SoftDeletes;
@@ -45,17 +54,13 @@ class StudySession extends Model
         static::saving(function (self $session): void {
             $errors = [];
 
-            if (
-                $session->max_participants !== null
-                && ($session->max_participants < 2 || $session->max_participants > 100)
-            ) {
+            $maxParticipants = $session->getAttribute('max_participants');
+            if ($maxParticipants !== null && ((int) $maxParticipants < 2 || (int) $maxParticipants > 100)) {
                 $errors['max_participants'] = 'Kapasitas peserta sesi harus antara 2 hingga 100.';
             }
 
-            if (
-                $session->duration_minutes !== null
-                && ($session->duration_minutes < 15 || $session->duration_minutes > 480)
-            ) {
+            $durationMinutes = $session->getAttribute('duration_minutes');
+            if ($durationMinutes !== null && ((int) $durationMinutes < 15 || (int) $durationMinutes > 480)) {
                 $errors['duration_minutes'] = 'Durasi sesi belajar harus antara 15 hingga 480 menit.';
             }
 
@@ -80,6 +85,9 @@ class StudySession extends Model
         return $this->belongsTo(Subject::class);
     }
 
+    /**
+     * @return HasMany<SessionParticipant, $this>
+     */
     public function participants(): HasMany
     {
         return $this->hasMany(SessionParticipant::class);

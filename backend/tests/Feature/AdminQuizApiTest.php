@@ -33,20 +33,17 @@ class AdminQuizApiTest extends TestCase
             ->insertGetId([
                 'creator_id' => $creator->id,
                 'subject_id' => null,
-                'title' =>
-                    'Admin Quiz Test ' .
+                'title' => 'Admin Quiz Test '.
                     fake()->unique()->numberBetween(
                         1000,
                         9999
                     ),
-                'slug' =>
-                    'admin-quiz-test-' .
+                'slug' => 'admin-quiz-test-'.
                     fake()->unique()->numberBetween(
                         10000,
                         99999
                     ),
-                'description' =>
-                    'Quiz untuk automated test admin.',
+                'description' => 'Quiz untuk automated test admin.',
                 'duration_minutes' => 30,
                 'max_attempts' => 3,
                 'pass_score' => 70,
@@ -59,10 +56,8 @@ class AdminQuizApiTest extends TestCase
             'quiz_questions'
         )->insertGetId([
             'quiz_id' => $quizId,
-            'question_text' =>
-                'Manakah jawaban yang benar?',
-            'question_type' =>
-                'multiple_choice',
+            'question_text' => 'Manakah jawaban yang benar?',
+            'question_type' => 'multiple_choice',
             'points' => 1,
             'order' => 0,
             'created_at' => $now,
@@ -71,19 +66,15 @@ class AdminQuizApiTest extends TestCase
 
         DB::table('quiz_options')->insert([
             [
-                'quiz_question_id' =>
-                    $questionId,
-                'option_text' =>
-                    'Jawaban Benar',
+                'quiz_question_id' => $questionId,
+                'option_text' => 'Jawaban Benar',
                 'is_correct' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
             [
-                'quiz_question_id' =>
-                    $questionId,
-                'option_text' =>
-                    'Jawaban Salah',
+                'quiz_question_id' => $questionId,
+                'option_text' => 'Jawaban Salah',
                 'is_correct' => false,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -235,8 +226,7 @@ class AdminQuizApiTest extends TestCase
         $this->postJson(
             "/api/v1/admin/quizzes/{$quizId}/disable",
             [
-                'reason' =>
-                    'Konten kuis perlu ditinjau oleh administrator.',
+                'reason' => 'Konten kuis perlu ditinjau oleh administrator.',
             ]
         )
             ->assertOk()
@@ -254,10 +244,8 @@ class AdminQuizApiTest extends TestCase
             [
                 'id' => $quizId,
                 'is_published' => false,
-                'admin_disabled_by' =>
-                    $admin->id,
-                'admin_disabled_was_published' =>
-                    true,
+                'admin_disabled_by' => $admin->id,
+                'admin_disabled_was_published' => true,
             ]
         );
 
@@ -280,8 +268,7 @@ class AdminQuizApiTest extends TestCase
             [
                 'id' => $quizId,
                 'is_published' => false,
-                'admin_disabled_by' =>
-                    $admin->id,
+                'admin_disabled_by' => $admin->id,
             ]
         );
     }
@@ -314,8 +301,7 @@ class AdminQuizApiTest extends TestCase
             $this->postJson(
                 "/api/v1/admin/quizzes/{$quizId}/disable",
                 [
-                    'reason' =>
-                        'Moderasi sementara untuk automated test.',
+                    'reason' => 'Moderasi sementara untuk automated test.',
                 ]
             )->assertOk();
 
@@ -341,8 +327,7 @@ class AdminQuizApiTest extends TestCase
                 'admin_disabled_at' => null,
                 'admin_disabled_by' => null,
                 'admin_disabled_reason' => null,
-                'admin_disabled_was_published' =>
-                    null,
+                'admin_disabled_was_published' => null,
             ]
         );
 
@@ -354,8 +339,7 @@ class AdminQuizApiTest extends TestCase
                 'admin_disabled_at' => null,
                 'admin_disabled_by' => null,
                 'admin_disabled_reason' => null,
-                'admin_disabled_was_published' =>
-                    null,
+                'admin_disabled_was_published' => null,
             ]
         );
     }

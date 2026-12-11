@@ -33,7 +33,8 @@ class QuizQuestion extends Model
     protected static function booted(): void
     {
         static::saving(function (self $question): void {
-            if ($question->points !== null && ($question->points < 1 || $question->points > 100)) {
+            $points = $question->getAttribute('points');
+            if ($points !== null && ((int) $points < 1 || (int) $points > 100)) {
                 throw DomainInvariantException::withMessages([
                     'points' => 'Poin pertanyaan kuis harus antara 1 hingga 100.',
                 ]);

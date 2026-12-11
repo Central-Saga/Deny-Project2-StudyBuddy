@@ -10,8 +10,7 @@ class ServiceResult
     public function __construct(
         public readonly array $body,
         public readonly int $status = 200
-    ) {
-    }
+    ) {}
 
     public static function error(string $message, int $status): self
     {

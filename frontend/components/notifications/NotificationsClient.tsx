@@ -129,7 +129,10 @@ setUnread(
     }
   }
 useEffect(() => {
-    loadNotifications();
+    const timer = window.setTimeout(() => {
+      void loadNotifications();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 async function markRead(
     id: string

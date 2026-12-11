@@ -44,6 +44,9 @@ interface GroupRepositoryInterface
         array $extra = []
     ): void;
 
+    /**
+     * @return Collection<int, StudyGroup>
+     */
     public function adminListGroups(?string $search, ?string $privacy): Collection;
 
     public function adminLoadGroupDetail(StudyGroup $group): StudyGroup;

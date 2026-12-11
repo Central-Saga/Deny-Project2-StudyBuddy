@@ -7,9 +7,7 @@ use Illuminate\Support\Collection;
 
 class QuizPresenter
 {
-    public function __construct(private QuizRepositoryInterface $quizzes)
-    {
-    }
+    public function __construct(private QuizRepositoryInterface $quizzes) {}
 
     public function attachQuizQuestions($quizzes, ?int $viewerId = null, bool $includeCorrectForOwner = false): Collection
     {
@@ -96,7 +94,7 @@ class QuizPresenter
     {
         $row = $this->quizzes->findQuizWithMeta($quizId);
 
-        if (!$row) {
+        if (! $row) {
             return [];
         }
 

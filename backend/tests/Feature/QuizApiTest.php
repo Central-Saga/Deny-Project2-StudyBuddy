@@ -47,7 +47,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($creator);
 
-        $response = $this->putJson('/api/v1/quizzes/' . $quiz['id'], [
+        $response = $this->putJson('/api/v1/quizzes/'.$quiz['id'], [
             'title' => 'Quiz Laravel Lanjutan',
             'description' => 'Deskripsi sudah diperbarui.',
             'duration_minutes' => 45,
@@ -76,7 +76,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($otherUser);
 
-        $this->putJson('/api/v1/quizzes/' . $quiz['id'], [
+        $this->putJson('/api/v1/quizzes/'.$quiz['id'], [
             'title' => 'Diubah User Lain',
             'pass_score' => 50,
         ])
@@ -97,7 +97,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($creator);
 
-        $this->deleteJson('/api/v1/quizzes/' . $quiz['id'])
+        $this->deleteJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk()
             ->assertJsonPath('message', 'Kuis berhasil dinonaktifkan. Riwayat pengerjaan tetap disimpan.');
 
@@ -112,10 +112,10 @@ class QuizApiTest extends TestCase
         $activeQuizIds = collect($index->json())->pluck('id')->all();
         $this->assertNotContains($quiz['id'], $activeQuizIds);
 
-        $this->getJson('/api/v1/quizzes/' . $quiz['id'])->assertNotFound();
+        $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertNotFound();
 
         Sanctum::actingAs($creator);
-        $this->getJson('/api/v1/quizzes/' . $quiz['id'])
+        $this->getJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk()
             ->assertJsonPath('is_published', false)
             ->assertJsonPath('can_manage', true);
@@ -129,7 +129,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($otherUser);
 
-        $this->deleteJson('/api/v1/quizzes/' . $quiz['id'])
+        $this->deleteJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertForbidden()
             ->assertJsonPath('message', 'Kamu hanya dapat menonaktifkan kuis milikmu sendiri.');
 
@@ -146,12 +146,12 @@ class QuizApiTest extends TestCase
         $quiz = $this->createQuiz($creator);
 
         Sanctum::actingAs($student);
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertCreated();
 
         Sanctum::actingAs($creator);
 
-        $this->putJson('/api/v1/quizzes/' . $quiz['id'], [
+        $this->putJson('/api/v1/quizzes/'.$quiz['id'], [
             'title' => 'Quiz Laravel Dasar',
             'pass_score' => 70,
             'questions' => [
@@ -172,7 +172,7 @@ class QuizApiTest extends TestCase
                 'Soal tidak dapat diubah karena kuis ini sudah memiliki riwayat percobaan. Kamu masih dapat mengubah judul, deskripsi, mata kuliah, durasi, nilai lulus, dan batas percobaan.'
             );
 
-        $this->putJson('/api/v1/quizzes/' . $quiz['id'], [
+        $this->putJson('/api/v1/quizzes/'.$quiz['id'], [
             'title' => 'Quiz Laravel Dasar Revisi',
             'description' => 'Metadata tetap boleh berubah.',
             'duration_minutes' => 60,
@@ -195,7 +195,7 @@ class QuizApiTest extends TestCase
         $quiz = $this->createQuiz($creator);
 
         Sanctum::actingAs($student);
-        $response = $this->getJson('/api/v1/quizzes/' . $quiz['id'])
+        $response = $this->getJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk();
 
         $studentOption = $response->json('questions.0.options.0');
@@ -203,14 +203,13 @@ class QuizApiTest extends TestCase
         $this->assertArrayNotHasKey('is_correct', $studentOption);
 
         Sanctum::actingAs($creator);
-        $ownerResponse = $this->getJson('/api/v1/quizzes/' . $quiz['id'])
+        $ownerResponse = $this->getJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk();
 
         $ownerOption = $ownerResponse->json('questions.0.options.0');
         $this->assertIsArray($ownerOption);
         $this->assertArrayHasKey('is_correct', $ownerOption);
     }
-
 
     public function test_creator_can_preview_correct_answers_without_creating_attempt(): void
     {
@@ -219,7 +218,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($creator);
 
-        $response = $this->getJson('/api/v1/quizzes/' . $quiz['id'])
+        $response = $this->getJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk()
             ->assertJsonPath('can_manage', true)
             ->assertJsonPath('questions.0.options.0.is_correct', true);
@@ -274,10 +273,10 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($student);
 
-        $start = $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $start = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertCreated();
 
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts/' . $start->json('attempt_id') . '/submit', [
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts/'.$start->json('attempt_id').'/submit', [
             'answers' => [
                 [
                     'question_id' => $question->id,
@@ -303,7 +302,7 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($student);
 
-        $start = $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $start = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertCreated()
             ->assertJsonPath('max_attempts', 1)
             ->assertJsonPath('attempts_used', 0)
@@ -311,7 +310,7 @@ class QuizApiTest extends TestCase
 
         $attemptId = $start->json('attempt_id');
 
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts/' . $attemptId . '/submit', [
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts/'.$attemptId.'/submit', [
             'answers' => [],
         ])
             ->assertOk()
@@ -319,14 +318,14 @@ class QuizApiTest extends TestCase
             ->assertJsonPath('attempts_remaining', 0)
             ->assertJsonPath('can_attempt', false);
 
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertStatus(422)
             ->assertJsonPath('message', 'Batas percobaan kuis telah tercapai.')
             ->assertJsonPath('attempts_used', 1)
             ->assertJsonPath('attempts_remaining', 0)
             ->assertJsonPath('can_attempt', false);
 
-        $this->getJson('/api/v1/quizzes/' . $quiz['id'])
+        $this->getJson('/api/v1/quizzes/'.$quiz['id'])
             ->assertOk()
             ->assertJsonPath('max_attempts', 1)
             ->assertJsonPath('attempts_used', 1)
@@ -342,14 +341,14 @@ class QuizApiTest extends TestCase
 
         Sanctum::actingAs($student);
 
-        $firstStart = $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $firstStart = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertCreated()
             ->assertJsonPath('max_attempts', null)
             ->assertJsonPath('can_attempt', true);
 
         $firstAttemptId = $firstStart->json('attempt_id');
 
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts/' . $firstAttemptId . '/submit', [
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts/'.$firstAttemptId.'/submit', [
             'answers' => [],
         ])
             ->assertOk()
@@ -357,14 +356,13 @@ class QuizApiTest extends TestCase
             ->assertJsonPath('attempts_remaining', null)
             ->assertJsonPath('can_attempt', true);
 
-        $secondStart = $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $secondStart = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertCreated()
             ->assertJsonPath('attempts_used', 1)
             ->assertJsonPath('can_attempt', true);
 
         $this->assertNotSame($firstAttemptId, $secondStart->json('attempt_id'));
     }
-
 
     public function test_creator_can_list_only_own_inactive_quizzes_and_reactivate_one(): void
     {
@@ -375,10 +373,10 @@ class QuizApiTest extends TestCase
         $otherQuiz = $this->createQuiz($otherCreator, ['title' => 'Kuis Nonaktif User Lain']);
 
         Sanctum::actingAs($creator);
-        $this->deleteJson('/api/v1/quizzes/' . $ownQuiz['id'])->assertOk();
+        $this->deleteJson('/api/v1/quizzes/'.$ownQuiz['id'])->assertOk();
 
         Sanctum::actingAs($otherCreator);
-        $this->deleteJson('/api/v1/quizzes/' . $otherQuiz['id'])->assertOk();
+        $this->deleteJson('/api/v1/quizzes/'.$otherQuiz['id'])->assertOk();
 
         Sanctum::actingAs($creator);
 
@@ -389,7 +387,7 @@ class QuizApiTest extends TestCase
         $this->assertContains($ownQuiz['id'], $inactiveIds);
         $this->assertNotContains($otherQuiz['id'], $inactiveIds);
 
-        $this->putJson('/api/v1/quizzes/' . $ownQuiz['id'], [
+        $this->putJson('/api/v1/quizzes/'.$ownQuiz['id'], [
             'is_published' => true,
         ])
             ->assertOk()
@@ -417,11 +415,11 @@ class QuizApiTest extends TestCase
         $quiz = $this->createQuiz($creator);
 
         Sanctum::actingAs($creator);
-        $this->deleteJson('/api/v1/quizzes/' . $quiz['id'])->assertOk();
+        $this->deleteJson('/api/v1/quizzes/'.$quiz['id'])->assertOk();
 
         Sanctum::actingAs($student);
 
-        $this->postJson('/api/v1/quizzes/' . $quiz['id'] . '/attempts')
+        $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/attempts')
             ->assertNotFound()
             ->assertJsonPath('message', 'Kuis tidak ditemukan.');
     }

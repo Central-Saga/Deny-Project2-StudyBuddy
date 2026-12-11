@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Subject;
-use App\Models\TutorProfile;
 use App\Models\TutoringRequest;
+use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -36,7 +36,7 @@ class TutoringRequestFactory extends Factory
         return $this->state(fn () => [
             'status' => 'accepted',
             'session_format' => 'online',
-            'meeting_link' => 'https://meet.example.com/' . fake()->lexify('????-????'),
+            'meeting_link' => 'https://meet.example.com/'.fake()->lexify('????-????'),
         ]);
     }
 

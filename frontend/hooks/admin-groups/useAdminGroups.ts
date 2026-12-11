@@ -184,7 +184,10 @@ export function useAdminGroups() {
     ]);
 
   useEffect(() => {
-    void loadGroups();
+    const timer = window.setTimeout(() => {
+      void loadGroups();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadGroups]);
 
   /*
