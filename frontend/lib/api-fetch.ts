@@ -1,4 +1,8 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
+import type { z } from 'zod';
+import { publicEnv } from '@/lib/env';
+import { readValidatedJson } from '@/lib/schemas';
+
+const API_BASE = publicEnv.NEXT_PUBLIC_API_URL;
 
 export async function apiFetch(
   input: RequestInfo | URL,
@@ -86,4 +90,22 @@ export async function apiFetch(
   }
 
   return response;
+}
+
+export async function apiFetchJson<T>(
+  input: RequestInfo | URL,
+  schema: z.ZodType<T>,
+  init: RequestInit = {}
+): Promise<{ response: Response; data: T }> {
+  const response = await apiFetch(input, init);
+  const endpoint =
+    typeof input === 'string'
+      ? input
+      : input instanceof Request
+        ? input.url
+        : input.toString();
+
+  const data = await readValidatedJson(response, schema, endpoint);
+
+  return { response, data };
 }

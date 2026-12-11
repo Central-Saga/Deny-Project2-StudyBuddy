@@ -1,5 +1,10 @@
 import { FormEvent, useState } from 'react';
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageWithErrorsSchema,
+  readValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
 import { API_URL } from '@/lib/auth';
 import type {
   ApiMessage,
@@ -132,7 +137,11 @@ export function useGroupForm({
         return;
       }
 
-      const payload: ApiMessage = await response.json();
+      const payload: ApiMessage = await readValidatedJson(
+        response,
+        typedZodSchema<ApiMessage>(apiMessageWithErrorsSchema),
+        '/groups'
+      );
 
       if (!response.ok) {
         throw new Error(

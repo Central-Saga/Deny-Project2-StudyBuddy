@@ -1,4 +1,12 @@
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  readValidatedJson,
+  studyGroupListEnvelopeSchema,
+  studyGroupSchema,
+  studySessionListEnvelopeSchema,
+  typedZodSchema,
+} from '@/lib/schemas';
+import { z } from 'zod';
 import { API_URL } from '@/lib/auth';
 import {
   useCallback,
@@ -171,8 +179,13 @@ export function useDashboardData() {
             );
           }
 
-          const groupPayload =
-            await groupResponse.json();
+          const groupPayload = await readValidatedJson(
+            groupResponse,
+            typedZodSchema<StudyGroup[] | { data?: StudyGroup[] }>(
+              z.union([z.array(studyGroupSchema), studyGroupListEnvelopeSchema])
+            ),
+            '/groups'
+          );
 
           const groupList:
             StudyGroup[] =
@@ -204,8 +217,13 @@ export function useDashboardData() {
             );
           }
 
-          const sessionPayload: StudySessionResponse =
-            await sessionResponse.json();
+          const sessionPayload: StudySessionResponse = await readValidatedJson(
+            sessionResponse,
+            typedZodSchema<StudySessionResponse>(
+              studySessionListEnvelopeSchema
+            ),
+            '/study-sessions'
+          );
 
           setSessions(
             Array.isArray(

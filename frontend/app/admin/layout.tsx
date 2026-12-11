@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import { authResponseSchema, readValidatedJson } from '@/lib/schemas';
 
 import {
   useEffect,
@@ -151,8 +152,11 @@ export default function AdminLayout({
           );
         }
 
-        const payload =
-          await response.json();
+        const payload = await readValidatedJson(
+          response,
+          authResponseSchema,
+          '/me'
+        );
 
         const parsedUser =
           parseUserDto(

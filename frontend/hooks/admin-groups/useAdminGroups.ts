@@ -1,6 +1,11 @@
 'use client';
 
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -124,10 +129,12 @@ export function useAdminGroups() {
             }
           );
 
-        const payload =
-          await response
-            .json()
-            .catch(() => ({}));
+        const payload = await readOptionalValidatedJson(
+          response,
+          apiMessageResponseSchema,
+          {},
+          '/admin/groups'
+        );
 
         if (
           response.status === 401
@@ -292,10 +299,14 @@ export function useAdminGroups() {
             }
           );
 
-        const payload =
-          await response
-            .json()
-            .catch(() => ({}));
+        const payload = await readOptionalValidatedJson(
+          response,
+          typedZodSchema<{ message?: string; data?: AdminGroupDetail }>(
+            apiMessageResponseSchema
+          ),
+          {},
+          '/admin/groups'
+        );
 
         if (
           response.status === 401

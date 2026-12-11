@@ -1,4 +1,9 @@
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
 import { API_URL } from '@/lib/auth';
 import {
   useCallback,
@@ -85,7 +90,12 @@ export function useReportsData() {
         return;
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/material-reports'
+      );
 
       if (!response.ok) {
         throw new Error(
@@ -196,7 +206,14 @@ export function useReportsData() {
         return;
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        typedZodSchema<{ message?: string; data?: MaterialReport }>(
+          apiMessageResponseSchema
+        ),
+        {},
+        '/admin/material-reports'
+      );
 
       if (!response.ok) {
         throw new Error(
@@ -255,7 +272,12 @@ export function useReportsData() {
       }
 
       if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
+        const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/material-reports'
+      );
         throw new Error(
           payload?.message || 'Gagal mengunduh material.'
         );

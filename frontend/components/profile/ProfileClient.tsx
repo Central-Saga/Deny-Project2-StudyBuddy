@@ -1,5 +1,11 @@
 'use client';
 import { API_URL, clearAuthSession } from '@/lib/auth';
+import {
+  authResponseSchema,
+  readOptionalValidatedJson,
+  subjectListResponseSchema,
+  typedZodSchema,
+} from '@/lib/schemas';
 import { apiFetch as fetch } from '@/lib/api-fetch';
 import ProfileEditor from './ProfileEditor';
 import { emptyForm, getValidationMessage, userToForm, type MeResponse, type ProfileForm, type UpdateProfileResponse } from './utils';
@@ -86,10 +92,18 @@ if (!profileResponse.ok) {
 if (!subjectResponse.ok) {
         throw new Error('Gagal memuat daftar mata kuliah.');
       }
-const profilePayload: MeResponse | null =
-        await profileResponse.json().catch(() => null);
-const subjectPayload: unknown =
-        await subjectResponse.json().catch(() => null);
+const profilePayload = await readOptionalValidatedJson(
+        profileResponse,
+        authResponseSchema,
+        null,
+        '/me'
+      );
+const subjectPayload = await readOptionalValidatedJson(
+        subjectResponse,
+        subjectListResponseSchema,
+        null,
+        '/subjects'
+      );
 if (!profilePayload?.user) {
         throw new Error('Data pengguna dari server tidak valid.');
       }
@@ -255,7 +269,12 @@ const profileResponse = await fetch(`${API_URL}/profile`, {
           })),
         }),
       });
-const profilePayload: UpdateProfileResponse = await profileResponse.json().catch(() => ({}));
+const profilePayload: UpdateProfileResponse = await readOptionalValidatedJson(
+        profileResponse,
+        typedZodSchema<UpdateProfileResponse>(authResponseSchema),
+        {},
+        '/profile'
+      );
 if (profileResponse.status === 401) {
         clearAuthSession();
         router.replace('/login');
@@ -278,7 +297,12 @@ const avatarResponse = await fetch(`${API_URL}/profile/avatar`, {
           },
           body: avatarData,
         });
-const avatarPayload: UpdateProfileResponse = await avatarResponse.json().catch(() => ({}));
+const avatarPayload: UpdateProfileResponse = await readOptionalValidatedJson(
+          avatarResponse,
+          typedZodSchema<UpdateProfileResponse>(authResponseSchema),
+          {},
+          '/profile/avatar'
+        );
 if (avatarResponse.status === 401) {
           clearAuthSession();
           router.replace('/login');

@@ -1,6 +1,11 @@
 'use client';
 
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+  typedZodSchema,
+} from '@/lib/schemas';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -101,9 +106,12 @@ export function useAdminTutors() {
           return;
         }
 
-        const payload = await response
-          .json()
-          .catch(() => ({}));
+        const payload = await readOptionalValidatedJson(
+          response,
+          apiMessageResponseSchema,
+          {},
+          '/admin/tutors'
+        );
 
         if (!response.ok) {
           throw new Error(
@@ -239,9 +247,14 @@ export function useAdminTutors() {
         return;
       }
 
-      const payload = await response
-        .json()
-        .catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        typedZodSchema<{ message?: string; data?: TutorDetail }>(
+          apiMessageResponseSchema
+        ),
+        {},
+        '/admin/tutors'
+      );
 
       if (!response.ok) {
         throw new Error(
@@ -302,9 +315,12 @@ export function useAdminTutors() {
         return;
       }
 
-      const payload = await response
-        .json()
-        .catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/admin/tutors'
+      );
 
       if (!response.ok) {
         const firstError = payload?.errors

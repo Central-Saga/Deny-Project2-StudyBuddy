@@ -1,6 +1,13 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readErrorPayload,
+  readOptionalValidatedJson,
+  readValidatedJson,
+  subjectListResponseSchema,
+} from '@/lib/schemas';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   getApiPayload,
@@ -52,7 +59,11 @@ export function useFindBuddy() {
       return;
     }
     if (!response.ok) return;
-    const payload = await response.json();
+    const payload = await readValidatedJson(
+      response,
+      subjectListResponseSchema,
+      '/subjects'
+    );
     setSubjects(getApiPayload(payload, isSubjectDto));
   }, [router]);
   const fetchBuddies = useCallback(async () => {
@@ -98,14 +109,19 @@ export function useFindBuddy() {
         return;
       }
       if (!response.ok) {
-  const errorPayload = await response.json().catch(() => null);
+  const errorPayload = await readErrorPayload(response);
   throw new Error(
     response.status >= 500
       ? 'Server Study Buddy sedang bermasalah. Silakan coba lagi.'
       : getErrorMessage(errorPayload, 'Gagal mengambil data buddy.')
   );
 }
-const payload = await response.json().catch(() => null);
+const payload = await readOptionalValidatedJson(
+  response,
+  apiMessageResponseSchema,
+  null,
+  '/buddies'
+);
 if (!payload || typeof payload !== 'object') {
   throw new Error('Respons API Buddy tidak valid.');
 }
@@ -236,7 +252,12 @@ if (!payload || typeof payload !== 'object') {
           Authorization: `Bearer ${token}`,
         },
       });
-      const payload = await response.json().catch(() => ({}));
+      const payload = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/buddies/connect'
+      );
       if (response.status === 401) {
         clearAuthSession();
         router.replace('/login');
@@ -268,7 +289,11 @@ if (!payload || typeof payload !== 'object') {
         },
         cache: 'no-store',
       });
-      const payload = await response.json();
+      const payload = await readValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        '/buddies/detail'
+      );
       if (!response.ok) {
         throw new Error(getErrorMessage(payload, 'Gagal memuat profil buddy.'));
       }

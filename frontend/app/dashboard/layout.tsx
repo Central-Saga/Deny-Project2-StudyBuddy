@@ -15,6 +15,11 @@ import {
 
 
 import AvatarImage from '@/components/ui/AvatarImage';
+import {
+  authResponseSchema,
+  notificationListResponseSchema,
+  readValidatedJson,
+} from '@/lib/schemas';
 
 import Link from 'next/link';
 
@@ -510,9 +515,11 @@ export default function DashboardLayout({
 
 
 
-          const data =
-
-            await response.json();
+          const data = await readValidatedJson(
+            response,
+            authResponseSchema,
+            '/me'
+          );
 
 
 
@@ -828,9 +835,11 @@ export default function DashboardLayout({
 
 
 
-          const payload =
-
-            await response.json();
+          const payload = await readValidatedJson(
+            response,
+            notificationListResponseSchema,
+            '/notifications'
+          );
 
 
 

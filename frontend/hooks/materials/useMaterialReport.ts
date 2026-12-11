@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch as fetch } from '@/lib/api-fetch';
+import {
+  apiMessageResponseSchema,
+  readOptionalValidatedJson,
+} from '@/lib/schemas';
 import { API_URL, getAccessToken } from '@/lib/auth';
 import type { Material } from '@/components/materials/types';
 
@@ -77,7 +81,12 @@ export function useMaterialReport({
         router.push('/login');
         return;
       }
-      const result = await response.json().catch(() => ({}));
+      const result = await readOptionalValidatedJson(
+        response,
+        apiMessageResponseSchema,
+        {},
+        '/materials/reports'
+      );
       if (!response.ok) {
         if (response.status === 422 && result.errors) {
           const firstError = Object.values(result.errors)[0];

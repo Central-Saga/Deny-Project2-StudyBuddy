@@ -1,3 +1,11 @@
+import {
+  materialSchema,
+  studyGroupSchema,
+  studySessionSchema,
+  subjectSchema,
+  userSchema,
+} from '@/lib/schemas';
+
 export interface UserProfileDto {
   bio?: string | null;
   avatar_url?: string | null;
@@ -129,15 +137,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function isUserDto(value: unknown): value is UserDto {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.name === 'string' &&
-    typeof value.email === 'string' &&
-    (value.role === 'user' || value.role === 'admin') &&
-    (value.account_status === 'active' ||
-      value.account_status === 'suspended')
-  );
+  return userSchema.safeParse(value).success;
 }
 
 export function isBuddyDto(value: unknown): value is BuddyDto {
@@ -145,52 +145,21 @@ export function isBuddyDto(value: unknown): value is BuddyDto {
 }
 
 export function isSubjectDto(value: unknown): value is SubjectDto {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.name === 'string'
-  );
+  return subjectSchema.safeParse(value).success;
 }
 
 export function isStudyGroupDto(value: unknown): value is StudyGroupDto {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.name === 'string'
-  );
+  return studyGroupSchema.safeParse(value).success;
 }
 
 export function isStudySessionDto(
   value: unknown
 ): value is StudySessionDto {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.host_id === 'number' &&
-    (typeof value.study_group_id === 'number' ||
-      value.study_group_id === null) &&
-    (typeof value.subject_id === 'number' || value.subject_id === null) &&
-    typeof value.title === 'string' &&
-    typeof value.max_participants === 'number' &&
-    typeof value.scheduled_at === 'string' &&
-    typeof value.duration_minutes === 'number' &&
-    typeof value.status === 'string'
-  );
+  return studySessionSchema.safeParse(value).success;
 }
 
 export function isMaterialDto(value: unknown): value is MaterialDto {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.group_id === 'number' &&
-    typeof value.uploaded_by === 'number' &&
-    typeof value.title === 'string' &&
-    typeof value.file_path === 'string' &&
-    typeof value.file_type === 'string' &&
-    typeof value.file_size === 'number' &&
-    typeof value.created_at === 'string' &&
-    typeof value.updated_at === 'string'
-  );
+  return materialSchema.safeParse(value).success;
 }
 
 export function getApiPayload<T>(
@@ -226,7 +195,8 @@ export function getApiData<T>(
 export function parseUserDto(value: string): UserDto | null {
   try {
     const parsed: unknown = JSON.parse(value);
-    return isUserDto(parsed) ? parsed : null;
+    const result = userSchema.safeParse(parsed);
+    return result.success ? (result.data as UserDto) : null;
   } catch {
     return null;
   }
