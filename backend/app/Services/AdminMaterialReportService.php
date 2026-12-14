@@ -6,7 +6,6 @@ use App\Exceptions\MaterialException;
 use App\Models\MaterialReport;
 use App\Repositories\Contracts\MaterialRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AdminMaterialReportService
@@ -19,7 +18,8 @@ class AdminMaterialReportService
     ];
 
     public function __construct(
-        private readonly MaterialRepositoryInterface $materials
+        private readonly MaterialRepositoryInterface $materials,
+        private readonly PrivateFileService $privateFiles
     ) {}
 
     public function list(?string $status): Collection
@@ -97,9 +97,9 @@ class AdminMaterialReportService
             );
         }
 
-        $disk = Storage::disk('public');
+        $resolvedPath = $this->privateFiles->resolveDownloadPath($material->file_path);
 
-        if (! $material->file_path || ! $disk->exists($material->file_path)) {
+        if (! $resolvedPath) {
             throw new MaterialException(
                 'File material tidak ditemukan.',
                 404
@@ -113,7 +113,7 @@ class AdminMaterialReportService
         }
 
         return [
-            'path' => $disk->path($material->file_path),
+            'path' => $resolvedPath,
             'name' => $baseName.'.'.($material->file_type ?: 'file'),
         ];
     }
@@ -177,10 +177,7 @@ class AdminMaterialReportService
             );
         }
 
-        if (
-            ! $material->file_path ||
-            ! Storage::disk('public')->exists($material->file_path)
-        ) {
+        if (! $this->privateFiles->exists($material->file_path)) {
             throw new MaterialException(
                 'File material tidak tersedia sehingga material tidak dapat dipulihkan.',
                 422

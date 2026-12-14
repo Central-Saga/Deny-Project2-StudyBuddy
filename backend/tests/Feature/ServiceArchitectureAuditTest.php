@@ -220,6 +220,7 @@ class ServiceArchitectureAuditTest extends TestCase
 
     public function test_post_materials_and_notifications_read_all_support_idempotency_key(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
 
         $user = User::factory()->create();
