@@ -12,6 +12,8 @@ import {
 import {
   ModalOverlay,
 } from './parts';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, groupFormSchema } from '@/lib/schemas';
 import type { GroupsPageState } from '@/hooks/groups/useGroupsPage';
 
@@ -21,6 +23,8 @@ type Props = Pick<
   | 'submitting'
   | 'formError'
   | 'setFormError'
+  | 'formFieldErrors'
+  | 'setFormFieldErrors'
   | 'showFormModal'
   | 'setShowFormModal'
   | 'formMode'
@@ -34,6 +38,8 @@ export default function GroupFormModal({
   submitting,
   formError,
   setFormError,
+  formFieldErrors,
+  setFormFieldErrors,
   showFormModal,
   setShowFormModal,
   formMode,
@@ -41,15 +47,31 @@ export default function GroupFormModal({
   setGroupForm,
   handleSaveGroup,
 }: Props) {
+  const clearFieldError = (field: string) => {
+    setFormFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (submitting) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = groupFormSchema.safeParse(groupForm);
 
     if (!parsed.success) {
       event.preventDefault();
+      setFormFieldErrors(extractZodFieldErrors(parsed.error));
       setFormError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setFormFieldErrors({});
     setFormError(null);
     void handleSaveGroup(event);
   };
@@ -89,7 +111,7 @@ export default function GroupFormModal({
               className="space-y-5 p-5 sm:p-6"
             >
               {formError && (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5">
+                <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
                   <p className="text-xs leading-5 text-red-700">
                     {formError}
@@ -105,16 +127,24 @@ export default function GroupFormModal({
                   type="text"
                   required
                   maxLength={255}
+                  aria-invalid={Boolean(formFieldErrors.name)}
+                  aria-describedby={formFieldErrors.name ? 'group-name-error' : undefined}
                   value={groupForm.name}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('name');
                     setGroupForm((current) => ({
                       ...current,
                       name: event.target.value,
-                    }))
-                  }
+                    }));
+                  }}
                   placeholder="Contoh: Study Buddy Basis Data"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-4 ${
+                    formFieldErrors.name
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                  }`}
                 />
+                <FieldError id="group-name-error" field="name" message={formFieldErrors.name} />
               </div>
 
               <div>
@@ -123,14 +153,21 @@ export default function GroupFormModal({
                 </label>
                 <select
                   required
+                  aria-invalid={Boolean(formFieldErrors.subject_id)}
+                  aria-describedby={formFieldErrors.subject_id ? 'group-subject-error' : undefined}
                   value={groupForm.subject_id}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('subject_id');
                     setGroupForm((current) => ({
                       ...current,
                       subject_id: event.target.value,
-                    }))
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                    }));
+                  }}
+                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:bg-white focus:ring-4 ${
+                    formFieldErrors.subject_id
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                  }`}
                 >
                   <option value="">Pilih mata kuliah</option>
                   {subjects.map((subject) => (
@@ -141,6 +178,7 @@ export default function GroupFormModal({
                     </option>
                   ))}
                 </select>
+                <FieldError id="group-subject-error" field="subject_id" message={formFieldErrors.subject_id} />
               </div>
 
               <div>
@@ -149,16 +187,24 @@ export default function GroupFormModal({
                 </label>
                 <textarea
                   rows={4}
+                  aria-invalid={Boolean(formFieldErrors.description)}
+                  aria-describedby={formFieldErrors.description ? 'group-description-error' : undefined}
                   value={groupForm.description}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('description');
                     setGroupForm((current) => ({
                       ...current,
                       description: event.target.value,
-                    }))
-                  }
+                    }));
+                  }}
                   placeholder="Jelaskan tujuan belajar dan materi yang akan dibahas..."
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                  className={`w-full resize-none rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-4 ${
+                    formFieldErrors.description
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                  }`}
                 />
+                <FieldError id="group-description-error" field="description" message={formFieldErrors.description} />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -171,15 +217,23 @@ export default function GroupFormModal({
                     min={2}
                     max={100}
                     required
+                    aria-invalid={Boolean(formFieldErrors.max_members)}
+                    aria-describedby={formFieldErrors.max_members ? 'group-max-members-error' : undefined}
                     value={groupForm.max_members}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('max_members');
                       setGroupForm((current) => ({
                         ...current,
                         max_members: Number(event.target.value),
-                      }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                      }));
+                    }}
+                    className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:bg-white focus:ring-4 ${
+                      formFieldErrors.max_members
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                   />
+                  <FieldError id="group-max-members-error" field="max_members" message={formFieldErrors.max_members} />
                 </div>
 
                 <div>
@@ -230,6 +284,7 @@ export default function GroupFormModal({
                 <button
                   type="submit"
                   disabled={submitting || subjects.length === 0}
+                  aria-busy={submitting}
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? (

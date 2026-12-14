@@ -1,4 +1,5 @@
 import { FormEvent } from "react";
+import { parseApiError } from "@/lib/api";
 import { apiFetch, readPayload, defaultDateTime, toDateTimeLocal, emptyAvailability } from "@/components/tutoring/utils";
 import type { Availability, Tutor, TutoringRequestRow } from "@/components/tutoring/types";
 import type { TutoringState } from "./useTutoringState";
@@ -10,8 +11,10 @@ export function useTutoringActions(
   const {
     setTab,
     profile,
+    saving,
     setSaving,
     setError,
+    setFieldErrors,
     setSuccess,
     requestTutor,
     setRequestTutor,
@@ -39,6 +42,7 @@ export function useTutoringActions(
   function openRequest(tutor: Tutor) {
     setRequestTutor(tutor);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     setRequestForm({
@@ -54,10 +58,11 @@ export function useTutoringActions(
 
   async function submitRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!requestTutor) return;
+    if (saving || !requestTutor) return;
 
     setSaving(true);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     try {
@@ -76,9 +81,14 @@ export function useTutoringActions(
       const payload = await readPayload(response);
 
       if (!response.ok) {
-        throw new Error(
-          payload?.message || "Gagal mengirim request tutoring."
+        const parsed = parseApiError(
+          payload,
+          payload?.message || "Gagal mengirim request tutoring.",
+          response.status
         );
+        setFieldErrors(parsed.fieldErrors);
+        setError(parsed.message);
+        return;
       }
 
       setSuccess(
@@ -99,6 +109,7 @@ export function useTutoringActions(
 
   function openProfile() {
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     if (!profile) {
@@ -138,9 +149,11 @@ export function useTutoringActions(
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     setSaving(true);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     try {
@@ -162,9 +175,14 @@ export function useTutoringActions(
       const payload = await readPayload(response);
 
       if (!response.ok) {
-        throw new Error(
-          payload?.message || "Gagal menyimpan profil tutor."
+        const parsed = parseApiError(
+          payload,
+          payload?.message || "Gagal menyimpan profil tutor.",
+          response.status
         );
+        setFieldErrors(parsed.fieldErrors);
+        setError(parsed.message);
+        return;
       }
 
       setSuccess(payload?.message || "Profil tutor berhasil disimpan.");
@@ -269,6 +287,7 @@ export function useTutoringActions(
     setSessionRequest(row);
     setSessionMode(mode);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     setSessionForm({
@@ -283,10 +302,11 @@ export function useTutoringActions(
 
   async function submitSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!sessionRequest) return;
+    if (saving || !sessionRequest) return;
 
     setSaving(true);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     const sessionPayload = {
@@ -322,9 +342,14 @@ export function useTutoringActions(
       const payload = await readPayload(response);
 
       if (!response.ok) {
-        throw new Error(
-          payload?.message || "Gagal menyimpan detail sesi."
+        const parsed = parseApiError(
+          payload,
+          payload?.message || "Gagal menyimpan detail sesi.",
+          response.status
         );
+        setFieldErrors(parsed.fieldErrors);
+        setError(parsed.message);
+        return;
       }
 
       setSuccess(
@@ -375,6 +400,7 @@ export function useTutoringActions(
     if (row.status !== "completed" || row.review_id) return;
 
     setError("");
+    setFieldErrors({});
     setSuccess("");
     setReviewRequest(row);
     setReviewForm({ rating: 5, comment: "" });
@@ -382,10 +408,11 @@ export function useTutoringActions(
 
   async function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!reviewRequest) return;
+    if (saving || !reviewRequest) return;
 
     setSaving(true);
     setError("");
+    setFieldErrors({});
     setSuccess("");
 
     try {
@@ -403,9 +430,14 @@ export function useTutoringActions(
       const payload = await readPayload(response);
 
       if (!response.ok) {
-        throw new Error(
-          payload?.message || "Gagal mengirim review tutoring."
+        const parsed = parseApiError(
+          payload,
+          payload?.message || "Gagal mengirim review tutoring.",
+          response.status
         );
+        setFieldErrors(parsed.fieldErrors);
+        setError(parsed.message);
+        return;
       }
 
       setSuccess(payload?.message || "Review tutoring berhasil dikirim.");

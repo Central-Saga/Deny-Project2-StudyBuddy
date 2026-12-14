@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { FieldErrors } from "@/lib/api";
 import { defaultDateTime, emptyAvailability } from "@/components/tutoring/utils";
 import type { Subject, Availability, Tutor, TutorProfile, TutoringRequestRow, Tab, SessionForm, ReviewForm, TutorReviewItem } from "@/components/tutoring/types";
 
@@ -16,6 +17,7 @@ export function useTutoringState() {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [mainLoadError, setMainLoadError] = useState("");
   const [hasLoadedMainData, setHasLoadedMainData] = useState(false);
   const [success, setSuccess] = useState("");
@@ -99,6 +101,8 @@ export function useTutoringState() {
     setSaving,
     error,
     setError,
+    fieldErrors,
+    setFieldErrors,
     mainLoadError,
     setMainLoadError,
     hasLoadedMainData,

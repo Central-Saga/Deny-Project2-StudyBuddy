@@ -2,12 +2,16 @@
 
 import { useState, type FormEvent } from 'react';
 import { Loader2, Upload, X } from 'lucide-react';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors, type FieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, materialFormSchema } from '@/lib/schemas';
 import type { Material } from './types';
 
 interface MaterialFormModalProps {
   editingMaterial: Material | null;
   uploading: boolean;
+  formError?: string;
+  serverFieldErrors?: FieldErrors;
   formData: {
     title: string;
     subject: string;
@@ -25,6 +29,8 @@ interface MaterialFormModalProps {
 export default function MaterialFormModal({
   editingMaterial,
   uploading,
+  formError = '',
+  serverFieldErrors = {},
   formData,
   closeMaterialModal,
   handleSubmit,
@@ -32,8 +38,16 @@ export default function MaterialFormModal({
   handleFileChange,
 }: MaterialFormModalProps) {
   const [validationError, setValidationError] = useState('');
+  const [localFieldErrors, setLocalFieldErrors] = useState<FieldErrors>({});
+  const fieldErrors: FieldErrors = { ...serverFieldErrors, ...localFieldErrors };
+  const bannerError = validationError || formError;
 
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (uploading) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = materialFormSchema.safeParse({
       title: formData.title,
       subject: formData.subject,
@@ -44,10 +58,12 @@ export default function MaterialFormModal({
 
     if (!parsed.success) {
       event.preventDefault();
+      setLocalFieldErrors(extractZodFieldErrors(parsed.error));
       setValidationError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setLocalFieldErrors({});
     setValidationError('');
     handleSubmit(event);
   };
@@ -81,9 +97,9 @@ export default function MaterialFormModal({
           onSubmit={handleValidatedSubmit}
           className="space-y-4 p-5"
         >
-          {validationError && (
+          {bannerError && (
             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-              {validationError}
+              {bannerError}
             </p>
           )}
           {/* Title */}
@@ -99,11 +115,21 @@ export default function MaterialFormModal({
               type="text"
               name="title"
               required
+              aria-invalid={Boolean(fieldErrors.title)}
+              aria-describedby={fieldErrors.title ? 'material-title-error' : undefined}
               value={formData.title}
-              onChange={handleInputChange}
+              onChange={(event) => {
+                setLocalFieldErrors((prev) => ({ ...prev, title: '' }));
+                handleInputChange(event);
+              }}
               placeholder="Contoh: Rangkuman Basis Data"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:bg-white focus:ring-4 ${
+                fieldErrors.title
+                  ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                  : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+              }`}
             />
+            <FieldError id="material-title-error" field="title" message={fieldErrors.title} />
           </div>
 
           {/* Subject */}
@@ -119,11 +145,21 @@ export default function MaterialFormModal({
               type="text"
               name="subject"
               required
+              aria-invalid={Boolean(fieldErrors.subject)}
+              aria-describedby={fieldErrors.subject ? 'material-subject-error' : undefined}
               value={formData.subject}
-              onChange={handleInputChange}
+              onChange={(event) => {
+                setLocalFieldErrors((prev) => ({ ...prev, subject: '' }));
+                handleInputChange(event);
+              }}
               placeholder="Contoh: Pemrograman Web"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:bg-white focus:ring-4 ${
+                fieldErrors.subject
+                  ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                  : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+              }`}
             />
+            <FieldError id="material-subject-error" field="subject" message={fieldErrors.subject} />
           </div>
 
           {/* Description */}
@@ -135,11 +171,17 @@ export default function MaterialFormModal({
             <textarea
               name="description"
               rows={4}
+              aria-invalid={Boolean(fieldErrors.description)}
+              aria-describedby={fieldErrors.description ? 'material-description-error' : undefined}
               value={formData.description}
-              onChange={handleInputChange}
+              onChange={(event) => {
+                setLocalFieldErrors((prev) => ({ ...prev, description: '' }));
+                handleInputChange(event);
+              }}
               placeholder="Tuliskan ringkasan isi materi..."
               className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
+            <FieldError id="material-description-error" field="description" message={fieldErrors.description} />
           </div>
 
           {/* File */}
@@ -160,7 +202,12 @@ export default function MaterialFormModal({
                 type="file"
                 required={!editingMaterial}
                 disabled={uploading}
-                onChange={handleFileChange}
+                aria-invalid={Boolean(fieldErrors.file)}
+                aria-describedby={fieldErrors.file ? 'material-file-error' : undefined}
+                onChange={(event) => {
+                  setLocalFieldErrors((prev) => ({ ...prev, file: '' }));
+                  handleFileChange(event);
+                }}
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png"
                 className="absolute inset-0 cursor-pointer opacity-0"
               />
@@ -186,6 +233,7 @@ export default function MaterialFormModal({
                 Maksimal 10 MB
               </span>
             </div>
+            <FieldError id="material-file-error" field="file" message={fieldErrors.file} />
           </div>
 
           {/* Modal Footer */}
@@ -202,6 +250,7 @@ export default function MaterialFormModal({
             <button
               type="submit"
               disabled={uploading}
+              aria-busy={uploading}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {uploading && (

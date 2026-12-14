@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, parseApiError, type FieldErrors } from '@/lib/api';
 import {
   apiMessageWithErrorsSchema,
   readValidatedJson,
@@ -34,6 +34,7 @@ export function useGroupForm({
 }: Params) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formFieldErrors, setFormFieldErrors] = useState<FieldErrors>({});
 
   const [showFormModal, setShowFormModal] = useState(false);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
@@ -46,6 +47,7 @@ export function useGroupForm({
     setFormMode('create');
     setEditingGroup(null);
     setFormError(null);
+    setFormFieldErrors({});
     setGroupForm({
       ...emptyGroupForm,
       subject_id:
@@ -60,6 +62,7 @@ export function useGroupForm({
     setFormMode('edit');
     setEditingGroup(group);
     setFormError(null);
+    setFormFieldErrors({});
     setGroupForm({
       name: group.name,
       subject_id: group.subject_id
@@ -77,6 +80,9 @@ export function useGroupForm({
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    if (submitting) {
+      return;
+    }
 
     const token = getStoredToken();
 
@@ -105,6 +111,7 @@ export function useGroupForm({
 
     setSubmitting(true);
     setFormError(null);
+    setFormFieldErrors({});
     setErrorMsg(null);
 
     try {
@@ -118,7 +125,8 @@ export function useGroupForm({
           method: isEditing ? 'PUT' : 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',          },
+            Accept: 'application/json',
+          },
           body: JSON.stringify({
             name: groupForm.name.trim(),
             subject_id: Number(groupForm.subject_id),
@@ -142,14 +150,19 @@ export function useGroupForm({
       );
 
       if (!response.ok) {
-        throw new Error(
+        const parsed = parseApiError(
+          payload,
           getErrorMessage(
             payload,
             isEditing
               ? 'Gagal memperbarui grup.'
               : 'Gagal membuat grup.'
-          )
+          ),
+          response.status
         );
+        setFormFieldErrors(parsed.fieldErrors);
+        setFormError(parsed.message);
+        return;
       }
 
       setShowFormModal(false);
@@ -180,6 +193,8 @@ export function useGroupForm({
     submitting,
     formError,
     setFormError,
+    formFieldErrors,
+    setFormFieldErrors,
     showFormModal,
     setShowFormModal,
     formMode,

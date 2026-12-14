@@ -8,6 +8,8 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors, type FieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, quizFormSchema } from '@/lib/schemas';
 import type { QuestionDraft, Quiz, QuizForm } from './types';
 import { newQuestion } from './utils';
@@ -20,6 +22,9 @@ type QuizFormModalProps = {
   draftQuestions: QuestionDraft[];
   setDraftQuestions: Dispatch<SetStateAction<QuestionDraft[]>>;
   savingQuiz: boolean;
+  formError?: string;
+  serverFieldErrors?: FieldErrors;
+  setServerFieldErrors?: Dispatch<SetStateAction<FieldErrors>>;
   setFormOpen: (open: boolean) => void;
   saveQuiz: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   updateQuestion: (index: number, patch: Partial<QuestionDraft>) => void;
@@ -40,6 +45,9 @@ export default function QuizFormModal({
   draftQuestions,
   setDraftQuestions,
   savingQuiz,
+  formError = '',
+  serverFieldErrors = {},
+  setServerFieldErrors,
   setFormOpen,
   saveQuiz,
   updateQuestion,
@@ -48,8 +56,31 @@ export default function QuizFormModal({
   changeQuestionType,
 }: QuizFormModalProps) {
   const [validationError, setValidationError] = useState('');
+  const [localFieldErrors, setLocalFieldErrors] = useState<FieldErrors>({});
+  const fieldErrors: FieldErrors = { ...serverFieldErrors, ...localFieldErrors };
+  const bannerError = validationError || formError;
+
+  const clearFieldError = (field: string) => {
+    setLocalFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    setServerFieldErrors?.((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (savingQuiz) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = quizFormSchema.safeParse({
       title: form.title,
       duration_minutes: form.duration_minutes,
@@ -60,10 +91,12 @@ export default function QuizFormModal({
 
     if (!parsed.success) {
       event.preventDefault();
+      setLocalFieldErrors(extractZodFieldErrors(parsed.error));
       setValidationError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setLocalFieldErrors({});
     setValidationError('');
     void saveQuiz(event);
   };
@@ -89,9 +122,9 @@ export default function QuizFormModal({
           </button>
         </div>
         <form onSubmit={handleValidatedSubmit} className="space-y-5 p-5 sm:p-6">
-          {validationError && (
+          {bannerError && (
             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
-              {validationError}
+              {bannerError}
             </p>
           )}
           {editingQuiz && (editingQuiz.attempt_count ?? 0) > 0 && (
@@ -111,17 +144,29 @@ export default function QuizFormModal({
               <label className="mb-1.5 block text-xs font-bold text-slate-600">Judul kuis</label>
               <input
                 required
+                aria-invalid={Boolean(fieldErrors.title)}
+                aria-describedby={fieldErrors.title ? 'quiz-title-error' : undefined}
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] placeholder:text-slate-400 outline-none focus:border-blue-400 focus:bg-white"
+                onChange={(e) => {
+                  clearFieldError('title');
+                  setForm({ ...form, title: e.target.value });
+                }}
+                className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] placeholder:text-slate-400 outline-none focus:bg-white ${
+                  fieldErrors.title ? 'border-red-500 focus:border-red-500' : 'border-slate-200 focus:border-blue-400'
+                }`}
                 placeholder="Contoh: Quiz Basis Data"
               />
+              <FieldError id="quiz-title-error" field="title" message={fieldErrors.title} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600">Mata kuliah</label>
               <select
+                aria-invalid={Boolean(fieldErrors.subject_id)}
                 value={form.subject_id}
-                onChange={(e) => setForm({ ...form, subject_id: e.target.value })}
+                onChange={(e) => {
+                  clearFieldError('subject_id');
+                  setForm({ ...form, subject_id: e.target.value });
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none"
               >
                 <option value="">Umum</option>
@@ -131,30 +176,44 @@ export default function QuizFormModal({
                   </option>
                 ))}
               </select>
+              <FieldError field="subject_id" message={fieldErrors.subject_id} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600">Durasi (menit)</label>
               <input
                 type="number"
                 min="1"
+                aria-invalid={Boolean(fieldErrors.duration_minutes)}
+                aria-describedby={fieldErrors.duration_minutes ? 'quiz-duration-error' : undefined}
                 value={form.duration_minutes}
-                onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none"
+                onChange={(e) => {
+                  clearFieldError('duration_minutes');
+                  setForm({ ...form, duration_minutes: e.target.value });
+                }}
+                className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none ${
+                  fieldErrors.duration_minutes ? 'border-red-500' : 'border-slate-200'
+                }`}
               />
+              <FieldError id="quiz-duration-error" field="duration_minutes" message={fieldErrors.duration_minutes} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600">
                 Maksimal percobaan
               </label>
               <select
+                aria-invalid={Boolean(fieldErrors.max_attempts)}
                 value={form.max_attempts}
-                onChange={(e) => setForm({ ...form, max_attempts: e.target.value })}
+                onChange={(e) => {
+                  clearFieldError('max_attempts');
+                  setForm({ ...form, max_attempts: e.target.value });
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none"
               >
                 <option value="1">1 kali</option>
                 <option value="3">3 kali</option>
                 <option value="unlimited">Tidak terbatas</option>
               </select>
+              <FieldError field="max_attempts" message={fieldErrors.max_attempts} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600">Nilai lulus (%)</label>
@@ -162,21 +221,35 @@ export default function QuizFormModal({
                 type="number"
                 min="0"
                 max="100"
+                aria-invalid={Boolean(fieldErrors.pass_score)}
+                aria-describedby={fieldErrors.pass_score ? 'quiz-pass-score-error' : undefined}
                 value={form.pass_score}
-                onChange={(e) => setForm({ ...form, pass_score: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none"
+                onChange={(e) => {
+                  clearFieldError('pass_score');
+                  setForm({ ...form, pass_score: e.target.value });
+                }}
+                className={`w-full rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none ${
+                  fieldErrors.pass_score ? 'border-red-500' : 'border-slate-200'
+                }`}
               />
+              <FieldError id="quiz-pass-score-error" field="pass_score" message={fieldErrors.pass_score} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600">Deskripsi</label>
               <input
+                aria-invalid={Boolean(fieldErrors.description)}
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) => {
+                  clearFieldError('description');
+                  setForm({ ...form, description: e.target.value });
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 [color-scheme:light] outline-none"
                 placeholder="Opsional"
               />
+              <FieldError field="description" message={fieldErrors.description} />
             </div>
           </div>
+          <FieldError field="questions" message={fieldErrors.questions ?? fieldErrors.questions_count} />
           {(!editingQuiz || (editingQuiz.attempt_count ?? 0) === 0) && (
             <>
               <div className="space-y-4">
@@ -277,6 +350,7 @@ export default function QuizFormModal({
           <div className="flex justify-end border-t border-slate-100 pt-5">
             <button
               disabled={savingQuiz}
+              aria-busy={savingQuiz}
               type="submit"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-60"
             >

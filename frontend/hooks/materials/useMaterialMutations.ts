@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, parseApiError, type FieldErrors } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readErrorPayload,
@@ -28,6 +28,8 @@ export function useMaterialMutations({
   const router = useRouter();
 
   const [uploading, setUploading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [formFieldErrors, setFormFieldErrors] = useState<FieldErrors>({});
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -53,6 +55,8 @@ export function useMaterialMutations({
       description: '',
       file: null,
     });
+    setFormError('');
+    setFormFieldErrors({});
   };
 
   const openCreateModal = () => {
@@ -93,6 +97,12 @@ export function useMaterialMutations({
       ...previous,
       [name]: value,
     }));
+    setFormFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
   };
 
   const handleFileChange = (
@@ -106,7 +116,11 @@ export function useMaterialMutations({
 
     // Sama dengan validasi backend: maksimal 10 MB
     if (selectedFile.size > 10 * 1024 * 1024) {
-      alert('Ukuran file maksimal 10 MB.');
+      setFormFieldErrors((prev) => ({
+        ...prev,
+        file: 'Ukuran file maksimal 10 MB.',
+      }));
+      setFormError('Ukuran file maksimal 10 MB.');
       event.target.value = '';
       return;
     }
@@ -115,25 +129,37 @@ export function useMaterialMutations({
       ...previous,
       file: selectedFile,
     }));
+    setFormFieldErrors((prev) => {
+      if (!prev.file) return prev;
+      const next = { ...prev };
+      delete next.file;
+      return next;
+    });
   };
 
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    if (uploading) {
+      return;
+    }
 
     if (!formData.title.trim()) {
-      alert('Judul materi wajib diisi.');
+      setFormFieldErrors({ title: 'Judul materi wajib diisi.' });
+      setFormError('Judul materi wajib diisi.');
       return;
     }
 
     if (!formData.subject.trim()) {
-      alert('Mata kuliah wajib diisi.');
+      setFormFieldErrors({ subject: 'Mata kuliah wajib diisi.' });
+      setFormError('Mata kuliah wajib diisi.');
       return;
     }
 
     if (!editingMaterial && !formData.file) {
-      alert('Silakan pilih file materi terlebih dahulu.');
+      setFormFieldErrors({ file: 'Silakan pilih file materi terlebih dahulu.' });
+      setFormError('Silakan pilih file materi terlebih dahulu.');
       return;
     }
 
@@ -145,6 +171,8 @@ export function useMaterialMutations({
     }
 
     setUploading(true);
+    setFormError('');
+    setFormFieldErrors({});
     setError('');
 
     try {
@@ -190,20 +218,14 @@ export function useMaterialMutations({
       );
 
       if (!response.ok) {
-        if (response.status === 422 && result.errors) {
-          const firstError = Object.values(result.errors)[0];
-
-          if (
-            Array.isArray(firstError) &&
-            firstError.length > 0
-          ) {
-            throw new Error(String(firstError[0]));
-          }
-        }
-
-        throw new Error(
-          result.message || 'Gagal mengunggah materi.'
+        const parsed = parseApiError(
+          result,
+          result.message || 'Gagal mengunggah materi.',
+          response.status
         );
+        setFormFieldErrors(parsed.fieldErrors);
+        setFormError(parsed.message);
+        return;
       }
 
       const successMessage = editingMaterial
@@ -220,7 +242,7 @@ export function useMaterialMutations({
     } catch (err) {
       console.error('Gagal upload materi:', err);
 
-      alert(
+      setFormError(
         err instanceof Error
           ? err.message
           : 'Gagal mengunggah materi.'
@@ -374,6 +396,9 @@ export function useMaterialMutations({
 
   return {
     uploading,
+    formError,
+    formFieldErrors,
+    setFormFieldErrors,
     downloadingId,
     deletingId,
     isModalOpen,

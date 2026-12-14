@@ -41,6 +41,8 @@ export default function MaterialsClient() {
     reporting,
     reportError,
     setReportError,
+    reportFieldErrors,
+    setReportFieldErrors,
     openReportModal,
     closeReportModal,
     handleReportSubmit,
@@ -48,6 +50,8 @@ export default function MaterialsClient() {
 
   const {
     uploading,
+    formError,
+    formFieldErrors,
     downloadingId,
     deletingId,
     isModalOpen,
@@ -132,8 +136,10 @@ export default function MaterialsClient() {
           reporting={reporting}
           reportReason={reportReason}
           reportError={reportError}
+          reportFieldErrors={reportFieldErrors}
           setReportReason={setReportReason}
           setReportError={setReportError}
+          setReportFieldErrors={setReportFieldErrors}
           closeReportModal={closeReportModal}
           handleReportSubmit={handleReportSubmit}
         />
@@ -143,6 +149,8 @@ export default function MaterialsClient() {
         <MaterialFormModal
           editingMaterial={editingMaterial}
           uploading={uploading}
+          formError={formError}
+          serverFieldErrors={formFieldErrors}
           formData={formData}
           closeMaterialModal={closeMaterialModal}
           handleSubmit={handleSubmit}

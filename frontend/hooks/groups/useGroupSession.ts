@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, parseApiError, type FieldErrors } from '@/lib/api';
 import {
   apiMessageWithErrorsSchema,
   readValidatedJson,
@@ -40,6 +40,7 @@ export function useGroupSession({
   );
   const [savingSession, setSavingSession] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [sessionFieldErrors, setSessionFieldErrors] = useState<FieldErrors>({});
 
   const openSessionModal = (group: Group) => {
     if (currentUserId !== group.creator_id) {
@@ -49,6 +50,7 @@ export function useGroupSession({
 
     setSessionGroup(group);
     setSessionError(null);
+    setSessionFieldErrors({});
     setSessionForm({
       ...emptySessionForm,
       date: getLocalDateValue(),
@@ -62,6 +64,9 @@ export function useGroupSession({
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    if (savingSession) {
+      return;
+    }
 
     const token = getStoredToken();
 
@@ -92,6 +97,7 @@ export function useGroupSession({
 
     setSavingSession(true);
     setSessionError(null);
+    setSessionFieldErrors({});
     setErrorMsg(null);
 
     try {
@@ -99,7 +105,8 @@ export function useGroupSession({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',        },
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           study_group_id: sessionGroup.id,
           title: sessionForm.title.trim(),
@@ -123,9 +130,14 @@ export function useGroupSession({
       );
 
       if (!response.ok) {
-        throw new Error(
-          getErrorMessage(payload, 'Gagal membuat sesi belajar.')
+        const parsed = parseApiError(
+          payload,
+          getErrorMessage(payload, 'Gagal membuat sesi belajar.'),
+          response.status
         );
+        setSessionFieldErrors(parsed.fieldErrors);
+        setSessionError(parsed.message);
+        return;
       }
 
       setShowSessionModal(false);
@@ -133,7 +145,7 @@ export function useGroupSession({
       setSessionForm(emptySessionForm);
       showSuccess(
         payload.message ||
-          'Sesi belajar berhasil dibuat. Lihat jadwal pada menu Kalender.'
+        'Sesi belajar berhasil dibuat. Lihat jadwal pada menu Kalender.'
       );
     } catch (error) {
       console.error('Gagal membuat sesi belajar:', error);
@@ -157,6 +169,8 @@ export function useGroupSession({
     savingSession,
     sessionError,
     setSessionError,
+    sessionFieldErrors,
+    setSessionFieldErrors,
     openSessionModal,
     handleCreateSession,
   };
