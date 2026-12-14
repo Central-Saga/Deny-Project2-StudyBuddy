@@ -21,6 +21,7 @@ class RequestContextLoggingMiddleware
 
         Log::withContext([
             'request_id' => $requestId,
+            'ip' => $request->ip(),
             'method' => $request->method(),
             'path' => $request->path(),
         ]);
