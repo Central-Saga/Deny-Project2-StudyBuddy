@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\DTOs\AdminTutorFilterDTO;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexAdminTutorsRequest;
+use App\Http\Requests\Admin\UpdateTutorVerificationRequest;
 use App\Models\TutorProfile;
 use App\Services\AdminTutorService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminTutorController extends Controller
 {
@@ -17,13 +17,9 @@ class AdminTutorController extends Controller
     /**
      * Daftar seluruh tutor.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminTutorsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'verification' => ['nullable', Rule::in(['verified', 'unverified'])],
-            'status' => ['nullable', Rule::in(['active', 'inactive'])],
-        ]);
+        $validated = $request->validated();
 
         return response()->json([
             'message' => 'Daftar tutor berhasil diambil.',
@@ -52,12 +48,10 @@ class AdminTutorController extends Controller
      * Verify / Unverify tutor.
      */
     public function updateVerification(
-        Request $request,
+        UpdateTutorVerificationRequest $request,
         TutorProfile $tutorProfile
     ): JsonResponse {
-        $validated = $request->validate([
-            'is_verified' => ['required', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $verified = (bool) $validated['is_verified'];
 

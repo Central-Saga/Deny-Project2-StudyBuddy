@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SaveTutorProfileRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class SaveTutorProfileRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
@@ -20,7 +21,11 @@ class SaveTutorProfileRequest extends FormRequest
             'bio' => ['nullable', 'string', 'max:5000'],
             'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'subject_ids' => ['required', 'array', 'min:1'],
-            'subject_ids.*' => ['integer', 'distinct', 'exists:subjects,id'],
+            'subject_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('subjects', 'id')->where(fn ($query) => $query->whereNotNull('name')),
+            ],
             'format_online' => ['required', 'boolean'],
             'format_offline' => ['required', 'boolean'],
             'availability' => ['required', 'array', 'min:1'],

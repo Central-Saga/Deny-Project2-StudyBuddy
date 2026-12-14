@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\DTOs\AdminUserFilterDTO;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexAdminUsersRequest;
+use App\Http\Requests\Admin\UpdateAdminUserStatusRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AdminUserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
@@ -17,13 +18,9 @@ class AdminUserController extends Controller
         private readonly AdminUserService $adminUserService
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminUsersRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
-            'search' => ['nullable', 'string', 'max:100'],
-            'per_page' => ['nullable', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         $paginator = $this->adminUserService->list(AdminUserFilterDTO::fromArray($validated));
 
@@ -55,7 +52,7 @@ class AdminUserController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, User $user): JsonResponse
+    public function updateStatus(UpdateAdminUserStatusRequest $request, User $user): JsonResponse
     {
         if ($user->role !== User::ROLE_USER) {
             return response()->json([
@@ -63,9 +60,7 @@ class AdminUserController extends Controller
             ], 403);
         }
 
-        $validated = $request->validate([
-            'account_status' => ['required', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
-        ]);
+        $validated = $request->validated();
 
         $updatedUser = $this->adminUserService->updateStatus($user, (string) $validated['account_status']);
 

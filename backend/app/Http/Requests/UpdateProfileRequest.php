@@ -43,7 +43,7 @@ class UpdateProfileRequest extends FormRequest
             'subject_ids.*' => [
                 'integer',
                 'distinct',
-                'exists:subjects,id',
+                Rule::exists('subjects', 'id')->where(fn ($query) => $query->whereNotNull('name')),
             ],
 
             'availabilities' => ['nullable', 'array'],

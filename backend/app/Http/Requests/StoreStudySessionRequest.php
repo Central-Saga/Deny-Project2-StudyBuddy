@@ -18,7 +18,7 @@ class StoreStudySessionRequest extends FormRequest
             'study_group_id' => [
                 'required',
                 Rule::exists('study_groups', 'id')
-                    ->whereNull('deleted_at'),
+                    ->where(fn ($query) => $query->whereNull('deleted_at')),
             ],
             'title' => [
                 'required',

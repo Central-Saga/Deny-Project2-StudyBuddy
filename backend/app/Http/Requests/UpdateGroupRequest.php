@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateGroupRequest extends FormRequest
 {
@@ -27,7 +28,7 @@ class UpdateGroupRequest extends FormRequest
             'subject_id' => [
                 'sometimes',
                 'required',
-                'exists:subjects,id',
+                Rule::exists('subjects', 'id')->where(fn ($query) => $query->whereNotNull('name')),
             ],
 
             'description' => [
