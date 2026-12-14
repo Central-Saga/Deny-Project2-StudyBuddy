@@ -2,15 +2,19 @@
 
 namespace App\Services;
 
+use App\DTOs\AuditEventDTO;
+use App\Models\User;
 use App\Repositories\Contracts\QuizRepositoryInterface;
 use App\Services\Quiz\AdminQuizPresenter;
 use App\Services\Quiz\ServiceResult;
+use Illuminate\Support\Facades\Auth;
 
 class AdminQuizService
 {
     public function __construct(
         private QuizRepositoryInterface $quizzes,
-        private AdminQuizPresenter $presenter
+        private AdminQuizPresenter $presenter,
+        private readonly ?AuditTrailService $auditTrail = null
     ) {}
 
     public function list(?string $search, ?string $status): ServiceResult
@@ -82,6 +86,18 @@ class AdminQuizService
             'updated_at' => now(),
         ]);
 
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: 'quiz_disabled',
+            description: 'Admin menonaktifkan kuis melalui moderasi.',
+            causer: $actor instanceof User ? $actor : null,
+            properties: [
+                'quiz_id' => $quizId,
+                'reason' => trim($reason),
+            ],
+        ));
+
         return new ServiceResult([
             'message' => 'Kuis berhasil dinonaktifkan oleh administrator.',
             'data' => [
@@ -116,6 +132,18 @@ class AdminQuizService
             'admin_disabled_was_published' => null,
             'updated_at' => now(),
         ]);
+
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: 'quiz_restored',
+            description: 'Admin memulihkan moderasi kuis.',
+            causer: $actor instanceof User ? $actor : null,
+            properties: [
+                'quiz_id' => $quizId,
+                'is_published' => $restorePublishedStatus,
+            ],
+        ));
 
         return new ServiceResult([
             'message' => 'Moderasi kuis berhasil dipulihkan.',

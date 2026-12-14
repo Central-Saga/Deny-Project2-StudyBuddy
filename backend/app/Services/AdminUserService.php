@@ -3,12 +3,18 @@
 namespace App\Services;
 
 use App\DTOs\AdminUserFilterDTO;
+use App\DTOs\AuditEventDTO;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class AdminUserService
 {
+    public function __construct(
+        private readonly ?AuditTrailService $auditTrail = null
+    ) {}
+
     public function list(AdminUserFilterDTO $filters): LengthAwarePaginator
     {
         return User::query()
@@ -51,6 +57,8 @@ class AdminUserService
 
     public function updateStatus(User $user, string $accountStatus): User
     {
+        $previousStatus = $user->account_status;
+
         DB::transaction(function () use ($user, $accountStatus) {
             $user->account_status = $accountStatus;
             $user->save();
@@ -59,6 +67,19 @@ class AdminUserService
                 $user->tokens()->delete();
             }
         });
+
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: 'user_status_updated',
+            description: 'Admin memperbarui status akun pengguna.',
+            subject: $user,
+            causer: $actor instanceof User ? $actor : null,
+            properties: [
+                'previous_status' => $previousStatus,
+                'new_status' => $accountStatus,
+            ],
+        ));
 
         return $this->loadDetail($user);
     }

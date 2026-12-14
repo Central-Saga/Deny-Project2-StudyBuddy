@@ -5,6 +5,7 @@ use App\Http\Middleware\ActiveAccountMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AttachAuthCookieMiddleware;
 use App\Http\Middleware\EnforceIdempotencyKeyMiddleware;
+use App\Http\Middleware\RequestContextLoggingMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,9 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
-        health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(RequestContextLoggingMiddleware::class);
         $middleware->append(SecurityHeadersMiddleware::class);
 
         $middleware->encryptCookies(except: [

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AuditEventDTO;
 use App\DTOs\LoginUserDTO;
 use App\DTOs\RegisterUserDTO;
 use App\Models\Profile;
@@ -12,6 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    public function __construct(
+        private readonly ?AuditTrailService $auditTrail = null
+    ) {}
+
     /**
      * @return array{user: User, token: string, expiration: int}
      */
@@ -40,6 +45,15 @@ class AuthService
                 'userSubjects.subject',
                 'availabilities',
             ]);
+
+            $this->audit()->record(new AuditEventDTO(
+                logName: 'auth',
+                event: 'registered',
+                description: 'Pengguna baru mendaftar akun.',
+                subject: $user,
+                causer: $user,
+                properties: ['email' => $user->email, 'role' => $user->role],
+            ));
 
             return [
                 'user' => $user,
@@ -85,6 +99,15 @@ class AuthService
                 'availabilities',
             ]);
 
+            $this->audit()->record(new AuditEventDTO(
+                logName: 'auth',
+                event: 'logged_in',
+                description: 'Pengguna berhasil masuk ke sistem.',
+                subject: $user,
+                causer: $user,
+                properties: ['email' => $user->email, 'role' => $user->role],
+            ));
+
             return [
                 'suspended' => false,
                 'user' => $user,
@@ -108,5 +131,21 @@ class AuthService
     public function logout(?User $user): void
     {
         $user?->currentAccessToken()?->delete();
+
+        if ($user !== null) {
+            $this->audit()->record(new AuditEventDTO(
+                logName: 'auth',
+                event: 'logged_out',
+                description: 'Pengguna keluar dari sistem.',
+                subject: $user,
+                causer: $user,
+                properties: ['email' => $user->email],
+            ));
+        }
+    }
+
+    private function audit(): AuditTrailService
+    {
+        return $this->auditTrail ?? app(AuditTrailService::class);
     }
 }

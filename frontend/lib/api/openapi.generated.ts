@@ -204,6 +204,8 @@ export interface OpenApiSchemas {
 }
 
 export interface OpenApiPaths {
+  '/api/v1/health': 'GET';
+  '/api/v1/health/ready': 'GET';
   '/api/v1/register': 'POST';
   '/api/v1/login': 'POST';
   '/api/v1/me': 'GET';
