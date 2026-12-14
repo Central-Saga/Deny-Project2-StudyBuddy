@@ -19,4 +19,4 @@ fi
 php artisan migrate --force
 
 # Jalankan Laravel sebagai proses utama container.
-exec php artisan serve --host=0.0.0.0 --port=8000
+exec php -d expose_php=0 artisan serve --host=0.0.0.0 --port=8000

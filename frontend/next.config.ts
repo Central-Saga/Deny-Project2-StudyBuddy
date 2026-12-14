@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildContentSecurityPolicy } from "./lib/security/csp";
 
 const backendInternalUrl = (
   process.env.BACKEND_INTERNAL_URL || "http://backend:8000"
@@ -10,6 +11,7 @@ const backendOrigin = new URL(
 );
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
@@ -47,6 +49,15 @@ const nextConfig: NextConfig = {
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: buildContentSecurityPolicy(),
           },
         ],
       },

@@ -29,8 +29,10 @@ WORKDIR /var/www
 
 COPY . .
 
+COPY docker/php/security.ini /usr/local/etc/php/conf.d/99-security.ini
+
 RUN composer install --no-interaction --optimize-autoloader
 
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["php", "-d", "expose_php=0", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
