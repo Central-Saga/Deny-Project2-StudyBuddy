@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\DisableAdminQuizRequest;
+use App\Http\Requests\Admin\IndexAdminQuizzesRequest;
 use App\Services\AdminQuizService;
 use App\Services\Quiz\ServiceResult;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminQuizController extends Controller
 {
@@ -16,15 +17,9 @@ class AdminQuizController extends Controller
     /**
      * Daftar semua kuis untuk administrator.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminQuizzesRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'status' => [
-                'nullable',
-                Rule::in(['published', 'unpublished', 'admin_disabled']),
-            ],
-        ]);
+        $validated = $request->validated();
 
         return $this->respond(
             $this->adminQuizService->list(
@@ -49,11 +44,9 @@ class AdminQuizController extends Controller
      * Status publish sebelumnya disimpan agar restore
      * dapat mengembalikan kondisi awal.
      */
-    public function disable(Request $request, int $quiz): JsonResponse
+    public function disable(DisableAdminQuizRequest $request, int $quiz): JsonResponse
     {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'min:10', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         return $this->respond(
             $this->adminQuizService->disable($quiz, (int) $request->user()->id, $validated['reason'])

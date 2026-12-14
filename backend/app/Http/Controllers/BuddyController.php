@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\DTOs\BuddySearchDTO;
 use App\Exceptions\BuddyException;
+use App\Http\Requests\SearchBuddiesRequest;
 use App\Http\Resources\BuddyConnectionResource;
 use App\Http\Resources\BuddyUserResource;
 use App\Models\BuddyConnection;
@@ -15,36 +16,9 @@ class BuddyController extends Controller
 {
     public function __construct(private readonly BuddyService $service) {}
 
-    public function index(Request $request)
+    public function index(SearchBuddiesRequest $request)
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-            'course' => ['nullable', 'string', 'max:255'],
-            'subject_ids' => ['nullable', 'array'],
-            'subject_ids.*' => ['integer', 'distinct', 'exists:subjects,id'],
-            'learning_styles' => ['nullable', 'array'],
-            'learning_styles.*' => [
-                'string',
-                'in:Visual,Diskusi,Membaca Mandiri,Praktik Soal',
-            ],
-            'day_of_week' => [
-                'nullable',
-                'integer',
-                'between:0,6',
-                'required_with:start_time,end_time',
-            ],
-            'start_time' => [
-                'nullable',
-                'date_format:H:i',
-                'required_with:day_of_week,end_time',
-            ],
-            'end_time' => [
-                'nullable',
-                'date_format:H:i',
-                'after:start_time',
-                'required_with:day_of_week,start_time',
-            ],
-        ]);
+        $validated = $request->validated();
 
         return $this->service->index(
             $request->user(),

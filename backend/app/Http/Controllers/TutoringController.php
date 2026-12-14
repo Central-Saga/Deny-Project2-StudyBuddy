@@ -7,7 +7,11 @@ use App\DTOs\TutorFilterDTO;
 use App\DTOs\TutoringSessionDTO;
 use App\DTOs\UpsertTutorProfileDTO;
 use App\Http\Requests\SaveTutorProfileRequest;
+use App\Http\Requests\SearchTutorsRequest;
 use App\Http\Requests\StoreTutoringRequest;
+use App\Http\Requests\UpdateTutoringRequestStatusRequest;
+use App\Http\Requests\UpdateTutoringSessionRequest;
+use App\Http\Requests\UpdateTutorProfileStatusRequest;
 use App\Services\Tutoring\TutoringException;
 use App\Services\TutoringService;
 use Illuminate\Http\JsonResponse;
@@ -17,17 +21,10 @@ class TutoringController extends Controller
 {
     public function __construct(private readonly TutoringService $service) {}
 
-    public function tutors(Request $request): JsonResponse
+    public function tutors(SearchTutorsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
-            'format' => ['nullable', 'in:online,offline'],
-            'day_of_week' => ['nullable', 'integer', 'min:0', 'max:6', 'required_with:time'],
-            'time' => ['nullable', 'date_format:H:i'],
-        ]);
-
         return response()->json(
-            $this->service->listTutors($request->user()->id, TutorFilterDTO::fromArray($validated))
+            $this->service->listTutors($request->user()->id, TutorFilterDTO::fromArray($request->validated()))
         );
     }
 
@@ -53,9 +50,9 @@ class TutoringController extends Controller
         ]);
     }
 
-    public function updateProfileStatus(Request $request): JsonResponse
+    public function updateProfileStatus(UpdateTutorProfileStatusRequest $request): JsonResponse
     {
-        $validated = $request->validate(['status' => ['required', 'in:active,inactive']]);
+        $validated = $request->validated();
 
         try {
             $this->service->updateProfileStatus($request->user()->id, $validated['status']);
@@ -93,16 +90,16 @@ class TutoringController extends Controller
         ], 201);
     }
 
-    public function updateStatus(int $id, Request $request): JsonResponse
+    public function updateStatus(int $id, UpdateTutoringRequestStatusRequest $request): JsonResponse
     {
-        $validated = $request->validate(['status' => ['required', 'in:accepted,rejected,completed,cancelled']]);
+        $validated = $request->validated();
 
         try {
             $data = $this->service->updateStatus(
                 $id,
                 $request->user()->id,
                 $validated['status'],
-                fn () => $this->validatedSession($request)
+                fn () => TutoringSessionDTO::fromArray($validated)
             );
         } catch (TutoringException $e) {
             return $this->error($e);
@@ -111,31 +108,21 @@ class TutoringController extends Controller
         return response()->json(['message' => 'Status tutoring berhasil diperbarui.', 'data' => $data]);
     }
 
-    public function updateSession(int $id, Request $request): JsonResponse
+    public function updateSession(int $id, UpdateTutoringSessionRequest $request): JsonResponse
     {
+        $validated = $request->validated();
+
         try {
             $data = $this->service->updateSession(
                 $id,
                 $request->user()->id,
-                fn () => $this->validatedSession($request)
+                fn () => TutoringSessionDTO::fromArray($validated)
             );
         } catch (TutoringException $e) {
             return $this->error($e);
         }
 
         return response()->json(['message' => 'Detail sesi tutoring berhasil diperbarui.', 'data' => $data]);
-    }
-
-    private function validatedSession(Request $request): TutoringSessionDTO
-    {
-        return TutoringSessionDTO::fromArray($request->validate([
-            'scheduled_at' => ['required', 'date', 'after:now'],
-            'duration_minutes' => ['required', 'integer', 'min:30', 'max:240'],
-            'session_format' => ['required', 'in:online,offline'],
-            'meeting_link' => ['nullable', 'url', 'max:1000'],
-            'location' => ['nullable', 'string', 'max:500'],
-            'session_notes' => ['nullable', 'string', 'max:5000'],
-        ]));
     }
 
     private function error(TutoringException $e): JsonResponse

@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\DTOs\CreateQuizDTO;
 use App\DTOs\SubmitQuizAttemptDTO;
 use App\DTOs\UpdateQuizDTO;
-use App\Services\Quiz\QuizQuestionService;
+use App\Http\Requests\ListQuizzesRequest;
+use App\Http\Requests\StoreQuizRequest;
+use App\Http\Requests\SubmitQuizAttemptRequest;
+use App\Http\Requests\UpdateQuizRequest;
 use App\Services\Quiz\ServiceResult;
 use App\Services\QuizService;
 use Illuminate\Http\JsonResponse;
@@ -15,11 +18,9 @@ class QuizController extends Controller
 {
     public function __construct(private QuizService $quizService) {}
 
-    public function index(Request $request)
+    public function index(ListQuizzesRequest $request)
     {
-        $validated = $request->validate([
-            'status' => ['nullable', 'in:active,inactive'],
-        ]);
+        $validated = $request->validated();
 
         return response()->json(
             $this->quizService->list(
@@ -36,16 +37,16 @@ class QuizController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(StoreQuizRequest $request)
     {
-        $validated = $request->validate(QuizQuestionService::validationRules(true));
+        $validated = $request->validated();
 
         return $this->respond(
             $this->quizService->create(CreateQuizDTO::fromArray($validated), $request->user()->id)
         );
     }
 
-    public function update(int $quiz, Request $request)
+    public function update(int $quiz, UpdateQuizRequest $request)
     {
         $quizRow = $this->quizService->findOwnedForUpdate(
             $quiz,
@@ -57,8 +58,7 @@ class QuizController extends Controller
             return $this->respond($quizRow);
         }
 
-        // Request harus divalidasi sebelum $validated digunakan.
-        $validated = $request->validate(QuizQuestionService::validationRules(false));
+        $validated = $request->validated();
 
         return $this->respond(
             $this->quizService->update($quiz, $request->user()->id, UpdateQuizDTO::fromArray($validated), $quizRow)
@@ -82,9 +82,9 @@ class QuizController extends Controller
         );
     }
 
-    public function submit(int $quiz, int $attempt, Request $request)
+    public function submit(int $quiz, int $attempt, SubmitQuizAttemptRequest $request)
     {
-        $validated = $request->validate(QuizQuestionService::attemptRules());
+        $validated = $request->validated();
 
         return $this->respond(
             $this->quizService->submit($quiz, $attempt, $request->user()->id, SubmitQuizAttemptDTO::fromArray($validated))

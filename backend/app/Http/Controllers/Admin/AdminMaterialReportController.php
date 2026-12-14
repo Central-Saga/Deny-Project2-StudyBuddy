@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\HandlesMaterialExceptions;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexAdminMaterialReportsRequest;
+use App\Http\Requests\Admin\ModerationNoteRequest;
+use App\Http\Requests\Admin\UpdateAdminMaterialReportRequest;
 use App\Http\Resources\MaterialReportResource;
 use App\Models\MaterialReport;
 use App\Services\AdminMaterialReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminMaterialReportController extends Controller
 {
@@ -19,11 +21,9 @@ class AdminMaterialReportController extends Controller
         private readonly AdminMaterialReportService $service
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminMaterialReportsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['nullable', Rule::in(AdminMaterialReportService::STATUSES)],
-        ]);
+        $validated = $request->validated();
 
         $reports = $this->service->list($validated['status'] ?? null);
 
@@ -43,15 +43,9 @@ class AdminMaterialReportController extends Controller
         );
     }
 
-    public function update(Request $request, MaterialReport $report): JsonResponse
+    public function update(UpdateAdminMaterialReportRequest $request, MaterialReport $report): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => [
-                'required',
-                Rule::in(AdminMaterialReportService::STATUSES),
-            ],
-            'resolution_note' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         $report = $this->service->updateStatus(
             $report,
@@ -79,10 +73,10 @@ class AdminMaterialReportController extends Controller
      * File fisik TIDAK dihapus agar material masih dapat dipulihkan.
      */
     public function removeMaterial(
-        Request $request,
+        ModerationNoteRequest $request,
         MaterialReport $report
     ): JsonResponse {
-        $validated = $this->validateNote($request);
+        $validated = $request->validated();
 
         $report = $this->service->removeMaterial(
             $report,
@@ -101,10 +95,10 @@ class AdminMaterialReportController extends Controller
      * Mengaktifkan kembali material yang sebelumnya di-soft-delete.
      */
     public function restoreMaterial(
-        Request $request,
+        ModerationNoteRequest $request,
         MaterialReport $report
     ): JsonResponse {
-        $validated = $this->validateNote($request);
+        $validated = $request->validated();
 
         $report = $this->service->restoreMaterial(
             $report,
@@ -117,13 +111,6 @@ class AdminMaterialReportController extends Controller
             'Material berhasil dipulihkan dan dapat diakses kembali oleh pengguna.',
             $report
         );
-    }
-
-    private function validateNote(Request $request): array
-    {
-        return $request->validate([
-            'resolution_note' => ['required', 'string', 'min:10', 'max:2000'],
-        ]);
     }
 
     private function reportResponse(

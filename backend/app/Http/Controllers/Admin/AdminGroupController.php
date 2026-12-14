@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexAdminGroupsRequest;
 use App\Models\StudyGroup;
 use App\Services\AdminGroupService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class AdminGroupController extends Controller
 {
@@ -17,12 +17,9 @@ class AdminGroupController extends Controller
     /**
      * Menampilkan seluruh study group untuk monitoring admin.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminGroupsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'privacy' => ['nullable', 'in:public,private'],
-        ]);
+        $validated = $request->validated();
 
         return response()->json([
             'message' => 'Daftar study group berhasil diambil.',

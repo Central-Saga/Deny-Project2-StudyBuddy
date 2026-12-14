@@ -4,6 +4,7 @@ namespace App\Services\Quiz;
 
 use App\Repositories\Contracts\QuizRepositoryInterface;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class QuizQuestionService
 {
@@ -12,7 +13,11 @@ class QuizQuestionService
     public static function validationRules(bool $questionsRequired): array
     {
         return [
-            'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
+            'subject_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('subjects', 'id')->where(fn ($query) => $query->whereNotNull('name')),
+            ],
             'title' => $questionsRequired
                 ? ['required', 'string', 'max:255']
                 : ['sometimes', 'string', 'max:255'],
