@@ -9,6 +9,8 @@ use App\Http\Requests\ListQuizzesRequest;
 use App\Http\Requests\StoreQuizRequest;
 use App\Http\Requests\SubmitQuizAttemptRequest;
 use App\Http\Requests\UpdateQuizRequest;
+use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use App\Services\Quiz\ServiceResult;
 use App\Services\QuizService;
 use Illuminate\Http\JsonResponse;
@@ -82,12 +84,17 @@ class QuizController extends Controller
         );
     }
 
-    public function submit(int $quiz, int $attempt, SubmitQuizAttemptRequest $request)
+    public function submit(Quiz $quiz, QuizAttempt $attempt, SubmitQuizAttemptRequest $request)
     {
         $validated = $request->validated();
 
         return $this->respond(
-            $this->quizService->submit($quiz, $attempt, $request->user()->id, SubmitQuizAttemptDTO::fromArray($validated))
+            $this->quizService->submit(
+                (int) $quiz->id,
+                (int) $attempt->id,
+                (int) $request->user()->id,
+                SubmitQuizAttemptDTO::fromArray($validated)
+            )
         );
     }
 

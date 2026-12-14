@@ -7,11 +7,24 @@ use App\Http\Middleware\AttachAuthCookieMiddleware;
 use App\Http\Middleware\EnforceIdempotencyKeyMiddleware;
 use App\Http\Middleware\RequestContextLoggingMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\TrustProxies;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Auth\Middleware\Authorize;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,6 +35,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->replace(
+            Illuminate\Http\Middleware\TrustProxies::class,
+            TrustProxies::class,
+        );
         $middleware->append(RequestContextLoggingMiddleware::class);
         $middleware->append(SecurityHeadersMiddleware::class);
 
@@ -34,8 +51,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->statefulApi();
+        $middleware->throttleApi('api');
 
         $middleware->prependToGroup('api', AttachAuthCookieMiddleware::class);
+
+        $middleware->priority([
+            HandlePrecognitiveRequests::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            EnsureFrontendRequestsAreStateful::class,
+            AttachAuthCookieMiddleware::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            Authenticate::class,
+            ActiveAccountMiddleware::class,
+            AuthenticateSession::class,
+            SubstituteBindings::class,
+            Authorize::class,
+            AdminMiddleware::class,
+            EnforceIdempotencyKeyMiddleware::class,
+        ]);
 
         $middleware->alias([
             'active' => ActiveAccountMiddleware::class,

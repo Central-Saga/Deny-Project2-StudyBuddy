@@ -31,12 +31,12 @@ Route::prefix('v1')->group(function () {
     Route::post(
         '/register',
         [AuthController::class, 'register']
-    )->middleware('throttle:5,1');
+    )->middleware('throttle:auth');
 
     Route::post(
         '/login',
         [AuthController::class, 'login']
-    )->middleware('throttle:5,1');
+    )->middleware('throttle:auth');
 
     // Protected Routes
 
@@ -234,7 +234,12 @@ Route::prefix('v1')->group(function () {
         Route::apiResource(
             'materials',
             MaterialController::class
-        )->middleware('idempotent');
+        )->except(['store'])->middleware('idempotent');
+
+        Route::post(
+            '/materials',
+            [MaterialController::class, 'store']
+        )->middleware(['throttle:uploads', 'idempotent']);
 
         Route::get(
             '/materials/{material}/download',
@@ -252,7 +257,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/profile/avatar',
             [ProfileController::class, 'uploadAvatar']
-        );
+        )->middleware('throttle:uploads');
 
         // Buddy / Find Buddy
 
@@ -327,7 +332,7 @@ Route::prefix('v1')->group(function () {
         Route::patch(
             '/groups/{group}/members/{member}/status',
             [GroupController::class, 'updateMemberStatus']
-        );
+        )->scopeBindings();
 
         // Quiz
 
@@ -365,7 +370,7 @@ Route::prefix('v1')->group(function () {
         Route::post(
             '/quizzes/{quiz}/attempts/{attempt}/submit',
             [QuizController::class, 'submit']
-        );
+        )->scopeBindings();
 
         // Peer Tutoring
 
