@@ -3,13 +3,19 @@
 namespace App\Services;
 
 use App\DTOs\AdminTutorFilterDTO;
+use App\DTOs\AuditEventDTO;
 use App\Models\TutorProfile;
+use App\Models\User;
 use App\Repositories\Contracts\TutoringRepositoryInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class AdminTutorService
 {
-    public function __construct(private TutoringRepositoryInterface $repository) {}
+    public function __construct(
+        private TutoringRepositoryInterface $repository,
+        private readonly ?AuditTrailService $auditTrail = null
+    ) {}
 
     public function list(AdminTutorFilterDTO $filters): Collection
     {
@@ -99,6 +105,19 @@ class AdminTutorService
         int $verifierId
     ): array {
         $profile = $this->repository->saveVerification($tutorProfile, $verified, $verifierId);
+
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: $verified ? 'tutor_verified' : 'tutor_unverified',
+            description: $verified ? 'Admin memverifikasi tutor.' : 'Admin membatalkan verifikasi tutor.',
+            subject: $profile,
+            causer: $actor instanceof User ? $actor : null,
+            properties: [
+                'is_verified' => $verified,
+                'verified_by' => $verifierId,
+            ],
+        ));
 
         return [
             'id' => $profile->id,

@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\DTOs\AuditEventDTO;
 use App\Exceptions\MaterialException;
 use App\Models\MaterialReport;
+use App\Models\User;
 use App\Repositories\Contracts\MaterialRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class AdminMaterialReportService
@@ -19,7 +22,8 @@ class AdminMaterialReportService
 
     public function __construct(
         private readonly MaterialRepositoryInterface $materials,
-        private readonly PrivateFileService $privateFiles
+        private readonly PrivateFileService $privateFiles,
+        private readonly ?AuditTrailService $auditTrail = null
     ) {}
 
     public function list(?string $status): Collection
@@ -153,6 +157,16 @@ class AdminMaterialReportService
             ]);
         });
 
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: 'material_removed',
+            description: 'Admin menonaktifkan material berdasarkan laporan.',
+            subject: $report,
+            causer: $actor instanceof User ? $actor : null,
+            properties: ['material_id' => $material->id, 'status' => 'action_taken'],
+        ));
+
         return $this->materials->loadReportRelations($report);
     }
 
@@ -194,6 +208,16 @@ class AdminMaterialReportService
                 'reviewed_at' => now(),
             ]);
         });
+
+        $actor = Auth::user();
+        ($this->auditTrail ?? app(AuditTrailService::class))->record(new AuditEventDTO(
+            logName: 'admin',
+            event: 'material_restored',
+            description: 'Admin memulihkan material yang sebelumnya dinonaktifkan.',
+            subject: $report,
+            causer: $actor instanceof User ? $actor : null,
+            properties: ['material_id' => $material->id, 'status' => 'dismissed'],
+        ));
 
         return $this->materials->loadReportRelations($report);
     }

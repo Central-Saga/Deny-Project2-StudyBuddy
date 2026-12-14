@@ -41,7 +41,7 @@ class ModelCastsAuditTest extends TestCase
         $modelFiles = glob(app_path('Models/*.php')) ?: [];
         sort($modelFiles);
 
-        $this->assertCount(23, $modelFiles);
+        $this->assertCount(24, $modelFiles);
 
         foreach ($modelFiles as $file) {
             $className = 'App\\Models\\'.basename($file, '.php');

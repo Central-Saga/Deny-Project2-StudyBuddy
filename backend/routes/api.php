@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\BuddyController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MaterialReportController;
 use App\Http\Controllers\NotificationController;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // Public Routes
+    Route::get('/health', [HealthCheckController::class, 'liveness']);
+    Route::get('/health/ready', [HealthCheckController::class, 'readiness']);
+
     Route::post(
         '/register',
         [AuthController::class, 'register']

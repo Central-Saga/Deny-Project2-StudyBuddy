@@ -11,6 +11,55 @@ security:
   - cookieAuth: []
 
 paths:
+  /api/v1/health:
+    get:
+      summary: Liveness health check probe
+      security: []
+      responses:
+        '200':
+          description: Application is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  app:
+                    type: string
+                  timestamp:
+                    type: string
+  /api/v1/health/ready:
+    get:
+      summary: Readiness health check probe for database, cache/redis, and queue
+      security: []
+      responses:
+        '200':
+          description: All dependencies are healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  app:
+                    type: string
+                  timestamp:
+                    type: string
+                  checks:
+                    type: object
+        '503':
+          description: One or more critical dependencies are degraded or unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  checks:
+                    type: object
   /api/v1/register:
     post:
       summary: Register a new student account

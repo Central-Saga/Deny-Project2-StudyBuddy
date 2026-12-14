@@ -19,9 +19,11 @@ use App\Services\AdminMaterialReportService;
 use App\Services\AdminQuizService;
 use App\Services\AdminTutorService;
 use App\Services\AdminUserService;
+use App\Services\AuditTrailService;
 use App\Services\AuthService;
 use App\Services\BuddyService;
 use App\Services\GroupService;
+use App\Services\HealthCheckService;
 use App\Services\Idempotency\EloquentIdempotencyStore;
 use App\Services\MaterialService;
 use App\Services\NotificationService;
@@ -61,8 +63,10 @@ class AppServiceProvider extends ServiceProvider
         SubjectService::class => SubjectService::class,
         AdminDashboardService::class => AdminDashboardService::class,
         AdminUserService::class => AdminUserService::class,
+        AuditTrailService::class => AuditTrailService::class,
         BuddyService::class => BuddyService::class,
         GroupService::class => GroupService::class,
+        HealthCheckService::class => HealthCheckService::class,
         AdminGroupService::class => AdminGroupService::class,
         StudySessionService::class => StudySessionService::class,
         SessionParticipantService::class => SessionParticipantService::class,
