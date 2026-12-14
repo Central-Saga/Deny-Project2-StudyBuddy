@@ -17,6 +17,7 @@ import {
 
 
 import AvatarImage from '@/components/ui/AvatarImage';
+import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import {
   authResponseSchema,
   notificationListResponseSchema,
@@ -2994,7 +2995,13 @@ export default function DashboardLayout({
 
           <div className="mx-auto w-full max-w-7xl p-4 sm:p-5 lg:p-6">
 
-            {children}
+            <ErrorBoundary
+              boundaryName="dashboard-shell"
+              homeHref="/dashboard"
+              homeLabel="Kembali ke Dashboard"
+            >
+              {children}
+            </ErrorBoundary>
 
           </div>
 
