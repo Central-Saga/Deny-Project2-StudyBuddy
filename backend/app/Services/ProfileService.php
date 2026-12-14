@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileService
 {
+    public function __construct(
+        private readonly PrivateFileService $privateFiles
+    ) {}
+
     public function update(User $user, UpdateProfileDTO $dto): User
     {
         $validated = $dto->toArray();
@@ -101,7 +105,7 @@ class ProfileService
         $newPath = null;
 
         try {
-            $newPath = $avatar->store('avatars', 'public');
+            $newPath = $this->privateFiles->storePublicImage($avatar, 'avatars');
 
             DB::transaction(function () use ($user, $newPath) {
                 $user->profile()->updateOrCreate([], ['avatar_url' => $newPath]);

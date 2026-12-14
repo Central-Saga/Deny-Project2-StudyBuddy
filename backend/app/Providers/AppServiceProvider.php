@@ -25,6 +25,7 @@ use App\Services\GroupService;
 use App\Services\Idempotency\EloquentIdempotencyStore;
 use App\Services\MaterialService;
 use App\Services\NotificationService;
+use App\Services\PrivateFileService;
 use App\Services\ProfileService;
 use App\Services\QuizService;
 use App\Services\SessionParticipantService;
@@ -66,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         StudySessionService::class => StudySessionService::class,
         SessionParticipantService::class => SessionParticipantService::class,
         MaterialService::class => MaterialService::class,
+        PrivateFileService::class => PrivateFileService::class,
         AdminMaterialReportService::class => AdminMaterialReportService::class,
         QuizService::class => QuizService::class,
         AdminQuizService::class => AdminQuizService::class,

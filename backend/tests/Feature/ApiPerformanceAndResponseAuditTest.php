@@ -318,6 +318,7 @@ class ApiPerformanceAndResponseAuditTest extends TestCase
 
     public function test_crud_endpoints_return_consistent_http_status_code_matrix(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
 
         $user = $this->createUser(User::ROLE_USER);

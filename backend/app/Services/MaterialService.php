@@ -12,13 +12,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class MaterialService
 {
     public function __construct(
-        private readonly MaterialRepositoryInterface $materials
+        private readonly MaterialRepositoryInterface $materials,
+        private readonly PrivateFileService $privateFiles
     ) {}
 
     public function paginate(
@@ -40,7 +40,7 @@ class MaterialService
 
     public function store(int $userId, CreateMaterialDTO $dto, UploadedFile $file): Material
     {
-        $path = $file->store('materials', 'public');
+        $path = $this->privateFiles->storePrivate($file, 'materials');
 
         $material = DB::transaction(fn () => $this->materials->createMaterial([
             'user_id' => $userId,
@@ -78,7 +78,7 @@ class MaterialService
 
         try {
             if ($file) {
-                $newPath = $file->store('materials', 'public');
+                $newPath = $this->privateFiles->storePrivate($file, 'materials');
 
                 $updateData['file_path'] = $newPath;
                 $updateData['file_type'] = strtolower(
@@ -89,20 +89,15 @@ class MaterialService
 
             DB::transaction(fn () => $this->materials->updateMaterial($material, $updateData));
         } catch (\Throwable $e) {
-            if ($newPath && Storage::disk('public')->exists($newPath)) {
-                Storage::disk('public')->delete($newPath);
+            if ($newPath) {
+                $this->privateFiles->delete($newPath);
             }
 
             throw $e;
         }
 
-        if (
-            $newPath &&
-            $oldPath &&
-            $oldPath !== $newPath &&
-            Storage::disk('public')->exists($oldPath)
-        ) {
-            Storage::disk('public')->delete($oldPath);
+        if ($newPath && $oldPath && $oldPath !== $newPath) {
+            $this->privateFiles->delete($oldPath);
         }
 
         return $this->materials->loadMaterialUser(
@@ -119,11 +114,8 @@ class MaterialService
             );
         }
 
-        if (
-            $material->file_path &&
-            Storage::disk('public')->exists($material->file_path)
-        ) {
-            Storage::disk('public')->delete($material->file_path);
+        if ($material->file_path) {
+            $this->privateFiles->delete($material->file_path);
         }
 
         $this->materials->deleteMaterial($material);
@@ -134,9 +126,9 @@ class MaterialService
      */
     public function downloadInfo(Material $material): array
     {
-        $disk = Storage::disk('public');
+        $resolvedPath = $this->privateFiles->resolveDownloadPath($material->file_path);
 
-        if (! $material->file_path || ! $disk->exists($material->file_path)) {
+        if (! $resolvedPath) {
             throw new MaterialException('File tidak ditemukan', 404);
         }
 
@@ -147,7 +139,7 @@ class MaterialService
         }
 
         return [
-            'path' => $disk->path($material->file_path),
+            'path' => $resolvedPath,
             'name' => $baseName.'.'.$material->file_type,
         ];
     }

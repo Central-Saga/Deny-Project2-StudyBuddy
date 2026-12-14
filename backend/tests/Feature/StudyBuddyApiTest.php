@@ -676,6 +676,7 @@ class StudyBuddyApiTest extends TestCase
 
     public function test_authenticated_user_can_upload_material(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
 
         $user = User::factory()->create();
@@ -722,7 +723,7 @@ class StudyBuddyApiTest extends TestCase
             'file_type' => 'pdf',
         ]);
 
-        Storage::disk('public')->assertExists(
+        Storage::disk('local')->assertExists(
             $response->json('material.file_path')
         );
     }
@@ -811,6 +812,7 @@ class StudyBuddyApiTest extends TestCase
 
     public function test_material_owner_can_replace_file(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
 
         $owner = User::factory()->create();
@@ -872,7 +874,7 @@ class StudyBuddyApiTest extends TestCase
         );
 
         Storage::disk('public')->assertMissing($oldPath);
-        Storage::disk('public')->assertExists(
+        Storage::disk('local')->assertExists(
             $material->file_path
         );
 

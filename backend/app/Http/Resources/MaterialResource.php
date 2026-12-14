@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Material;
+use App\Services\PrivateFileService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,9 @@ class MaterialResource extends JsonResource
             'description' => $this->description,
             'subject' => $this->subject,
             'file_path' => $this->file_path,
+            'file_url' => $this->file_path
+                ? app(PrivateFileService::class)->temporaryUrl($this->file_path)
+                : null,
             'file_type' => $this->file_type,
             'file_size' => $this->file_size,
             'is_owner' => $currentUserId !== null

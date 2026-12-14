@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'signed_url_ttl_minutes' => (int) env('SIGNED_URL_TTL_MINUTES', 15),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
