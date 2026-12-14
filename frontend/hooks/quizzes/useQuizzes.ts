@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { parseApiError, type FieldErrors } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   quizListResponseSchema,
@@ -37,6 +38,7 @@ export function useQuizzes() {
   const [form, setForm] = useState<QuizForm>(emptyForm());
   const [draftQuestions, setDraftQuestions] = useState<QuestionDraft[]>([newQuestion()]);
   const [savingQuiz, setSavingQuiz] = useState(false);
+  const [formFieldErrors, setFormFieldErrors] = useState<FieldErrors>({});
   const [deactivatingId, setDeactivatingId] = useState<number | null>(null);
   const [reactivatingId, setReactivatingId] = useState<number | null>(null);
   const [deactivateTarget, setDeactivateTarget] = useState<Quiz | null>(null);
@@ -351,8 +353,12 @@ export function useQuizzes() {
   }
   async function saveQuiz(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (savingQuiz) {
+      return;
+    }
     setSavingQuiz(true);
     setError('');
+    setFormFieldErrors({});
     try {
       const basePayload = {
         title: form.title,
@@ -382,9 +388,14 @@ export function useQuizzes() {
         '/quizzes'
       );
       if (!response.ok) {
-        throw new Error(
+        const parsed = parseApiError(
+          data,
           data?.message || (editingQuiz ? 'Gagal memperbarui kuis.' : 'Gagal membuat kuis.'),
+          response.status
         );
+        setFormFieldErrors(parsed.fieldErrors);
+        setError(parsed.message);
+        return;
       }
       setFormOpen(false);
       const wasCreating = !editingQuiz;
@@ -489,6 +500,8 @@ export function useQuizzes() {
     draftQuestions,
     setDraftQuestions,
     savingQuiz,
+    formFieldErrors,
+    setFormFieldErrors,
     deactivatingId,
     reactivatingId,
     deactivateTarget,

@@ -1,5 +1,11 @@
 'use client';
-import { apiFetch } from '@/lib/api';
+import {
+  apiFetch,
+  extractZodFieldErrors,
+  parseApiError,
+  type FieldErrors,
+} from '@/lib/api';
+import FieldError from '@/components/ui/FieldError';
 import { API_URL, clearAuthSession } from '@/lib/auth';
 import {
   authResponseSchema,
@@ -8,7 +14,6 @@ import {
   readValidatedJson,
   registerFormSchema,
 } from '@/lib/schemas';
-import { getApiError } from './utils';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -40,6 +45,15 @@ const [
     errorMessage,
     setErrorMessage,
   ] = useState('');
+const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+const clearFieldError = (field: string) => {
+  setFieldErrors((prev) => {
+    if (!prev[field]) return prev;
+    const next = { ...prev };
+    delete next[field];
+    return next;
+  });
+};
 const [formData, setFormData] =
     useState({
       name: '',
@@ -108,8 +122,10 @@ if (loading) {
       return;
     }
 setErrorMessage('');
+setFieldErrors({});
 const parsedForm = registerFormSchema.safeParse(formData);
 if (!parsedForm.success) {
+  setFieldErrors(extractZodFieldErrors(parsedForm.error));
   setErrorMessage(firstZodErrorMessage(parsedForm.error));
   return;
 }
@@ -144,12 +160,14 @@ const data = await readOptionalValidatedJson(
         '/register'
       );
 if (!response.ok) {
-        throw new Error(
-          getApiError(
-            data,
-            'Gagal melakukan pendaftaran.'
-          )
+        const parsed = parseApiError(
+          data,
+          'Gagal melakukan pendaftaran.',
+          response.status
         );
+        setFieldErrors(parsed.fieldErrors);
+        setErrorMessage(parsed.message);
+        return;
       }
 if (!data.user) {
         throw new Error(
@@ -272,21 +290,27 @@ return (
                   required
                   autoComplete="name"
                   disabled={loading}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'register-name-error' : undefined}
                   value={formData.name}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('name');
                     setFormData(
                       (previous) => ({
                         ...previous,
-name:
-                          event.target
-                            .value,
+                        name: event.target.value,
                       })
-                    )
-                  }
+                    );
+                  }}
                   placeholder="Nama lengkap Anda"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`w-full rounded-xl border bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    fieldErrors.name
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-300 focus:ring-blue-100'
+                  }`}
                 />
               </div>
+              <FieldError id="register-name-error" field="name" message={fieldErrors.name} />
             </div>
 {/* Email */}
             <div>
@@ -304,21 +328,27 @@ name:
                   required
                   autoComplete="email"
                   disabled={loading}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
                   value={formData.email}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('email');
                     setFormData(
                       (previous) => ({
                         ...previous,
-email:
-                          event.target
-                            .value,
+                        email: event.target.value,
                       })
-                    )
-                  }
+                    );
+                  }}
                   placeholder="example@email.com"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`w-full rounded-xl border bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    fieldErrors.email
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-300 focus:ring-blue-100'
+                  }`}
                 />
               </div>
+              <FieldError id="register-email-error" field="email" message={fieldErrors.email} />
             </div>
 {/* Password */}
             <div>
@@ -341,19 +371,24 @@ email:
                   minLength={8}
                   autoComplete="new-password"
                   disabled={loading}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
                   value={formData.password}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('password');
                     setFormData(
                       (previous) => ({
                         ...previous,
-password:
-                          event.target
-                            .value,
+                        password: event.target.value,
                       })
-                    )
-                  }
+                    );
+                  }}
                   placeholder="Minimal 8 karakter"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`w-full rounded-xl border bg-slate-50 py-2.5 pl-11 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    fieldErrors.password
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-300 focus:ring-blue-100'
+                  }`}
                 />
 <button
                   type="button"
@@ -377,6 +412,7 @@ password:
                   )}
                 </button>
               </div>
+              <FieldError id="register-password-error" field="password" message={fieldErrors.password} />
 <p className="mt-1.5 text-[11px] text-slate-400">
                 Gunakan minimal 8 karakter.
               </p>
@@ -402,21 +438,30 @@ password:
                   minLength={8}
                   autoComplete="new-password"
                   disabled={loading}
+                  aria-invalid={Boolean(fieldErrors.password_confirmation)}
+                  aria-describedby={
+                    fieldErrors.password_confirmation
+                      ? 'register-confirm-password-error'
+                      : undefined
+                  }
                   value={
                     formData.password_confirmation
                   }
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('password_confirmation');
                     setFormData(
                       (previous) => ({
                         ...previous,
-password_confirmation:
-                          event.target
-                            .value,
+                        password_confirmation: event.target.value,
                       })
-                    )
-                  }
+                    );
+                  }}
                   placeholder="Ulangi password"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`w-full rounded-xl border bg-slate-50 py-2.5 pl-11 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    fieldErrors.password_confirmation
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-300 focus:ring-blue-100'
+                  }`}
                 />
 <button
                   type="button"
@@ -440,10 +485,16 @@ password_confirmation:
                   )}
                 </button>
               </div>
+              <FieldError
+                id="register-confirm-password-error"
+                field="password_confirmation"
+                message={fieldErrors.password_confirmation}
+              />
             </div>
 <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
             >
               {loading ? (

@@ -2,6 +2,8 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import AvatarImage from '@/components/ui/AvatarImage';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors, type FieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, profileEditorFormSchema } from '@/lib/schemas';
 import {
   BookOpen,
@@ -31,6 +33,7 @@ type ProfileEditorProps = {
   displayedAvatar: string | null;
   initials: string;
   saving: boolean;
+  serverFieldErrors?: FieldErrors;
   fileInputRef: { current: HTMLInputElement | null };
   handleAvatarChange: (event: ChangeEvent<HTMLInputElement>) => void;
   updateField: (field: keyof ProfileForm, value: string) => void;
@@ -41,18 +44,37 @@ type ProfileEditorProps = {
   removeAvailability: (index: number) => void;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
-export default function ProfileEditor({ formData, subjects, selectedSubjectIds, learningStyles, availabilities, displayedAvatar, initials, saving, fileInputRef, handleAvatarChange, updateField, toggleSubject, toggleLearningStyle, addAvailability, updateAvailability, removeAvailability, handleSubmit }: ProfileEditorProps) {
+export default function ProfileEditor({ formData, subjects, selectedSubjectIds, learningStyles, availabilities, displayedAvatar, initials, saving, serverFieldErrors = {}, fileInputRef, handleAvatarChange, updateField, toggleSubject, toggleLearningStyle, addAvailability, updateAvailability, removeAvailability, handleSubmit }: ProfileEditorProps) {
   const [validationError, setValidationError] = useState('');
+  const [localFieldErrors, setLocalFieldErrors] = useState<FieldErrors>({});
+  const fieldErrors: FieldErrors = { ...serverFieldErrors, ...localFieldErrors };
+
+  const handleFieldChange = (field: keyof ProfileForm, value: string) => {
+    setLocalFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    updateField(field, value);
+  };
 
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (saving) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = profileEditorFormSchema.safeParse(formData);
 
     if (!parsed.success) {
       event.preventDefault();
+      setLocalFieldErrors(extractZodFieldErrors(parsed.error));
       setValidationError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setLocalFieldErrors({});
     setValidationError('');
     handleSubmit(event);
   };
@@ -106,6 +128,7 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                 <p className="mt-4 text-[10px] leading-4 text-slate-400">
                   JPG, PNG, atau WEBP. Maksimal 2 MB.
                 </p>
+                <FieldError field="avatar" message={fieldErrors.avatar} />
               </div>
             </aside>
     <div className="space-y-6">
@@ -114,13 +137,17 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                 <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
                   <TextField
                     label="Nama Lengkap"
+                    field="name"
+                    error={fieldErrors.name}
                     value={formData.name}
-                    onChange={(value) => updateField('name', value)}
+                    onChange={(value) => handleFieldChange('name', value)}
                     icon={<User className="h-4 w-4" />}
                     required
                   />
                   <TextField
                     label="Email"
+                    field="email"
+                    error={fieldErrors.email}
                     value={formData.email}
                     onChange={() => undefined}
                     icon={<Mail className="h-4 w-4" />}
@@ -128,22 +155,28 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                   />
                   <TextField
                     label="Universitas"
+                    field="university"
+                    error={fieldErrors.university}
                     value={formData.university}
-                    onChange={(value) => updateField('university', value)}
+                    onChange={(value) => handleFieldChange('university', value)}
                     icon={<School className="h-4 w-4" />}
                     placeholder="Contoh: INSTIKI"
                   />
                   <TextField
                     label="Jurusan"
+                    field="major"
+                    error={fieldErrors.major}
                     value={formData.major}
-                    onChange={(value) => updateField('major', value)}
+                    onChange={(value) => handleFieldChange('major', value)}
                     icon={<GraduationCap className="h-4 w-4" />}
                     placeholder="Contoh: Informatika"
                   />
                   <TextField
                     label="Nomor Telepon"
+                    field="phone_number"
+                    error={fieldErrors.phone_number}
                     value={formData.phone_number}
-                    onChange={(value) => updateField('phone_number', value)}
+                    onChange={(value) => handleFieldChange('phone_number', value)}
                     icon={<Phone className="h-4 w-4" />}
                     placeholder="081234567890"
                   />
@@ -152,9 +185,15 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                       Mata Kuliah Utama
                     </label>
                     <select
+                      aria-invalid={Boolean(fieldErrors.course)}
+                      aria-describedby={fieldErrors.course ? 'profile-course-error' : undefined}
                       value={formData.course}
-                      onChange={(event) => updateField('course', event.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      onChange={(event) => handleFieldChange('course', event.target.value)}
+                      className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:ring-2 ${
+                        fieldErrors.course
+                          ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                          : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                      }`}
                     >
                       <option value="">Pilih mata kuliah</option>
                       {subjects.map((subject) => (
@@ -163,6 +202,7 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                         </option>
                       ))}
                     </select>
+                    <FieldError id="profile-course-error" field="course" message={fieldErrors.course} />
                   </div>
                 </div>
     <div className="mt-5">
@@ -170,11 +210,18 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                     Keahlian / Skill
                   </label>
                   <input
+                    aria-invalid={Boolean(fieldErrors.skills)}
+                    aria-describedby={fieldErrors.skills ? 'profile-skills-error' : undefined}
                     value={formData.skills}
-                    onChange={(event) => updateField('skills', event.target.value)}
+                    onChange={(event) => handleFieldChange('skills', event.target.value)}
                     placeholder="Python, SQL, React, Laravel"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:ring-2 ${
+                      fieldErrors.skills
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                   />
+                  <FieldError id="profile-skills-error" field="skills" message={fieldErrors.skills} />
                 </div>
     <div className="mt-5">
                   <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-600">
@@ -183,11 +230,18 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                   <textarea
                     rows={4}
                     maxLength={2000}
+                    aria-invalid={Boolean(fieldErrors.bio)}
+                    aria-describedby={fieldErrors.bio ? 'profile-bio-error' : undefined}
                     value={formData.bio}
-                    onChange={(event) => updateField('bio', event.target.value)}
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-5 text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    onChange={(event) => handleFieldChange('bio', event.target.value)}
+                    className={`w-full resize-none rounded-xl border bg-slate-50 px-3.5 py-2.5 text-xs leading-5 text-slate-800 outline-none focus:ring-2 ${
+                      fieldErrors.bio
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                     placeholder="Ceritakan minat belajar atau topik yang ingin kamu kuasai..."
                   />
+                  <FieldError id="profile-bio-error" field="bio" message={fieldErrors.bio} />
                 </div>
               </section>
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -326,16 +380,20 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
                   <TextField
                     label="GitHub"
+                    field="github_url"
+                    error={fieldErrors.github_url}
                     value={formData.github_url}
-                    onChange={(value) => updateField('github_url', value)}
+                    onChange={(value) => handleFieldChange('github_url', value)}
                     icon={<Code2 className="h-4 w-4" />}
                     placeholder="https://github.com/username"
                     type="url"
                   />
                   <TextField
                     label="LinkedIn"
+                    field="linkedin_url"
+                    error={fieldErrors.linkedin_url}
                     value={formData.linkedin_url}
-                    onChange={(value) => updateField('linkedin_url', value)}
+                    onChange={(value) => handleFieldChange('linkedin_url', value)}
                     placeholder="https://linkedin.com/in/username"
                     type="url"
                   />
@@ -345,6 +403,7 @@ export default function ProfileEditor({ formData, subjects, selectedSubjectIds, 
                 <button
                   type="submit"
                   disabled={saving}
+                  aria-busy={saving}
                   className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
                 >
                   {saving ? (

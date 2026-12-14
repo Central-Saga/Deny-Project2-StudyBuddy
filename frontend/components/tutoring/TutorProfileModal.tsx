@@ -9,6 +9,8 @@ import {
   Video,
   X,
 } from "lucide-react";
+import FieldError from "@/components/ui/FieldError";
+import { extractZodFieldErrors, type FieldErrors } from "@/lib/api";
 import { DAYS, emptyAvailability } from "@/components/tutoring/utils";
 import { firstZodErrorMessage, tutorProfileFormSchema } from "@/lib/schemas";
 import type { TutoringController } from "@/hooks/tutoring/useTutoringPage";
@@ -18,6 +20,9 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
     subjects,
     profile,
     saving,
+    error,
+    fieldErrors: serverFieldErrors,
+    setFieldErrors: setServerFieldErrors,
     setProfileOpen,
     profileForm,
     setProfileForm,
@@ -26,16 +31,41 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
     saveProfile,
   } = ctrl;
   const [validationError, setValidationError] = useState("");
+  const [localFieldErrors, setLocalFieldErrors] = useState<FieldErrors>({});
+  const fieldErrors: FieldErrors = { ...serverFieldErrors, ...localFieldErrors };
+  const bannerError = validationError || error;
+
+  const clearFieldError = (field: string) => {
+    setLocalFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    setServerFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (saving) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = tutorProfileFormSchema.safeParse(profileForm);
 
     if (!parsed.success) {
       event.preventDefault();
+      setLocalFieldErrors(extractZodFieldErrors(parsed.error));
       setValidationError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setLocalFieldErrors({});
     setValidationError("");
     void saveProfile(event);
   };
@@ -63,9 +93,9 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
             </div>
 
             <form onSubmit={handleValidatedSubmit} className="space-y-5 p-5">
-              {validationError && (
+              {bannerError && (
                 <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                  {validationError}
+                  {bannerError}
                 </p>
               )}
               <div>
@@ -74,16 +104,22 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
                 </label>
                 <textarea
                   rows={4}
+                  aria-invalid={Boolean(fieldErrors.bio)}
+                  aria-describedby={fieldErrors.bio ? "tutor-bio-error" : undefined}
                   value={profileForm.bio}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError("bio");
                     setProfileForm({
                       ...profileForm,
                       bio: event.target.value,
-                    })
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-800"
+                    });
+                  }}
+                  className={`w-full rounded-xl border bg-slate-50 px-3 py-3 text-sm text-slate-800 ${
+                    fieldErrors.bio ? "border-red-500" : "border-slate-200"
+                  }`}
                   placeholder="Contoh: Saya dapat membantu Laravel, routing, dan REST API."
                 />
+                <FieldError id="tutor-bio-error" field="bio" message={fieldErrors.bio} />
               </div>
 
               <div>
@@ -161,6 +197,7 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
                     </label>
                   ))}
                 </div>
+                <FieldError field="subject_ids" message={fieldErrors.subject_ids} />
               </div>
 
               <div>
@@ -252,6 +289,7 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
                     </div>
                   ))}
                 </div>
+                <FieldError field="availability" message={fieldErrors.availability} />
               </div>
 
               <p className="rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-700">
@@ -268,6 +306,7 @@ export default function TutorProfileModal({ ctrl }: { ctrl: TutoringController }
                   (!profileForm.format_online &&
                     !profileForm.format_offline)
                 }
+                aria-busy={saving}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-xs font-bold text-white disabled:opacity-50"
               >
                 {saving ? (

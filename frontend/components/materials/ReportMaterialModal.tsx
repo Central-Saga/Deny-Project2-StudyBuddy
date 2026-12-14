@@ -2,6 +2,8 @@
 
 import type { FormEvent } from 'react';
 import { AlertCircle, Flag, Loader2, X } from 'lucide-react';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors, type FieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, reportMaterialFormSchema } from '@/lib/schemas';
 import type { Material } from './types';
 
@@ -10,8 +12,10 @@ interface ReportMaterialModalProps {
   reporting: boolean;
   reportReason: string;
   reportError: string;
+  reportFieldErrors?: FieldErrors;
   setReportReason: (value: string) => void;
   setReportError: (value: string) => void;
+  setReportFieldErrors?: (errors: FieldErrors) => void;
   closeReportModal: () => void;
   handleReportSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }
@@ -21,22 +25,33 @@ export default function ReportMaterialModal({
   reporting,
   reportReason,
   reportError,
+  reportFieldErrors = {},
   setReportReason,
   setReportError,
+  setReportFieldErrors,
   closeReportModal,
   handleReportSubmit,
 }: ReportMaterialModalProps) {
+  const reasonError = reportFieldErrors.reason || '';
+
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (reporting) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = reportMaterialFormSchema.safeParse({
       reason: reportReason,
     });
 
     if (!parsed.success) {
       event.preventDefault();
+      setReportFieldErrors?.(extractZodFieldErrors(parsed.error));
       setReportError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setReportFieldErrors?.({});
     setReportError('');
     handleReportSubmit(event);
   };
@@ -108,16 +123,26 @@ export default function ReportMaterialModal({
               minLength={10}
               maxLength={1000}
               disabled={reporting}
+              aria-invalid={Boolean(reasonError || reportError)}
+              aria-describedby={reasonError ? 'material-report-reason-error' : undefined}
               value={reportReason}
               onChange={(event) => {
                 setReportReason(event.target.value);
+                if (reasonError) {
+                  setReportFieldErrors?.({});
+                }
                 if (reportError) {
                   setReportError('');
                 }
               }}
               placeholder="Jelaskan alasan materi ini perlu ditinjau admin, misalnya isi tidak sesuai, informasi menyesatkan, atau file bermasalah..."
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`w-full resize-none rounded-xl border bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${
+                reasonError
+                  ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                  : 'border-slate-200 focus:border-amber-400 focus:ring-amber-100'
+              }`}
             />
+            <FieldError id="material-report-reason-error" field="reason" message={reasonError} />
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <p className="text-[10px] text-slate-400">
                 Minimal 10 karakter.
@@ -134,7 +159,7 @@ export default function ReportMaterialModal({
             </div>
           </div>
           {reportError && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs leading-5 text-red-700">
+            <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs leading-5 text-red-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{reportError}</span>
             </div>
@@ -160,6 +185,7 @@ export default function ReportMaterialModal({
                 reportReason.trim().length < 10 ||
                 reportReason.length > 1000
               }
+              aria-busy={reporting}
               className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {reporting ? (

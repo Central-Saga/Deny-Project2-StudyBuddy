@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, parseApiError, type FieldErrors } from '@/lib/api';
 import {
   apiMessageResponseSchema,
   readOptionalValidatedJson,
@@ -24,12 +24,14 @@ export function useMaterialReport({
   const [reportReason, setReportReason] = useState('');
   const [reporting, setReporting] = useState(false);
   const [reportError, setReportError] = useState('');
+  const [reportFieldErrors, setReportFieldErrors] = useState<FieldErrors>({});
 
   const openReportModal = (material: Material) => {
     if (material.is_owner) return;
     setMaterialToReport(material);
     setReportReason('');
     setReportError('');
+    setReportFieldErrors({});
   };
 
   const closeReportModal = () => {
@@ -37,13 +39,14 @@ export function useMaterialReport({
     setMaterialToReport(null);
     setReportReason('');
     setReportError('');
+    setReportFieldErrors({});
   };
 
   const handleReportSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
-    if (!materialToReport) return;
+    if (reporting || !materialToReport) return;
     const reason = reportReason.trim();
     if (reason.length < 10) {
       setReportError(
@@ -58,6 +61,7 @@ export function useMaterialReport({
     }
     setReporting(true);
     setReportError('');
+    setReportFieldErrors({});
     setError('');
     try {
       const response = await apiFetch(
@@ -66,13 +70,15 @@ export function useMaterialReport({
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',          },
+            'Content-Type': 'application/json',
+          },
           body: JSON.stringify({
             reason,
           }),
         }
       );
-      if (response.status === 401) {        router.push('/login');
+      if (response.status === 401) {
+        router.push('/login');
         return;
       }
       const result = await readOptionalValidatedJson(
@@ -82,19 +88,14 @@ export function useMaterialReport({
         '/materials/reports'
       );
       if (!response.ok) {
-        if (response.status === 422 && result.errors) {
-          const firstError = Object.values(result.errors)[0];
-          if (
-            Array.isArray(firstError) &&
-            firstError.length > 0
-          ) {
-            throw new Error(String(firstError[0]));
-          }
-        }
-        throw new Error(
-          result.message ||
-            'Gagal mengirim laporan materi.'
+        const parsed = parseApiError(
+          result,
+          result.message || 'Gagal mengirim laporan materi.',
+          response.status
         );
+        setReportFieldErrors(parsed.fieldErrors);
+        setReportError(parsed.message);
+        return;
       }
       const reportedTitle = materialToReport.title;
       setMaterialToReport(null);
@@ -102,7 +103,7 @@ export function useMaterialReport({
       setReportError('');
       showSuccess(
         result.message ||
-          `Laporan untuk "${reportedTitle}" berhasil dikirim dan menunggu review admin.`
+        `Laporan untuk "${reportedTitle}" berhasil dikirim dan menunggu review admin.`
       );
     } catch (err) {
       console.error('Gagal melaporkan materi:', err);
@@ -123,6 +124,8 @@ export function useMaterialReport({
     reporting,
     reportError,
     setReportError,
+    reportFieldErrors,
+    setReportFieldErrors,
     openReportModal,
     closeReportModal,
     handleReportSubmit,

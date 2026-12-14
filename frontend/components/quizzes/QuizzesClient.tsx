@@ -36,6 +36,8 @@ export default function QuizzesClient() {
     draftQuestions,
     setDraftQuestions,
     savingQuiz,
+    formFieldErrors,
+    setFormFieldErrors,
     deactivatingId,
     reactivatingId,
     deactivateTarget,
@@ -145,6 +147,9 @@ export default function QuizzesClient() {
           draftQuestions={draftQuestions}
           setDraftQuestions={setDraftQuestions}
           savingQuiz={savingQuiz}
+          formError={error}
+          serverFieldErrors={formFieldErrors}
+          setServerFieldErrors={setFormFieldErrors}
           setFormOpen={setFormOpen}
           saveQuiz={saveQuiz}
           updateQuestion={updateQuestion}

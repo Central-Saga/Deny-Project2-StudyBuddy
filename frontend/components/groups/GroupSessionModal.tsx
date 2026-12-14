@@ -12,6 +12,8 @@ import {
   ModalOverlay,
 } from './parts';
 import { getLocalDateValue } from './utils';
+import FieldError from '@/components/ui/FieldError';
+import { extractZodFieldErrors } from '@/lib/api';
 import { firstZodErrorMessage, studySessionFormSchema } from '@/lib/schemas';
 import type { GroupsPageState } from '@/hooks/groups/useGroupsPage';
 
@@ -26,6 +28,8 @@ type Props = Pick<
   | 'savingSession'
   | 'sessionError'
   | 'setSessionError'
+  | 'sessionFieldErrors'
+  | 'setSessionFieldErrors'
   | 'handleCreateSession'
 >;
 
@@ -39,17 +43,35 @@ export default function GroupSessionModal({
   savingSession,
   sessionError,
   setSessionError,
+  sessionFieldErrors,
+  setSessionFieldErrors,
   handleCreateSession,
 }: Props) {
+  const clearFieldError = (field: string) => {
+    setSessionFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleValidatedSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (savingSession) {
+      event.preventDefault();
+      return;
+    }
+
     const parsed = studySessionFormSchema.safeParse(sessionForm);
 
     if (!parsed.success) {
       event.preventDefault();
+      setSessionFieldErrors(extractZodFieldErrors(parsed.error));
       setSessionError(firstZodErrorMessage(parsed.error));
       return;
     }
 
+    setSessionFieldErrors({});
     setSessionError(null);
     void handleCreateSession(event);
   };
@@ -92,7 +114,7 @@ export default function GroupSessionModal({
 
             <form onSubmit={handleValidatedSubmit} className="space-y-4 p-5 sm:p-6">
               {sessionError && (
-                <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{sessionError}</span>
                 </div>
@@ -104,17 +126,25 @@ export default function GroupSessionModal({
                 </label>
                 <input
                   type="text"
+                  aria-invalid={Boolean(sessionFieldErrors.title)}
+                  aria-describedby={sessionFieldErrors.title ? 'session-title-error' : undefined}
                   value={sessionForm.title}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('title');
                     setSessionForm((current) => ({
                       ...current,
                       title: event.target.value,
-                    }))
-                  }
+                    }));
+                  }}
                   placeholder="Contoh: Belajar Laravel Routing"
                   disabled={savingSession}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:ring-2 disabled:bg-slate-50 ${
+                    sessionFieldErrors.title
+                      ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                  }`}
                 />
+                <FieldError id="session-title-error" field="title" message={sessionFieldErrors.title} />
               </div>
 
               <div>
@@ -122,18 +152,22 @@ export default function GroupSessionModal({
                   Deskripsi
                 </label>
                 <textarea
+                  aria-invalid={Boolean(sessionFieldErrors.description)}
+                  aria-describedby={sessionFieldErrors.description ? 'session-description-error' : undefined}
                   value={sessionForm.description}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    clearFieldError('description');
                     setSessionForm((current) => ({
                       ...current,
                       description: event.target.value,
-                    }))
-                  }
+                    }));
+                  }}
                   placeholder="Topik atau agenda yang akan dibahas..."
                   rows={3}
                   disabled={savingSession}
                   className="w-full resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
                 />
+                <FieldError id="session-description-error" field="description" message={sessionFieldErrors.description} />
               </div>
 
               <div>
@@ -144,18 +178,26 @@ export default function GroupSessionModal({
                   <Link2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="url"
+                    aria-invalid={Boolean(sessionFieldErrors.meeting_link)}
+                    aria-describedby={sessionFieldErrors.meeting_link ? 'session-meeting-link-error' : undefined}
                     value={sessionForm.meeting_link}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('meeting_link');
                       setSessionForm((current) => ({
                         ...current,
                         meeting_link: event.target.value,
-                      }))
-                    }
+                      }));
+                    }}
                     placeholder="https://meet.google.com/..."
                     disabled={savingSession}
-                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                    className={`w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-xs text-slate-700 outline-none transition focus:ring-2 disabled:bg-slate-50 ${
+                      sessionFieldErrors.meeting_link
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                   />
                 </div>
+                <FieldError id="session-meeting-link-error" field="meeting_link" message={sessionFieldErrors.meeting_link} />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -166,16 +208,20 @@ export default function GroupSessionModal({
                   <input
                     type="date"
                     min={getLocalDateValue()}
+                    aria-invalid={Boolean(sessionFieldErrors.date || sessionFieldErrors.scheduled_at)}
                     value={sessionForm.date}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('date');
+                      clearFieldError('scheduled_at');
                       setSessionForm((current) => ({
                         ...current,
                         date: event.target.value,
-                      }))
-                    }
+                      }));
+                    }}
                     disabled={savingSession}
                     className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
                   />
+                  <FieldError field="scheduled_at" message={sessionFieldErrors.date ?? sessionFieldErrors.scheduled_at} />
                 </div>
 
                 <div>
@@ -184,16 +230,20 @@ export default function GroupSessionModal({
                   </label>
                   <input
                     type="time"
+                    aria-invalid={Boolean(sessionFieldErrors.time)}
                     value={sessionForm.time}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('time');
+                      clearFieldError('scheduled_at');
                       setSessionForm((current) => ({
                         ...current,
                         time: event.target.value,
-                      }))
-                    }
+                      }));
+                    }}
                     disabled={savingSession}
                     className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
                   />
+                  <FieldError field="time" message={sessionFieldErrors.time} />
                 </div>
               </div>
 
@@ -206,16 +256,24 @@ export default function GroupSessionModal({
                     type="number"
                     min={2}
                     max={100}
+                    aria-invalid={Boolean(sessionFieldErrors.max_participants)}
+                    aria-describedby={sessionFieldErrors.max_participants ? 'session-max-participants-error' : undefined}
                     value={sessionForm.max_participants}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('max_participants');
                       setSessionForm((current) => ({
                         ...current,
                         max_participants: Number(event.target.value),
-                      }))
-                    }
+                      }));
+                    }}
                     disabled={savingSession}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:ring-2 disabled:bg-slate-50 ${
+                      sessionFieldErrors.max_participants
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                   />
+                  <FieldError id="session-max-participants-error" field="max_participants" message={sessionFieldErrors.max_participants} />
                 </div>
 
                 <div>
@@ -227,16 +285,24 @@ export default function GroupSessionModal({
                     min={15}
                     max={480}
                     step={15}
+                    aria-invalid={Boolean(sessionFieldErrors.duration_minutes)}
+                    aria-describedby={sessionFieldErrors.duration_minutes ? 'session-duration-error' : undefined}
                     value={sessionForm.duration_minutes}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      clearFieldError('duration_minutes');
                       setSessionForm((current) => ({
                         ...current,
                         duration_minutes: Number(event.target.value),
-                      }))
-                    }
+                      }));
+                    }}
                     disabled={savingSession}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-xs text-slate-700 outline-none transition focus:ring-2 disabled:bg-slate-50 ${
+                      sessionFieldErrors.duration_minutes
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                        : 'border-slate-200 focus:border-blue-400 focus:ring-blue-100'
+                    }`}
                   />
+                  <FieldError id="session-duration-error" field="duration_minutes" message={sessionFieldErrors.duration_minutes} />
                 </div>
               </div>
 
@@ -260,6 +326,7 @@ export default function GroupSessionModal({
                 <button
                   type="submit"
                   disabled={savingSession}
+                  aria-busy={savingSession}
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {savingSession ? (
