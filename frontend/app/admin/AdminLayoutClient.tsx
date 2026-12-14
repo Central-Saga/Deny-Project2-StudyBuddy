@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { authResponseSchema, readValidatedJson } from '@/lib/schemas';
 
 import {
@@ -603,7 +604,13 @@ export default function AdminLayout({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">
-            {children}
+            <ErrorBoundary
+              boundaryName="admin-shell"
+              homeHref="/admin"
+              homeLabel="Kembali ke Admin"
+            >
+              {children}
+            </ErrorBoundary>
           </div>
         </div>
       </main>

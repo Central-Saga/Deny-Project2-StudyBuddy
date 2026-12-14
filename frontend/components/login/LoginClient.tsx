@@ -8,6 +8,7 @@ import {
 } from '@/lib/api';
 import FieldError from '@/components/ui/FieldError';
 import { API_URL, clearAuthSession } from '@/lib/auth';
+import { resolvePostLoginDestination } from '@/lib/navigation';
 import {
   authResponseSchema,
   firstZodErrorMessage,
@@ -21,8 +22,13 @@ import { useRouter } from 'next/navigation';
 import { isUserDto, type UserDto } from '@/types/api';
 import { Eye, EyeOff, GraduationCap, Lock, Mail } from 'lucide-react';
 
-function getDashboardPath(user: UserDto): '/admin' | '/dashboard' {
-  return user.role === 'admin' ? '/admin' : '/dashboard';
+function getDashboardPath(user: UserDto): string {
+  const rawRedirect =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('redirect')
+      : null;
+
+  return resolvePostLoginDestination(user.role, rawRedirect);
 }
 
 export default function LoginPage() {
