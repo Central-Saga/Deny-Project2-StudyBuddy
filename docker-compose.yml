@@ -14,6 +14,7 @@ services:
     volumes:
       - ./backend:/var/www
       - /var/www/vendor
+      - backend_storage:/var/www/storage/app
       - app_secrets:/var/www/.runtime-secrets
 
     environment:
@@ -62,6 +63,48 @@ services:
       redis:
         condition: service_healthy
 
+  backend-release:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: studybuddy_backend_release
+    profiles: ["release"]
+    restart: "no"
+    command: ["sh", "/var/www/docker/release.sh"]
+    volumes:
+      - ./backend:/var/www
+      - /var/www/vendor
+      - backend_storage:/var/www/storage/app
+      - app_secrets:/var/www/.runtime-secrets
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_URL=${APP_URL}
+      - DB_CONNECTION=${DB_CONNECTION}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - CACHE_STORE=${CACHE_STORE:-redis}
+      - SESSION_DRIVER=${SESSION_DRIVER:-redis}
+      - QUEUE_CONNECTION=${QUEUE_CONNECTION:-redis}
+      - CACHE_PREFIX=${CACHE_PREFIX:-studybuddy_local_cache_}
+      - REDIS_CLIENT=${REDIS_CLIENT:-phpredis}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-null}
+      - REDIS_PREFIX=${REDIS_PREFIX:-studybuddy_local_database_}
+      - REDIS_TIMEOUT=${REDIS_TIMEOUT:-1.5}
+      - REDIS_READ_TIMEOUT=${REDIS_READ_TIMEOUT:-1.5}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   queue:
     build:
       context: ./backend
@@ -72,6 +115,7 @@ services:
     volumes:
       - ./backend:/var/www
       - /var/www/vendor
+      - backend_storage:/var/www/storage/app
       - app_secrets:/var/www/.runtime-secrets
     environment:
       - APP_NAME=${APP_NAME}
@@ -166,4 +210,5 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  backend_storage:
   app_secrets:
