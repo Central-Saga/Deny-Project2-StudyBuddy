@@ -48,7 +48,7 @@ jobs:
         with:
           php-version: "8.4"
           extensions: pdo, pdo_pgsql, mbstring, bcmath
-          coverage: none
+          coverage: pcov
 
       - name: Cache Composer
         uses: actions/cache@v4
@@ -70,7 +70,7 @@ jobs:
 
       - run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
-      - run: php artisan test
+      - run: php -d pcov.enabled=1 -d pcov.directory=app artisan test --coverage --min=60
 
   frontend:
     name: Frontend (Next.js build)

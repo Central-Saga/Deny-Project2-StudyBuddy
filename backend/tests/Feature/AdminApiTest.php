@@ -65,7 +65,10 @@ class AdminApiTest extends TestCase
             '/api/v1/admin/dashboard'
         );
 
-        $response->assertUnauthorized();
+        $response
+            ->assertUnauthorized()
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['message']);
     }
 
     public function test_regular_user_cannot_access_admin_dashboard(): void
@@ -555,7 +558,8 @@ class AdminApiTest extends TestCase
         $this
             ->actingAs($user, 'sanctum')
             ->getJson('/api/v1/admin/tutors')
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonStructure(['message']);
     }
 
     public function test_admin_can_list_tutors(): void
