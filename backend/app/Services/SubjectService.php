@@ -3,25 +3,32 @@
 namespace App\Services;
 
 use App\Models\Subject;
-use Illuminate\Support\Facades\Cache;
 
 class SubjectService
 {
+    public function __construct(
+        private readonly ?ResilientCacheService $cache = null
+    ) {}
+
     /**
      * @return array<int, array<string, mixed>>
      */
     public function list(): array
     {
-        return Cache::remember(
+        $ttlSeconds = max(1, (int) config('cache.ttl.subjects', 3600));
+
+        $result = ($this->cache ?? app(ResilientCacheService::class))->remember(
             'subjects:list',
-            config('cache.ttl'),
-            fn () => Subject::query()
+            $ttlSeconds,
+            static fn (): array => Subject::query()
                 ->select('id', 'code', 'name')
                 ->orderBy('name')
                 ->limit(200)
                 ->get()
-                ->map(fn (Subject $subject) => $subject->only(['id', 'code', 'name']))
+                ->map(static fn (Subject $subject): array => $subject->only(['id', 'code', 'name']))
                 ->all()
         );
+
+        return is_array($result) ? $result : [];
     }
 }

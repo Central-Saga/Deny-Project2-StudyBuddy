@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'database'),
+    'default' => env('CACHE_STORE', 'redis'),
 
     /*
     |--------------------------------------------------------------------------
@@ -110,7 +110,10 @@ return [
     /*
     | Default TTL (detik) untuk data yang di-cache aplikasi.
     */
-    'ttl' => (int) env('CACHE_TTL', 300),
+    'ttl' => [
+        'default' => (int) env('CACHE_TTL_DEFAULT', (int) env('CACHE_TTL', 300)),
+        'subjects' => (int) env('CACHE_TTL_SUBJECTS', 3600),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -123,7 +126,10 @@ return [
     |
     */
 
-    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
+    'prefix' => env(
+        'CACHE_PREFIX',
+        Str::slug((string) env('APP_NAME', 'studybuddy'), '_').'_'.env('APP_ENV', 'local').'_cache_'
+    ),
 
     /*
     |--------------------------------------------------------------------------
