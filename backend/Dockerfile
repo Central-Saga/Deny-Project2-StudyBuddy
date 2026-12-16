@@ -79,7 +79,11 @@ RUN mkdir -p \
         /var/www/public \
         /var/www/.runtime-secrets \
     && chmod -R ug+rwx /var/www/storage /var/www/bootstrap/cache /var/www/.runtime-secrets \
-    && chmod +x /var/www/docker/start.sh /var/www/docker/release.sh
+    && chmod +x \
+        /var/www/docker/start.sh \
+        /var/www/docker/release.sh \
+        /var/www/docker/worker.sh \
+        /var/www/docker/scheduler.sh
 
 USER appuser
 

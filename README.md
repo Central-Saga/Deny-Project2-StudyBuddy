@@ -192,6 +192,24 @@ docker compose up -d
 docker compose exec backend php artisan optimize:clear
 ```
 
+### Queue Worker, Scheduler (Cron 1 Menit), & Pemantauan `failed_jobs`
+
+Pada deployment non-container (VM/VPS), pasang cron 1 menit berikut untuk menjalankan scheduler Laravel:
+
+```cron
+* * * * * cd /var/www && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Pada Docker Compose, service `backend-worker` (`worker.sh`) dan `backend-scheduler` (`scheduler.sh`) berjalan otomatis memakai image non-root. Perintah operasional harian:
+
+```bash
+docker compose exec backend php artisan schedule:list
+docker compose exec backend php artisan studybuddy:monitor-failed-jobs
+docker compose exec backend php artisan queue:failed
+docker compose exec backend php artisan queue:retry all
+docker compose exec backend php artisan queue:prune-failed --hours=168
+```
+
 ---
 
 ## 4. Akun Uji & Variabel Environment

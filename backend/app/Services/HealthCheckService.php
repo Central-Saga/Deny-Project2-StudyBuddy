@@ -10,6 +10,10 @@ use Throwable;
 
 class HealthCheckService
 {
+    public function __construct(
+        private readonly ?QueueMonitoringService $queueMonitoring = null
+    ) {}
+
     /**
      * @return array{status: string, app: string, timestamp: string}
      */
@@ -140,6 +144,7 @@ class HealthCheckService
     {
         $driver = (string) config('queue.default', 'sync');
         $start = microtime(true);
+        $failedSummary = ($this->queueMonitoring ?? app(QueueMonitoringService::class))->summary();
 
         try {
             if ($driver === 'redis') {
@@ -150,6 +155,8 @@ class HealthCheckService
                     'status' => $ok ? 'ok' : 'down',
                     'driver' => $driver,
                     'latency_ms' => $this->elapsedMs($start),
+                    'failed_jobs_count' => $failedSummary['failed_jobs_count'],
+                    'failed_jobs_alert' => $failedSummary['alert'],
                 ];
             }
 
@@ -161,6 +168,8 @@ class HealthCheckService
                     'status' => $ok ? 'ok' : 'down',
                     'driver' => $driver,
                     'latency_ms' => $this->elapsedMs($start),
+                    'failed_jobs_count' => $failedSummary['failed_jobs_count'],
+                    'failed_jobs_alert' => $failedSummary['alert'],
                 ];
             }
 
@@ -168,12 +177,16 @@ class HealthCheckService
                 'status' => 'ok',
                 'driver' => $driver,
                 'latency_ms' => $this->elapsedMs($start),
+                'failed_jobs_count' => $failedSummary['failed_jobs_count'],
+                'failed_jobs_alert' => $failedSummary['alert'],
             ];
         } catch (Throwable) {
             return [
                 'status' => 'down',
                 'driver' => $driver,
                 'latency_ms' => $this->elapsedMs($start),
+                'failed_jobs_count' => $failedSummary['failed_jobs_count'],
+                'failed_jobs_alert' => $failedSummary['alert'],
                 'error' => 'Queue backend check failed.',
             ];
         }
