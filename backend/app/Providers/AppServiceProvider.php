@@ -29,6 +29,7 @@ use App\Services\MaterialService;
 use App\Services\NotificationService;
 use App\Services\PrivateFileService;
 use App\Services\ProfileService;
+use App\Services\QueueMonitoringService;
 use App\Services\QuizService;
 use App\Services\ResilientCacheService;
 use App\Services\SessionParticipantService;
@@ -64,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
     public array $singletons = [
         AuthService::class => AuthService::class,
         ProfileService::class => ProfileService::class,
+        QueueMonitoringService::class => QueueMonitoringService::class,
         ResilientCacheService::class => ResilientCacheService::class,
         NotificationService::class => NotificationService::class,
         SubjectService::class => SubjectService::class,

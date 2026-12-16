@@ -126,4 +126,8 @@ return [
         'table' => 'failed_jobs',
     ],
 
+    'failed_prune_hours' => (int) env('QUEUE_FAILED_PRUNE_HOURS', 168),
+
+    'failed_alert_threshold' => (int) env('QUEUE_FAILED_ALERT_THRESHOLD', 5),
+
 ];
