@@ -71,7 +71,7 @@ Deny-Project2-StudyBuddy/
   - **Docker Desktop** (Windows/macOS) atau **Docker Engine + Docker Compose v2** (Linux) yang sedang aktif
   - Port lokal **`3000`**, **`8000`**, dan **`5432`** tidak sedang digunakan aplikasi lain
 - **Jalur Lokal Tanpa Docker (Opsional):**
-  - **PHP 8.4+**, **Composer 2+**, **Node.js 20+**, **npm**, **PostgreSQL 16**, dan **Redis 7** (opsional, karena `CACHE_STORE=failover` dapat fallback)
+  - **PHP 8.4+**, **Composer 2+**, **Node.js 22+** (lihat `.nvmrc` / `.node-version`), **npm**, **PostgreSQL 16**, dan **Redis 7** (opsional, karena `CACHE_STORE=failover` dapat fallback)
 
 ---
 
@@ -263,7 +263,7 @@ cp frontend/.env.development.example frontend/.env.local
 
 ## 5. Pengembangan Lokal Tanpa Docker (Opsional)
 
-Jika ingin menjalankan langsung di host (memerlukan **PHP 8.4+**, **Composer**, **Node.js 20+**, dan **PostgreSQL 16** aktif):
+Jika ingin menjalankan langsung di host (memerlukan **PHP 8.4+**, **Composer**, **Node.js 22+** sesuai `.nvmrc`/`.node-version`, dan **PostgreSQL 16** aktif):
 
 ```bash
 # Backend
