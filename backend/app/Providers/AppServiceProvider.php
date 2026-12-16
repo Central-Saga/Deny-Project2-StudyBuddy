@@ -30,6 +30,7 @@ use App\Services\NotificationService;
 use App\Services\PrivateFileService;
 use App\Services\ProfileService;
 use App\Services\QuizService;
+use App\Services\ResilientCacheService;
 use App\Services\SessionParticipantService;
 use App\Services\StudySessionService;
 use App\Services\SubjectService;
@@ -63,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
     public array $singletons = [
         AuthService::class => AuthService::class,
         ProfileService::class => ProfileService::class,
+        ResilientCacheService::class => ResilientCacheService::class,
         NotificationService::class => NotificationService::class,
         SubjectService::class => SubjectService::class,
         AdminDashboardService::class => AdminDashboardService::class,
