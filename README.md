@@ -188,6 +188,25 @@ Seluruh akun berikut dibuat oleh `DatabaseSeeder` menggunakan `SEED_PASSWORD` pa
 | `NEXT_PUBLIC_API_URL` | `/api/v1` | Prefix API frontend (diteruskan rewrite Next.js ke `backend:8000`). |
 | `NEXT_PUBLIC_BACKEND_ORIGIN` | `http://localhost:8000` | Origin backend untuk aset gambar `/storage`. |
 
+### Konfigurasi per Environment (`development`, `staging`, `production`)
+
+Template environment terpisah tersedia di `backend/` dan `frontend/` tanpa menyertakan rahasia nyata:
+
+| Environment | Template Backend | Template Frontend | Pengaturan Kritis |
+| :--- | :--- | :--- | :--- |
+| **Development** | `backend/.env.development.example` | `frontend/.env.development.example` | `APP_ENV=local`, `APP_DEBUG=true`, `LOG_CHANNEL=stack`, `SESSION_SECURE_COOKIE=false`, origin `http://localhost:*`. |
+| **Staging** | `backend/.env.staging.example` | `frontend/.env.staging.example` | `APP_ENV=staging`, `APP_DEBUG=false`, `LOG_CHANNEL=json`, `LOG_LEVEL=info`, `SESSION_SECURE_COOKIE=true`, `TRUSTED_PROXIES` subnet privat, origin `https://staging*`. |
+| **Production** | `backend/.env.production.example` | `frontend/.env.production.example` | `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=json`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, `FILESYSTEM_DISK=s3`, origin `https://*`, ganti seluruh placeholder `CHANGE_ME_*` lewat secret manager. |
+
+Salin template sesuai target environment (contoh untuk development lokal):
+
+```bash
+cp backend/.env.development.example backend/.env
+cp frontend/.env.development.example frontend/.env.local
+```
+
+> Seluruh berkas `.env`, `.env.local`, `.env.development`, `.env.staging`, dan `.env.production` otomatis diabaikan oleh `.gitignore`; hanya berkas template `*.example` yang disimpan di Git.
+
 ---
 
 ## 5. Pengembangan Lokal Tanpa Docker (Opsional)

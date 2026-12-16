@@ -2,7 +2,13 @@
 .DS_Store
 .env
 .env.backup
+.env.local
+.env.development
+.env.staging
 .env.production
+.env.*.local
+!.env.example
+!.env.*.example
 .phpactor.json
 .phpunit.result.cache
 /.codex
