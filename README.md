@@ -111,13 +111,17 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Pastikan seluruh 5 service (`db`, `redis`, `backend`, `queue`, `frontend`) berstatus `running` / `healthy`. Saat `backend` menyala, `backend/docker/start.sh` otomatis menjalankan `php artisan migrate --force`.
-
-### Langkah 4 — Jalankan Seeder (Idempoten) & Storage Link
+Pastikan seluruh 5 service (`db`, `redis`, `backend`, `queue`, `frontend`) berstatus `running` / `healthy`. Migrasi database **tidak** dijalankan saat boot web container agar aman untuk *horizontal scaling*; jalankan langkah rilis/migrasi secara terpisah sebelum rollout:
 
 ```bash
-docker compose exec backend php artisan migrate --seed --force
-docker compose exec backend php artisan storage:link
+# Jalankan release job terpisah (migrate --force + storage:link + config/route/view cache)
+docker compose --profile release run --rm backend-release
+```
+
+### Langkah 4 — Jalankan Seeder (Idempoten)
+
+```bash
+docker compose exec backend php artisan db:seed --force
 ```
 
 Seeder (`SubjectSeeder`, `UserSeeder`, `AdminSeeder`, `DemoDataSeeder`) bersifat **idempoten** sehingga aman dijalankan ulang tanpa membuat duplikasi akun.
@@ -156,6 +160,36 @@ rm -f cookies.txt
 ```bash
 docker compose stop       # berhenti sementara, volume database tetap tersimpan
 docker compose down       # hentikan dan hapus container/jaringan, volume DB tetap aman
+```
+
+### Prosedur Deploy, Release Job, & Rollback
+
+Urutan standar rilis produksi (migrasi terpisah dari boot web replica):
+
+```bash
+# 1. Build multi-stage non-root images
+docker compose build
+
+# 2. Jalankan release job satu kali (migrate --force, storage:link, config/route/view cache)
+docker compose --profile release run --rm backend-release
+
+# 3. Rollout service aplikasi
+docker compose up -d
+
+# 4. Verifikasi readiness & health check
+curl -fsS http://127.0.0.1:8000/up
+curl -fsS http://127.0.0.1:8000/api/v1/health/ready
+```
+
+Jika terjadi regresi pasca-rilis, lakukan **rollback**:
+
+```bash
+# 1. Rollback 1 langkah migrasi database terakhir
+docker compose --profile release run --rm backend-release php artisan migrate:rollback --step=1 --force
+
+# 2. Deploy ulang image tag stabil sebelumnya dan bersihkan cache
+docker compose up -d
+docker compose exec backend php artisan optimize:clear
 ```
 
 ---
