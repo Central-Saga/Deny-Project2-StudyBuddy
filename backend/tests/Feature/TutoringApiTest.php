@@ -275,7 +275,13 @@ class TutoringApiTest extends TestCase
             ->patchJson("/api/v1/tutoring/requests/{$requestId}/status", [
                 'status' => 'rejected',
             ])
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonStructure(['message']);
+
+        $this->assertDatabaseHas('tutoring_requests', [
+            'id' => $requestId,
+            'status' => 'pending',
+        ]);
     }
 
     public function test_student_can_cancel_pending_request(): void

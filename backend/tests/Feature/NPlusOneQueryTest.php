@@ -122,6 +122,7 @@ class NPlusOneQueryTest extends TestCase
             6
         );
 
+        $this->assertGreaterThan(0, $small);
         $this->assertLessThanOrEqual(
             $small + 1,
             $large,
@@ -207,6 +208,7 @@ class NPlusOneQueryTest extends TestCase
             6
         );
 
+        $this->assertGreaterThan(0, $small);
         $this->assertLessThanOrEqual(
             $small + 1,
             $large,

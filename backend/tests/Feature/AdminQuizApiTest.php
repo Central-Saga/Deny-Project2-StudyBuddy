@@ -92,7 +92,9 @@ class AdminQuizApiTest extends TestCase
 
         $this->getJson(
             '/api/v1/admin/quizzes'
-        )->assertForbidden();
+        )
+            ->assertForbidden()
+            ->assertJsonStructure(['message']);
     }
 
     public function test_admin_can_list_published_and_unpublished_quizzes(): void
