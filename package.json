@@ -3,7 +3,9 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "npm --prefix frontend test"
+    "test": "npm --prefix frontend test",
+    "test:coverage": "npm --prefix frontend run test:coverage",
+    "test:e2e": "npm --prefix frontend run test:e2e"
   },
   "dependencies": {
     "lucide-react": "^1.47.0"

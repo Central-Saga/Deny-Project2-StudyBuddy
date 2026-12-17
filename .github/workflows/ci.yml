@@ -95,4 +95,8 @@ jobs:
 
       - run: npm run build
 
-      - run: npm test
+      - run: npm run test:coverage
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:e2e
