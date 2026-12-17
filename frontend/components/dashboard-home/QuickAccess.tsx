@@ -15,7 +15,7 @@ export default function QuickAccess() {
       <h2 className="text-sm font-bold text-slate-900">
         Akses Cepat
       </h2>
-      <p className="mt-0.5 text-[11px] text-slate-400">
+      <p className="mt-0.5 text-[11px] text-slate-600">
         Pilih aktivitas belajar yang ingin kamu lakukan.
       </p>
     </div>

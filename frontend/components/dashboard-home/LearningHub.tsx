@@ -13,7 +13,7 @@ export default function LearningHub() {
         <h2 className="text-sm font-bold text-slate-900">
           Learning Hub
         </h2>
-        <p className="mt-0.5 text-[11px] text-slate-400">
+        <p className="mt-0.5 text-[11px] text-slate-600">
           Lanjutkan aktivitas belajarmu.
         </p>
       </div>

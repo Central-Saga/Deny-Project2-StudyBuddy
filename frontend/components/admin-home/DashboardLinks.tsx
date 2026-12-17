@@ -44,7 +44,7 @@ export function AttentionItem({
           {label}
         </p>
 
-        <p className="mt-0.5 text-[10px] text-slate-400">
+        <p className="mt-0.5 text-[10px] text-slate-600">
           Perlu perhatian admin
         </p>
       </div>
@@ -88,7 +88,7 @@ export function QuickAction({
         {title}
       </h3>
 
-      <p className="mt-1 text-xs leading-5 text-slate-400">
+      <p className="mt-1 text-xs leading-5 text-slate-600">
         {description}
       </p>
 

@@ -37,7 +37,7 @@ export default function OverviewSection({
                     Platform Distribution
                   </h2>
   
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600">
                     Distribusi data utama Study Buddy.
                   </p>
                 </div>
@@ -72,13 +72,13 @@ export default function OverviewSection({
                   Platform Health
                 </h2>
   
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-600">
                   Rasio penting platform.
                 </p>
               </div>
             </div>
   
-            <span className="rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">
               Healthy
             </span>
           </div>
@@ -97,7 +97,7 @@ export default function OverviewSection({
               percentage={verifiedTutorRate}
               value={`${stats.verified_tutors}/${stats.total_tutors}`}
               strokeClass="stroke-emerald-500"
-              accentClass="text-emerald-600"
+              accentClass="text-emerald-800"
             />
   
             <DonutMetric

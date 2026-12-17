@@ -27,7 +27,7 @@ export default function UpcomingSessions({
                 {upcomingSessions.length}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-0.5 text-[11px] text-slate-600">
               Jadwal belajar terdekat dari grup yang kamu ikuti.
             </p>
           </div>
@@ -62,7 +62,7 @@ export default function UpcomingSessions({
                     session.subject?.name ||
                     'Sesi Belajar'}
                 </p>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600">
                   <span className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
                     {formatDate(session.scheduled_at)}
@@ -105,7 +105,7 @@ export default function UpcomingSessions({
         <h3 className="mt-3 text-sm font-bold text-slate-700">
           Belum ada sesi mendatang
         </h3>
-        <p className="mt-1 max-w-sm text-xs leading-5 text-slate-400">
+        <p className="mt-1 max-w-sm text-xs leading-5 text-slate-600">
           Sesi belajar dari grup yang kamu ikuti akan tampil
           otomatis di sini.
         </p>

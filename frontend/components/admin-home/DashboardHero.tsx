@@ -27,7 +27,7 @@ export default function DashboardHero({ loading, loadDashboard }: { loading: boo
   
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-2xl border border-white/80 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                 System Status
               </p>
               <div className="mt-1 flex items-center gap-2">
