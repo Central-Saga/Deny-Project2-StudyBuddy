@@ -21,7 +21,7 @@ export default function SummaryCard({
           <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
             {value}
           </p>
-          <p className="mt-1 text-[10px] leading-4 text-slate-400">
+          <p className="mt-1 text-[10px] leading-4 text-slate-600">
             {description}
           </p>
         </div>

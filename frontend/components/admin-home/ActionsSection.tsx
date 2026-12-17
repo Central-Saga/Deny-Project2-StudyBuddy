@@ -12,7 +12,7 @@ export default function ActionsSection({ stats }: { stats: DashboardStats }) {
               <h2 className="!text-slate-950 text-sm font-bold">
                 Needs Attention
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600">
                 Area yang perlu ditinjau admin.
               </p>
             </div>
@@ -79,7 +79,7 @@ export default function ActionsSection({ stats }: { stats: DashboardStats }) {
               <h2 className="!text-slate-950 text-sm font-bold">
                 Quick Management
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600">
                 Akses cepat ke fitur admin.
               </p>
             </div>
@@ -141,7 +141,7 @@ export default function ActionsSection({ stats }: { stats: DashboardStats }) {
             />
   
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
   
@@ -149,7 +149,7 @@ export default function ActionsSection({ stats }: { stats: DashboardStats }) {
                 Core Admin Ready
               </h3>
   
-              <p className="mt-1 text-xs leading-5 text-slate-400">
+              <p className="mt-1 text-xs leading-5 text-slate-600">
                 Fitur admin utama sudah terhubung
                 dalam satu panel.
               </p>

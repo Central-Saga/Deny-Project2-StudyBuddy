@@ -61,7 +61,7 @@ export function HorizontalBarChart({
                   Distribution
                 </span>
 
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className="text-[10px] font-bold text-slate-600">
                   {width}%
                 </span>
               </div>
@@ -148,7 +148,7 @@ export function DonutMetric({
         {label}
       </p>
 
-      <p className="mt-0.5 text-center text-[10px] font-medium text-slate-400">
+      <p className="mt-0.5 text-center text-[10px] font-medium text-slate-600">
         {value}
       </p>
     </div>

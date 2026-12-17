@@ -36,7 +36,7 @@ export default function MetricsGrid({ loading, metrics }: { loading: boolean; me
                     {metric.value}
                   </p>
   
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-600">
                     {metric.helper}
                   </p>
                 </div>

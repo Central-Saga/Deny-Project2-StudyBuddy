@@ -24,7 +24,7 @@ export default function MyGroups({ myGroups }: MyGroupsProps) {
               {myGroups.length}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">
+          <p className="mt-0.5 text-[11px] text-slate-600">
             Grup belajar aktif yang sedang kamu ikuti.
           </p>
         </div>
@@ -68,20 +68,20 @@ export default function MyGroups({ myGroups }: MyGroupsProps) {
               <h3 className="relative mt-4 truncate text-sm font-bold text-slate-800 transition group-hover:text-indigo-600">
                 {group.name}
               </h3>
-              <p className="relative mt-1 truncate text-[11px] text-slate-400">
+              <p className="relative mt-1 truncate text-[11px] text-slate-600">
                 {group.subject?.name ||
                   'Mata kuliah belum tersedia'}
               </p>
               <div className="relative mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                 <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                  <Users className="h-3.5 w-3.5 text-slate-400" />
+                  <Users className="h-3.5 w-3.5 text-slate-600" />
                   {memberCount}
                   {group.max_members
                     ? `/${group.max_members}`
                     : ''}{' '}
                   anggota
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-400 transition group-hover:bg-indigo-50 group-hover:text-indigo-600">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-600 transition group-hover:bg-indigo-50 group-hover:text-indigo-600">
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </div>
               </div>
@@ -97,7 +97,7 @@ export default function MyGroups({ myGroups }: MyGroupsProps) {
         <h3 className="mt-3 text-sm font-bold text-slate-700">
           Belum bergabung ke grup
         </h3>
-        <p className="mt-1 max-w-sm text-xs leading-5 text-slate-400">
+        <p className="mt-1 max-w-sm text-xs leading-5 text-slate-600">
           Temukan grup belajar yang sesuai dengan mata kuliahmu
           atau buat grup baru bersama teman.
         </p>

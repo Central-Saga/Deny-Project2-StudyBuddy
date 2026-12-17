@@ -1703,7 +1703,7 @@ export default function DashboardLayout({
 
 
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
 
               Memverifikasi sesi
 
@@ -1949,9 +1949,9 @@ export default function DashboardLayout({
 
           {/* MENU */}
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+          <nav aria-label="Navigasi dashboard" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
 
-            <p className="mb-2 px-3 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
+            <p className="mb-2 px-3 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-600">
 
               Menu Utama
 
@@ -2059,7 +2059,7 @@ export default function DashboardLayout({
 
                             ? 'bg-blue-100 text-blue-700'
 
-                            : 'text-slate-400 group-hover:text-slate-600'
+                            : 'text-slate-600 group-hover:text-slate-600'
 
                         }
 
@@ -2151,7 +2151,7 @@ export default function DashboardLayout({
 
       ====================================================== */}
 
-      <main className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <main id="main-content" tabIndex={-1} className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
 
         {/* HEADER */}
 
@@ -2463,7 +2463,7 @@ export default function DashboardLayout({
 
               <div className="relative">
 
-                <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
 
 
 
@@ -2641,7 +2641,7 @@ export default function DashboardLayout({
 
                     }}
 
-                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-xs text-slate-400 transition hover:bg-slate-200 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-xs text-slate-600 transition hover:bg-slate-200 hover:text-slate-600"
 
                   >
 
@@ -2665,7 +2665,7 @@ export default function DashboardLayout({
 
                     <div className="border-b border-slate-100 px-3.5 py-2.5">
 
-                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-600">
 
                         Hasil
 
@@ -2745,7 +2745,7 @@ export default function DashboardLayout({
 
 
 
-                                  <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                                  <p className="mt-0.5 truncate text-[10px] text-slate-600">
 
                                     {
 
@@ -2785,7 +2785,7 @@ export default function DashboardLayout({
 
 
 
-                        <p className="mt-1 text-[10px] text-slate-400">
+                        <p className="mt-1 text-[10px] text-slate-600">
 
                           Coba kata
 
@@ -2805,7 +2805,7 @@ export default function DashboardLayout({
 
                       <div className="border-t border-slate-100 bg-slate-50 px-3 py-2">
 
-                        <p className="text-[9px] text-slate-400">
+                        <p className="text-[9px] text-slate-600">
 
                           Tekan Enter
 
@@ -2839,7 +2839,7 @@ export default function DashboardLayout({
 
 
 
-              <p className="truncate text-[9px] text-slate-400">
+              <p className="truncate text-[9px] text-slate-600">
 
                 Student Platform
 

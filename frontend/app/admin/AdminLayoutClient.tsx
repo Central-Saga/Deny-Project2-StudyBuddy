@@ -313,7 +313,7 @@ export default function AdminLayout({
               Menyiapkan Admin Panel
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               Memverifikasi akses
               administrator...
             </p>
@@ -409,6 +409,7 @@ export default function AdminLayout({
         </div>
 
         <nav
+          aria-label="Navigasi admin"
           className={`flex-1 space-y-1 overflow-y-auto ${
             desktopSidebarCollapsed
               ? 'lg:px-3'
@@ -416,7 +417,7 @@ export default function AdminLayout({
           } p-3`}
         >
           <p
-            className={`mb-3 px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 ${
+            className={`mb-3 px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 ${
               desktopSidebarCollapsed
                 ? 'lg:hidden'
                 : ''
@@ -468,7 +469,7 @@ export default function AdminLayout({
                     ${
                       activeItem
                         ? 'bg-blue-100 text-blue-700'
-                        : 'text-slate-400'
+                        : 'text-slate-600'
                     }
                   `}
                 >
@@ -521,7 +522,7 @@ export default function AdminLayout({
                   'Administrator'}
               </p>
 
-              <p className="truncate text-[10px] text-slate-400">
+              <p className="truncate text-[10px] text-slate-600">
                 {user?.email}
               </p>
             </div>
@@ -558,7 +559,7 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -590,7 +591,7 @@ export default function AdminLayout({
                 {currentPage}
               </p>
 
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-slate-600">
                 Study Buddy Management
               </p>
             </div>

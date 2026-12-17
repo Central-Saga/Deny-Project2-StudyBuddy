@@ -9,7 +9,7 @@ export default function DashboardLoading() {
               Memuat Dashboard
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               Mengambil data belajar
               terbaru...
             </p>

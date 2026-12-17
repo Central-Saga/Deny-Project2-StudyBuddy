@@ -187,31 +187,39 @@ router.replace('/dashboard');
   };
 if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
-<p className="text-xs font-medium text-slate-500">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex min-h-screen items-center justify-center bg-slate-50"
+      >
+        <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-700" />
+<p className="text-xs font-medium text-slate-600">
             Memeriksa sesi...
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 return (
-    <div className="grid min-h-screen w-full grid-cols-1 bg-slate-50 font-sans lg:grid-cols-2">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="grid min-h-screen w-full grid-cols-1 bg-slate-50 font-sans lg:grid-cols-2"
+    >
       {/* =====================================================
           BRANDING
       ====================================================== */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 p-12 text-white lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-950 p-12 text-white lg:flex">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="rounded-2xl border border-white/20 bg-white/10 p-3 backdrop-blur-md">
-            <GraduationCap className="h-8 w-8" />
+          <div className="rounded-2xl border border-white/25 bg-white/15 p-3 backdrop-blur-md">
+            <GraduationCap className="h-8 w-8" aria-hidden="true" />
           </div>
 <div>
-            <h1 className="text-xl font-bold tracking-tight">
+            <p className="text-xl font-bold tracking-tight">
               Study Buddy
-            </h1>
-<p className="text-xs text-blue-200">
+            </p>
+<p className="text-xs text-blue-100">
               Learn Together, Grow Together
             </p>
           </div>
@@ -220,14 +228,14 @@ return (
 <h2 className="text-3xl font-extrabold leading-tight">
             Mulai Belajar Bersama
           </h2>
-<p className="text-sm leading-relaxed text-blue-100/80">
+<p className="text-sm leading-relaxed text-blue-100">
             Buat akun Study Buddy untuk
             menemukan teman belajar, bergabung
             dengan grup, berbagi materi, dan
             mengikuti sesi tutoring.
           </p>
         </div>
-<p className="relative z-10 text-xs text-blue-200/60">
+<p className="relative z-10 text-xs text-blue-100">
           © 2026 Study Buddy Platform. All
           rights reserved.
         </p>
@@ -241,23 +249,23 @@ return (
         <div className="w-full max-w-md space-y-6">
           {/* Mobile Logo */}
           <div className="flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-500/20">
-              <GraduationCap className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-white shadow-sm shadow-blue-500/20">
+              <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </div>
 <div>
-              <h1 className="text-lg font-bold text-slate-900">
+              <p className="text-lg font-bold text-slate-900">
                 Study Buddy
-              </h1>
-<p className="text-[11px] font-medium text-blue-600">
+              </p>
+<p className="text-[11px] font-medium text-blue-700">
                 Learn Together, Grow Together
               </p>
             </div>
           </div>
 <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Buat Akun Baru
-            </h2>
-<p className="mt-1.5 text-sm text-slate-500">
+            </h1>
+<p className="mt-1.5 text-sm text-slate-600">
               Mulai perjalanan belajar
               kolaboratif kamu hari ini.
             </p>
@@ -265,7 +273,8 @@ return (
 {errorMessage && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600"
+              aria-live="assertive"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
             >
               {errorMessage}
             </div>
@@ -413,7 +422,7 @@ return (
                 </button>
               </div>
               <FieldError id="register-password-error" field="password" message={fieldErrors.password} />
-<p className="mt-1.5 text-[11px] text-slate-400">
+<p className="mt-1.5 text-[11px] text-slate-600">
                 Gunakan minimal 8 karakter.
               </p>
             </div>
@@ -495,7 +504,7 @@ return (
               type="submit"
               disabled={loading}
               aria-busy={loading}
-              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
+              className="flex w-full items-center justify-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-blue-400"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -507,17 +516,17 @@ Mendaftarkan...
               )}
             </button>
           </form>
-<p className="text-center text-sm text-slate-500">
+<p className="text-center text-sm text-slate-600">
             Sudah punya akun?{' '}
 <Link
               href="/login"
-              className="font-bold text-blue-600 transition hover:text-blue-700 hover:underline"
+              className="font-bold text-blue-700 transition hover:text-blue-800 hover:underline"
             >
               Masuk di sini
             </Link>
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

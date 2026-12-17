@@ -30,7 +30,7 @@ export default function QuickActionCard({
         <h3 className="text-sm font-bold text-slate-800">
           {title}
         </h3>
-        <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-400">
+        <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-600">
           {description}
         </p>
       </div>
